@@ -12,12 +12,12 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --bg-canvas: #0b0a09;
   --bg-elevated: #141311;
-  --bg-card: rgba(22, 20, 18, 0.86);
-  --bg-glass: rgba(11, 10, 9, 0.78);
+  --bg-card: rgba(22, 20, 18, 0.88);
+  --bg-glass: rgba(11, 10, 9, 0.82);
   --bg-subtle: #1d1b18;
   --bg-subtle-hover: #272420;
   --border-hairline: rgba(236, 226, 212, 0.12);
-  --border-strong: rgba(214, 170, 132, 0.34);
+  --border-strong: rgba(214, 170, 132, 0.36);
   --text-primary: #ffffff;
   --text-secondary: #b5afa6;
   --text-muted: #7b756d;
@@ -36,12 +36,12 @@ html[data-theme="light"] {
   color-scheme: light;
   --bg-canvas: #f7f4ee;
   --bg-elevated: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.9);
-  --bg-glass: rgba(247, 244, 238, 0.84);
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-glass: rgba(247, 244, 238, 0.86);
   --bg-subtle: #ede8de;
   --bg-subtle-hover: #e2dbcd;
   --border-hairline: rgba(20, 18, 15, 0.1);
-  --border-strong: rgba(155, 115, 41, 0.32);
+  --border-strong: rgba(155, 115, 41, 0.34);
   --text-primary: #0b0a09;
   --text-secondary: #524d45;
   --text-muted: #7c756b;
@@ -65,7 +65,14 @@ html[data-theme="light"] {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   body {
@@ -74,7 +81,9 @@ html[data-theme="light"] {
     font-weight: 300;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    scrollbar-width: none;
   }
 
   ::selection {
@@ -89,4 +98,13 @@ html[data-theme="light"] {
 
 .font-manrope {
   font-family: "Manrope", sans-serif;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

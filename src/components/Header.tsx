@@ -61,9 +61,7 @@ function AuraCrest() {
 }
 
 /**
- * Luxury private-banking navigation bar.
- * Exposes landing anchors and auth triggers when signed out, and executive
- * ledger + Log entry controls when signed in.
+ * Luxury private-banking navigation bar with clean Framer Motion interactions (no glow overlays).
  */
 export function Header({
   isAuthenticated = false,
@@ -203,7 +201,7 @@ export function Header({
               onClick={() => handleAnchorClick("architecture")}
               className="rounded-full px-4 py-1.5 text-[13px] font-medium text-(--text-secondary) transition-colors hover:text-(--text-primary)"
             >
-              Architecture
+              Capabilities
             </button>
             <Link
               to="/login"
@@ -275,20 +273,16 @@ export function Header({
                 Sign in
               </Link>
               <motion.div
-                whileHover={{ y: -1, scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 450, damping: 28 }}
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 460, damping: 28 }}
               >
                 <Link
                   to="/signup"
-                  className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-(--accent-solid) px-4 py-1.5 text-[13px] font-semibold text-(--accent-ink) shadow-[0_8px_20px_-6px_rgba(212,175,106,0.45)] transition hover:bg-(--accent-solid-hover)"
+                  className="group inline-flex items-center gap-1.5 rounded-full bg-(--accent-solid) px-4 py-1.5 text-[13px] font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                  />
-                  <span className="relative z-10">Open Account</span>
-                  <ArrowUpRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <span>Open Account</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </motion.div>
             </>
@@ -296,18 +290,14 @@ export function Header({
             <>
               <motion.button
                 type="button"
-                whileHover={{ y: -1, scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 450, damping: 28 }}
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 460, damping: 28 }}
                 onClick={handleLogEntry}
-                className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-(--accent-solid) px-4 py-1.5 text-[13px] font-semibold text-(--accent-ink) shadow-[0_8px_20px_-6px_rgba(212,175,106,0.45)] transition hover:bg-(--accent-solid-hover)"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-(--accent-solid) px-4 py-1.5 text-[13px] font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                />
-                <Plus className="relative z-10 h-3.5 w-3.5 stroke-[2.25]" />
-                <span className="relative z-10">Log entry</span>
+                <Plus className="h-3.5 w-3.5 stroke-[2.25] transition-transform duration-200 group-hover:rotate-90" />
+                <span>Log entry</span>
               </motion.button>
 
               <div ref={profileRef} className="relative">
@@ -425,7 +415,7 @@ export function Header({
                     onClick={() => handleAnchorClick("architecture")}
                     className="block w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-(--text-secondary)"
                   >
-                    Architecture
+                    Capabilities
                   </button>
                   <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-(--border-hairline) pt-3">
                     <Link

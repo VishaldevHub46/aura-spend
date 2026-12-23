@@ -2,16 +2,17 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { motion } from "motion/react";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from "lucide-react";
+import { ContinuousMarquee } from "../components/ContinuousMarquee";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
 import { ProductStorySlider } from "../components/ProductStorySlider";
-import { ScrollStoryBand } from "../components/ScrollStoryBand";
+import { SheryiansShowcase } from "../components/SheryiansShowcase";
 import { SmoothKineticLine } from "../components/SmoothHeroText";
 import { useAppSession } from "../context/sessionStore";
 import { loginSchema } from "../lib/validation";
 
 /**
  * Persistent Client Vault Sign-In combining Hero overview, live telemetry,
- * GSAP product slider, and Zod-validated login stored across refreshes.
+ * GSAP product slider, continuous marquee, and Sheryians cards & FAQ.
  */
 const Login = () => {
   const navigate = useNavigate();
@@ -235,19 +236,15 @@ const Login = () => {
                 <motion.button
                   type="submit"
                   disabled={isSubmitting}
-                  whileHover={{ y: -1, scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 450, damping: 28 }}
-                  className="group relative mt-2 flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) shadow-[0_10px_28px_-8px_rgba(212,175,106,0.45)] transition hover:bg-(--accent-solid-hover) disabled:opacity-60"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={{ type: "spring", stiffness: 460, damping: 28 }}
+                  className="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                  />
-                  <span className="relative z-10">
+                  <span>
                     {isSubmitting ? "Unlocking ledger…" : "Sign in to workspace"}
                   </span>
-                  <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </motion.button>
               </form>
 
@@ -262,10 +259,10 @@ const Login = () => {
               <motion.button
                 type="button"
                 onClick={handleDemoAccess}
-                whileHover={{ y: -1, scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 450, damping: 28 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-5 py-2.5 text-sm font-medium text-(--text-primary) transition hover:border-(--border-strong) hover:bg-(--bg-subtle)"
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 460, damping: 28 }}
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-5 py-2.5 text-sm font-medium text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
               >
                 <Sparkles className="h-3.5 w-3.5 text-(--accent)" />
                 <span>Enter saved demo dashboard</span>
@@ -286,7 +283,8 @@ const Login = () => {
       </section>
 
       <ProductStorySlider />
-      <ScrollStoryBand />
+      <ContinuousMarquee />
+      <SheryiansShowcase />
     </>
   );
 };

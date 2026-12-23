@@ -1,16 +1,14 @@
 import { Link } from "react-router";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ContinuousMarquee } from "../components/ContinuousMarquee";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
 import { ProductStorySlider } from "../components/ProductStorySlider";
-import { ScrollStoryBand } from "../components/ScrollStoryBand";
+import { SheryiansShowcase } from "../components/SheryiansShowcase";
 import { SmoothKineticLine } from "../components/SmoothHeroText";
 
 /**
  * Exclusive public landing page for AuraSpend.
- * Uses Neue Machina (77px/82px/-1.92px) + Manrope 300 (61px/61px),
- * ChaiCode live motion background, smooth.federic.ooo kinetic text,
- * GSAP product slider, and GSAP ScrollTrigger architecture band.
  */
 const Home = () => {
   return (
@@ -71,31 +69,29 @@ const Home = () => {
               className="flex flex-wrap items-center gap-3.5 pt-1"
             >
               <motion.div
-                whileHover={{ y: -2, scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 450, damping: 28 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 460, damping: 28 }}
               >
                 <Link
                   to="/login"
-                  className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-(--accent-solid) px-7 py-3.5 text-sm font-semibold text-(--accent-ink) shadow-[0_12px_30px_-8px_rgba(212,175,106,0.5)] transition hover:bg-(--accent-solid-hover)"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-(--accent-solid) px-7 py-3.5 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                  />
-                  <span className="relative z-10">Enter Client Vault</span>
-                  <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <span className="inline-block transition-transform duration-200 group-hover:-translate-x-0.5">
+                    Enter Client Vault
+                  </span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </motion.div>
 
               <motion.div
-                whileHover={{ y: -2, scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 450, damping: 28 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 460, damping: 28 }}
               >
                 <Link
                   to="/signup"
-                  className="group inline-flex items-center gap-1.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-6 py-3.5 text-sm font-medium text-(--text-primary) transition hover:border-(--border-strong) hover:bg-(--bg-subtle)"
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-6 py-3.5 text-sm font-medium text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
                 >
                   <span>Open Account</span>
                   <ArrowUpRight className="h-4 w-4 text-(--accent) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -129,7 +125,8 @@ const Home = () => {
       </section>
 
       <ProductStorySlider />
-      <ScrollStoryBand />
+      <ContinuousMarquee />
+      <SheryiansShowcase />
     </>
   );
 };

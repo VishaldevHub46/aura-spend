@@ -25,7 +25,7 @@ const ONBOARDING_POINTS = [
 ];
 
 /**
- * Zod-validated account creation page with local persistence and clean typography.
+ * Zod-validated account creation page with local persistence and clean animations.
  */
 const SignUp = () => {
   const navigate = useNavigate();
@@ -238,17 +238,13 @@ const SignUp = () => {
 
               <motion.button
                 type="submit"
-                whileHover={{ y: -1, scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 450, damping: 28 }}
-                className="group relative mt-2 flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) shadow-[0_10px_28px_-8px_rgba(212,175,106,0.45)] transition hover:bg-(--accent-solid-hover)"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 460, damping: 28 }}
+                className="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                />
-                <span className="relative z-10">Open my ledger</span>
-                <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <span>Open my ledger</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </motion.button>
             </form>
 
