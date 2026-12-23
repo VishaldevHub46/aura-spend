@@ -6,27 +6,27 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Sheryians-inspired solid deep canvas with warm champagne-gold accents (zero turquoise) */
+/* ChaiCode-inspired warm near-black (#0b0a09) with warm amber/champagne accents (zero turquoise) */
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #0c0c0c;
-  --bg-elevated: #141414;
-  --bg-card: #161618;
-  --bg-glass: #0c0c0c;
-  --bg-subtle: #1d1d20;
-  --bg-subtle-hover: #26262a;
-  --border-hairline: #27272a;
-  --border-strong: #3f3f46;
+  --bg-canvas: #0b0a09;
+  --bg-elevated: #141311;
+  --bg-card: rgba(22, 20, 18, 0.86);
+  --bg-glass: rgba(11, 10, 9, 0.78);
+  --bg-subtle: #1d1b18;
+  --bg-subtle-hover: #272420;
+  --border-hairline: rgba(236, 226, 212, 0.12);
+  --border-strong: rgba(214, 170, 132, 0.34);
   --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --accent: #d4af6a;
-  --accent-bright: #e5c486;
+  --text-secondary: #b5afa6;
+  --text-muted: #7b756d;
+  --accent: #d6aa84;
+  --accent-bright: #ece2d4;
   --accent-solid: #d4af6a;
   --accent-solid-hover: #e5c486;
-  --accent-ink: #0c0c0c;
-  --accent-soft: rgba(212, 175, 106, 0.14);
+  --accent-ink: #0b0a09;
+  --accent-soft: rgba(214, 170, 132, 0.14);
   --danger: #ef4444;
   --danger-soft: rgba(239, 68, 68, 0.12);
   --warning: #f59e0b;
@@ -34,17 +34,17 @@ html[data-theme="dark"] {
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #f4f4f5;
+  --bg-canvas: #f7f4ee;
   --bg-elevated: #ffffff;
-  --bg-card: #ffffff;
-  --bg-glass: #f4f4f5;
-  --bg-subtle: #e4e4e7;
-  --bg-subtle-hover: #d4d4d8;
-  --border-hairline: #e4e4e7;
-  --border-strong: #a1a1aa;
-  --text-primary: #09090b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-glass: rgba(247, 244, 238, 0.84);
+  --bg-subtle: #ede8de;
+  --bg-subtle-hover: #e2dbcd;
+  --border-hairline: rgba(20, 18, 15, 0.1);
+  --border-strong: rgba(155, 115, 41, 0.32);
+  --text-primary: #0b0a09;
+  --text-secondary: #524d45;
+  --text-muted: #7c756b;
   --accent: #9b7329;
   --accent-bright: #b68937;
   --accent-solid: #9b7329;
@@ -52,7 +52,7 @@ html[data-theme="light"] {
   --accent-ink: #ffffff;
   --accent-soft: rgba(155, 115, 41, 0.12);
   --danger: #dc2626;
-  --danger-soft: rgba(220, 38, 38, 0.10);
+  --danger-soft: rgba(220, 38, 38, 0.1);
   --warning: #d97706;
 }
 
@@ -74,6 +74,7 @@ html[data-theme="light"] {
     font-weight: 300;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    overflow-x: hidden;
   }
 
   ::selection {

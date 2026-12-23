@@ -55,7 +55,7 @@ export function SmoothKineticLine({
           >
             <span
               className={`smoooth-word inline-block will-change-transform ${
-                isAccent ? "text-[var(--accent)]" : ""
+                isAccent ? "text-(--accent)" : ""
               }`}
             >
               {word}

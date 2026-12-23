@@ -21,7 +21,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("[&_tr]:border-b [&_tr]:border-[var(--border-hairline)]", className)}
+    className={cn("[&_tr]:border-b [&_tr]:border-(--border-hairline)", className)}
     {...props}
   />
 ));
@@ -46,7 +46,7 @@ export const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-[var(--border-hairline)] transition-colors hover:bg-[var(--bg-subtle)]",
+      "border-b border-(--border-hairline) transition-colors hover:bg-(--bg-subtle)",
       className
     )}
     {...props}
@@ -61,7 +61,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-3 text-left align-middle font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]",
+      "h-10 px-3 text-left align-middle font-mono text-[11px] font-medium uppercase tracking-wider text-(--text-muted)",
       className
     )}
     {...props}

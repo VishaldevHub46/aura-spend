@@ -102,11 +102,11 @@ const LIVE_FEED_SAMPLES: ReadonlyArray<{
   },
 ];
 
-const DOUGHNUT_COLORS = ["#d4af6a", "#a1a1aa", "#e5c486", "#52525b"];
+const DOUGHNUT_COLORS = ["#d6aa84", "#b5afa6", "#ece2d4", "#7b756d"];
 
 /**
- * Shadcn UI + Chart.js Executive Expense Dashboard.
- * Supports live data telemetry, search/filter tabs, CSV export, and Zod modal entry.
+ * Executive Expense Dashboard built with Shadcn UI primitives,
+ * live Chart.js telemetry, and persistent ledger state.
  */
 const Dashboard = () => {
   const {
@@ -115,11 +115,12 @@ const Dashboard = () => {
     expenses,
     totalSpent,
     remainingBudget,
+    isQuickAddOpen,
+    setQuickAddOpen,
     addExpense,
     removeExpense,
   } = useAppSession();
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [liveFeedEnabled, setLiveFeedEnabled] = useState(false);
   const [chartView, setChartView] = useState<"cumulative" | "entries">(
     "cumulative"
@@ -192,7 +193,6 @@ const Dashboard = () => {
     });
   }, [expenses, ledgerTab, categoryFilter, searchQuery]);
 
-  // Live Chart.js Line Dataset derived directly from expenses
   const lineChartData = useMemo<ChartData<"line">>(() => {
     const chronological = [...expenses].reverse();
     const labels = chronological.map((e) =>
@@ -215,15 +215,15 @@ const Dashboard = () => {
           label:
             chartView === "cumulative" ? "Cumulative Spend" : "Entry Amount",
           data: values.length > 0 ? values : [0],
-          borderColor: "#d4af6a",
-          backgroundColor: "rgba(212, 175, 106, 0.14)",
+          borderColor: "#d6aa84",
+          backgroundColor: "rgba(214, 170, 132, 0.14)",
           borderWidth: 2,
           tension: 0.35,
           fill: true,
           pointRadius: 4,
           pointHoverRadius: 6,
-          pointBackgroundColor: "#d4af6a",
-          pointBorderColor: "#0c0c0c",
+          pointBackgroundColor: "#d6aa84",
+          pointBorderColor: "#0b0a09",
           pointBorderWidth: 2,
         },
       ],
@@ -237,10 +237,10 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#141414",
-          titleColor: "#a1a1aa",
+          backgroundColor: "#141311",
+          titleColor: "#b5afa6",
           bodyColor: "#ffffff",
-          borderColor: "#27272a",
+          borderColor: "#272420",
           borderWidth: 1,
           padding: 10,
           displayColors: false,
@@ -257,15 +257,15 @@ const Dashboard = () => {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: "#71717a",
+            color: "#7b756d",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
-          grid: { color: "rgba(255,255,255,0.06)" },
+          grid: { color: "rgba(236,226,212,0.06)" },
           border: { display: false },
           ticks: {
-            color: "#71717a",
+            color: "#7b756d",
             maxTicksLimit: 5,
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `₹${Math.round(Number(val) / 1000)}k`,
@@ -276,7 +276,6 @@ const Dashboard = () => {
     []
   );
 
-  // Live Chart.js Doughnut Dataset derived from category totals
   const categoryTotals = useMemo(
     () =>
       CATEGORY_BUDGETS.map((budget) => {
@@ -299,7 +298,7 @@ const Dashboard = () => {
         {
           data: categoryTotals.map((c) => c.spent),
           backgroundColor: DOUGHNUT_COLORS,
-          borderColor: "#161618",
+          borderColor: "#141311",
           borderWidth: 2,
           hoverOffset: 4,
         },
@@ -316,10 +315,10 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#141414",
-          titleColor: "#a1a1aa",
+          backgroundColor: "#141311",
+          titleColor: "#b5afa6",
           bodyColor: "#ffffff",
-          borderColor: "#27272a",
+          borderColor: "#272420",
           borderWidth: 1,
           padding: 10,
           callbacks: {
@@ -361,7 +360,7 @@ const Dashboard = () => {
     setTitle("");
     setMerchant("");
     setAmountInput("");
-    setIsDialogOpen(false);
+    setQuickAddOpen(false);
   };
 
   const handleExportCsv = () => {
@@ -383,13 +382,13 @@ const Dashboard = () => {
 
   return (
     <section className="mx-auto max-w-7xl space-y-6 px-5 pt-8 pb-20 sm:px-8">
-      {/* Shadcn Workspace Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] pb-6 sm:flex-row sm:items-end">
+      {/* Executive Workspace Header */}
+      <div className="flex flex-col justify-between gap-4 border-b border-(--border-hairline) pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--accent)">
             Executive Workspace · {user.name}
           </p>
-          <h1 className="mt-1.5 font-machina text-3xl font-normal tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h1 className="mt-1.5 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-4xl">
             Private Cashflow Dashboard
           </h1>
         </div>
@@ -415,7 +414,7 @@ const Dashboard = () => {
             <span>Export CSV</span>
           </Button>
 
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Dialog open={isQuickAddOpen} onOpenChange={setQuickAddOpen}>
             <DialogTrigger asChild>
               <Button id="quick-add" type="button" size="sm">
                 <Plus className="h-3.5 w-3.5" />
@@ -501,7 +500,7 @@ const Dashboard = () => {
                 {formError && (
                   <p
                     role="alert"
-                    className="rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-3 py-2 text-xs text-[var(--danger)]"
+                    className="rounded-lg border border-(--danger)/30 bg-(--danger-soft) px-3 py-2 text-xs text-(--danger)"
                   >
                     {formError}
                   </p>
@@ -511,7 +510,7 @@ const Dashboard = () => {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => setIsDialogOpen(false)}
+                    onClick={() => setQuickAddOpen(false)}
                   >
                     Cancel
                   </Button>
@@ -523,14 +522,14 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* 4 Shadcn Executive KPI Cards */}
+      {/* 4 Executive KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardDescription className="font-mono uppercase tracking-wider">
               Safe-to-Spend
             </CardDescription>
-            <Wallet className="h-4 w-4 text-[var(--accent)]" />
+            <Wallet className="h-4 w-4 text-(--accent)" />
           </CardHeader>
           <CardContent>
             <p className="font-manrope text-3xl font-light tracking-tight tabular-nums">
@@ -550,13 +549,13 @@ const Dashboard = () => {
             <CardDescription className="font-mono uppercase tracking-wider">
               Total Outflow
             </CardDescription>
-            <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
+            <ArrowUpRight className="h-4 w-4 text-(--text-muted)" />
           </CardHeader>
           <CardContent>
             <p className="font-manrope text-3xl font-light tracking-tight tabular-nums">
               ₹{totalSpent.toLocaleString("en-IN")}
             </p>
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+            <p className="mt-2 text-xs text-(--text-secondary)">
               Across {expenses.length} recorded entries
             </p>
           </CardContent>
@@ -570,10 +569,10 @@ const Dashboard = () => {
             <Badge variant="secondary">{usedPercent}% used</Badge>
           </CardHeader>
           <CardContent>
-            <p className="font-manrope text-3xl font-light tracking-tight tabular-nums text-[var(--accent)]">
+            <p className="font-manrope text-3xl font-light tracking-tight tabular-nums text-(--accent)">
               {savingsVelocity}.0%
             </p>
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+            <p className="mt-2 text-xs text-(--text-secondary)">
               Monthly target pace on track
             </p>
           </CardContent>
@@ -584,17 +583,15 @@ const Dashboard = () => {
             <CardDescription className="font-mono uppercase tracking-wider">
               Monthly Ceiling
             </CardDescription>
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              INR
-            </span>
+            <span className="font-mono text-xs text-(--text-muted)">INR</span>
           </CardHeader>
           <CardContent>
             <p className="font-manrope text-3xl font-light tracking-tight tabular-nums">
               ₹{monthlyBudget.toLocaleString("en-IN")}
             </p>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-(--bg-subtle)">
               <div
-                className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+                className="h-full rounded-full bg-(--accent) transition-all duration-300"
                 style={{ width: `${usedPercent}%` }}
               />
             </div>
@@ -602,7 +599,7 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      {/* Live Chart.js Analytics Grid */}
+      {/* Live Analytics Grid */}
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
@@ -657,13 +654,13 @@ const Dashboard = () => {
                           DOUGHNUT_COLORS[idx % DOUGHNUT_COLORS.length],
                       }}
                     />
-                    <span className="text-[var(--text-primary)]">
+                    <span className="text-(--text-primary)">
                       {item.category}
                     </span>
                   </div>
-                  <span className="font-mono tabular-nums text-[var(--text-secondary)]">
+                  <span className="font-mono tabular-nums text-(--text-secondary)">
                     ₹{item.spent.toLocaleString("en-IN")}{" "}
-                    <span className="text-[var(--text-muted)]">
+                    <span className="text-(--text-muted)">
                       / ₹{item.cap.toLocaleString("en-IN")}
                     </span>
                   </span>
@@ -674,7 +671,7 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      {/* Shadcn Transactions Table Card */}
+      {/* Transactions Table Card */}
       <Card>
         <CardHeader className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
@@ -699,7 +696,7 @@ const Dashboard = () => {
             </Tabs>
 
             <div className="relative w-48 sm:w-56">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--text-muted)" />
               <Input
                 placeholder="Search title or merchant…"
                 value={searchQuery}
@@ -731,8 +728,8 @@ const Dashboard = () => {
 
         <CardContent>
           {filteredExpenses.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[var(--border-hairline)] py-12 text-center">
-              <p className="text-sm text-[var(--text-secondary)]">
+            <div className="rounded-xl border border-dashed border-(--border-hairline) py-12 text-center">
+              <p className="text-sm text-(--text-secondary)">
                 No transactions match your current filter.
               </p>
             </div>
@@ -751,19 +748,19 @@ const Dashboard = () => {
               <TableBody>
                 {filteredExpenses.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-medium text-[var(--text-primary)]">
+                    <TableCell className="font-medium text-(--text-primary)">
                       {item.title}
                     </TableCell>
-                    <TableCell className="text-[var(--text-secondary)]">
+                    <TableCell className="text-(--text-secondary)">
                       {item.merchant}
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">{item.category}</Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-[var(--text-muted)]">
+                    <TableCell className="font-mono text-xs text-(--text-muted)">
                       {item.dateLabel}
                     </TableCell>
-                    <TableCell className="text-right font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                    <TableCell className="text-right font-mono font-medium tabular-nums text-(--text-primary)">
                       ₹{item.amount.toLocaleString("en-IN")}
                     </TableCell>
                     <TableCell className="text-right">
@@ -773,7 +770,7 @@ const Dashboard = () => {
                         size="icon"
                         aria-label={`Delete ${item.title}`}
                         onClick={() => removeExpense(item.id)}
-                        className="text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
+                        className="text-(--text-muted) hover:bg-(--danger-soft) hover:text-(--danger)"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>

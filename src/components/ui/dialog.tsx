@@ -16,7 +16,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed top-1/2 left-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 text-[var(--text-primary)] shadow-2xl focus:outline-none",
+        "fixed top-1/2 left-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 text-(--text-primary) shadow-2xl focus:outline-none",
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ export const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close modal"
-        className="absolute top-4 right-4 rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+        className="absolute top-4 right-4 rounded-md p-1.5 text-(--text-muted) transition hover:bg-(--bg-subtle) hover:text-(--text-primary)"
       >
         <X className="h-4 w-4" />
       </DialogPrimitive.Close>
@@ -52,7 +52,7 @@ export const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "font-machina text-xl font-normal tracking-tight text-[var(--text-primary)]",
+      "font-machina text-xl font-normal tracking-tight text-(--text-primary)",
       className
     )}
     {...props}
@@ -66,7 +66,7 @@ export const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-xs text-[var(--text-secondary)]", className)}
+    className={cn("text-xs text-(--text-secondary)", className)}
     {...props}
   />
 ));

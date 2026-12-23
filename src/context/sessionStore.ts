@@ -16,6 +16,7 @@ export interface ExpenseEntry {
 export interface UserProfile {
   name: string;
   email: string;
+  provider?: "vault" | "google";
 }
 
 export interface CategoryBudget {
@@ -38,9 +39,21 @@ export interface AppSessionContextValue {
   expenses: ExpenseEntry[];
   totalSpent: number;
   remainingBudget: number;
+  isQuickAddOpen: boolean;
+  setQuickAddOpen: (open: boolean) => void;
   toggleColorMode: () => void;
-  login: (email: string, name?: string) => void;
-  signup: (name: string, email: string) => void;
+  login: (
+    email: string,
+    name?: string,
+    rememberMe?: boolean,
+    provider?: "vault" | "google"
+  ) => void;
+  signup: (name: string, email: string, password?: string) => void;
+  authenticateWithRegistered: (
+    email: string,
+    password: string,
+    rememberMe?: boolean
+  ) => { ok: true } | { ok: false; error: string };
   logout: () => void;
   addExpense: (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => void;
   removeExpense: (id: string) => void;
@@ -51,7 +64,7 @@ export const AppSessionContext = createContext<AppSessionContextValue | null>(
 );
 
 /**
- * Reads the shared AuraSpend session, theme mode, and ledger entries.
+ * Reads the shared AuraSpend session, theme mode, modal controls, and ledger state.
  */
 export function useAppSession(): AppSessionContextValue {
   const ctx = useContext(AppSessionContext);

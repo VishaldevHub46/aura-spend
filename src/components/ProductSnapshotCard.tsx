@@ -82,7 +82,7 @@ const LENS_DATA: Record<LensKey, LensData> = {
 };
 
 /**
- * Interactive Chart.js live cashflow specimen embedded in the Landing & Login Hero.
+ * Interactive live cashflow specimen embedded in the Landing & Login Hero.
  */
 export function ProductSnapshotCard() {
   const [activeLens, setActiveLens] = useState<LensKey>("overview");
@@ -117,15 +117,15 @@ export function ProductSnapshotCard() {
         {
           label: "Cumulative Outflow",
           data: current.points,
-          borderColor: "#d4af6a",
-          backgroundColor: "rgba(212, 175, 106, 0.14)",
+          borderColor: "#d6aa84",
+          backgroundColor: "rgba(214, 170, 132, 0.14)",
           borderWidth: 2,
           tension: 0.36,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: "#d4af6a",
-          pointBorderColor: "#0c0c0c",
+          pointBackgroundColor: "#d6aa84",
+          pointBorderColor: "#0b0a09",
           pointBorderWidth: 1.5,
         },
       ],
@@ -140,10 +140,10 @@ export function ProductSnapshotCard() {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#141414",
-          titleColor: "#a1a1aa",
+          backgroundColor: "#141311",
+          titleColor: "#b5afa6",
           bodyColor: "#ffffff",
-          borderColor: "#27272a",
+          borderColor: "#272420",
           borderWidth: 1,
           padding: 10,
           displayColors: false,
@@ -160,15 +160,15 @@ export function ProductSnapshotCard() {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: "#71717a",
+            color: "#7b756d",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
-          grid: { color: "rgba(255,255,255,0.06)" },
+          grid: { color: "rgba(236,226,212,0.06)" },
           border: { display: false },
           ticks: {
-            color: "#71717a",
+            color: "#7b756d",
             maxTicksLimit: 4,
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `₹${Math.round(Number(val) / 1000)}k`,
@@ -184,19 +184,19 @@ export function ProductSnapshotCard() {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ rotateX, rotateY, transformPerspective: 1200 }}
-      className="relative overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 shadow-2xl sm:p-7"
+      className="relative overflow-hidden rounded-3xl border border-(--border-hairline) bg-(--bg-card) p-6 shadow-2xl backdrop-blur-xl sm:p-7"
     >
       {/* Top Bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-11 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] font-mono text-[10px] tracking-[0.18em] text-[var(--accent)]">
+          <div className="flex h-8 w-11 items-center justify-center rounded-md border border-(--border-strong) bg-(--bg-canvas) font-mono text-[10px] tracking-[0.18em] text-(--accent)">
             0482
           </div>
           <div>
-            <p className="font-machina text-xs font-normal tracking-tight text-[var(--text-primary)]">
+            <p className="font-machina text-xs font-normal tracking-tight text-(--text-primary)">
               AuraSpend Obsidian
             </p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-(--text-muted)">
               Private Reserve · INR
             </p>
           </div>
@@ -205,7 +205,7 @@ export function ProductSnapshotCard() {
         <div
           role="tablist"
           aria-label="Account lens"
-          className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1"
+          className="inline-flex rounded-full border border-(--border-hairline) bg-(--bg-canvas) p-1"
         >
           {(Object.keys(LENS_DATA) as LensKey[]).map((key) => {
             const isSelected = activeLens === key;
@@ -218,15 +218,15 @@ export function ProductSnapshotCard() {
                 onClick={() => setActiveLens(key)}
                 className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   isSelected
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "text-(--text-primary)"
+                    : "text-(--text-secondary) hover:text-(--text-primary)"
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="snapshot-lens-pill"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle-hover)]"
+                    className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-subtle-hover)"
                   />
                 )}
                 <span className="relative z-10">{LENS_DATA[key].label}</span>
@@ -238,25 +238,25 @@ export function ProductSnapshotCard() {
 
       {/* Balance Header */}
       <div>
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
           {current.subtitle}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline gap-3">
-          <span className="font-manrope text-4xl font-light tracking-tight tabular-nums text-[var(--text-primary)] sm:text-5xl">
+          <span className="font-manrope text-4xl font-light tracking-tight tabular-nums text-(--text-primary) sm:text-5xl">
             {current.figure}
-            <span className="font-mono text-lg font-normal text-[var(--text-muted)]">
+            <span className="font-mono text-lg font-normal text-(--text-muted)">
               {current.decimal}
             </span>
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-(--border-hairline) bg-(--accent-soft) px-2.5 py-0.5 font-mono text-[11px] font-medium text-(--accent)">
             <ArrowDownRight className="h-3 w-3" />
             {current.delta}
           </span>
         </div>
       </div>
 
-      {/* Chart.js Live Trajectory */}
-      <div className="mt-5 h-36 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
+      {/* Live Cashflow Curve */}
+      <div className="mt-5 h-36 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-3">
         <Line data={chartData} options={chartOptions} />
       </div>
 
@@ -265,20 +265,20 @@ export function ProductSnapshotCard() {
         {current.bars.map((bar) => (
           <div key={bar.name} className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--text-primary)]">
+              <span className="font-medium text-(--text-primary)">
                 {bar.name}
               </span>
-              <span className="font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+              <span className="font-mono text-[11px] tabular-nums text-(--text-secondary)">
                 {bar.spent}{" "}
-                <span className="text-[var(--text-muted)]">/ {bar.cap}</span>
+                <span className="text-(--text-muted)">/ {bar.cap}</span>
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--bg-subtle)">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${bar.percent}%` }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full rounded-full bg-[var(--accent)]"
+                className="h-full rounded-full bg-(--accent)"
               />
             </div>
           </div>

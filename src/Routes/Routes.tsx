@@ -4,9 +4,14 @@ import Home from "../Pages/Home";
 import SignUp from "../Hooks/SignUp";
 import Login from "../Hooks/Login";
 import Dashboard from "../services/Dashboard";
+import LoaderPage from "../components/PageLoader";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 
 export const routes = createBrowserRouter([
+  {
+    path: "/loader",
+    element: <LoaderPage />,
+  },
   {
     path: "/",
     element: <MainLayout />,
