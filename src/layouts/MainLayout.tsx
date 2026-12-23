@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, MotionConfig } from "motion/react";
 import { Header } from "../components/Header";
+import { LandingPointerLayer } from "../components/LandingPointerLayer";
 import { AuraPreloader } from "../components/PageLoader";
 import { ScrollProgressBar } from "../components/ScrollProgressBar";
 import { SheryiansFooter } from "../components/SheryiansFooter";
@@ -114,16 +115,13 @@ const MainLayout = () => {
             )}
           </AnimatePresence>
 
-          {/* Architectural Swiss / International Grid Backdrop (clean matte precision, zero blurry glitter) */}
-          <div
-            aria-hidden="true"
-            className="swiss-grid-matrix pointer-events-none fixed inset-0 -z-10"
-          />
+          {/* Architectural Swiss / International Grid + Live Mouse-Hover Coordinate Layer */}
+          <LandingPointerLayer />
 
           <Header
             isAuthenticated={isAuthenticated}
-            userName={user.name}
-            userEmail={user.email}
+            userAlias={user.alias}
+            authProvider={user.provider}
             colorMode={colorMode}
             onToggleColorMode={toggleColorMode}
             onLogout={logout}

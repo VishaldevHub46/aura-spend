@@ -1,5 +1,11 @@
+import type { MouseEvent } from "react";
 import { Link } from "react-router";
-import { motion } from "motion/react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { ContinuousMarquee } from "../components/ContinuousMarquee";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
@@ -7,14 +13,44 @@ import { ProductStorySlider } from "../components/ProductStorySlider";
 import { SheryiansShowcase } from "../components/SheryiansShowcase";
 import { SmoothKineticLine } from "../components/SmoothHeroText";
 
+const HERO_INDEX_CELLS = [
+  { code: "01 / Access", label: "Vault Gated" },
+  { code: "02 / Privacy", label: "Masked Alias" },
+  { code: "03 / Export", label: "CSV & Audit Ready" },
+] as const;
+
 /**
- * Swiss / International Grid public landing page for AuraSpend.
+ * Swiss / International Grid public landing page with coordinated mouse-hover motion.
  */
 const Home = () => {
+  const heroMouseX = useMotionValue(0);
+  const heroMouseY = useMotionValue(0);
+  const specimenShiftX = useSpring(
+    useTransform(heroMouseX, [-0.5, 0.5], [-8, 8]),
+    { stiffness: 120, damping: 24 }
+  );
+  const specimenShiftY = useSpring(
+    useTransform(heroMouseY, [-0.5, 0.5], [-6, 6]),
+    { stiffness: 120, damping: 24 }
+  );
+
+  const handleHeroMove = (event: MouseEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    heroMouseX.set((event.clientX - rect.left) / rect.width - 0.5);
+    heroMouseY.set((event.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleHeroLeave = () => {
+    heroMouseX.set(0);
+    heroMouseY.set(0);
+  };
+
   return (
     <>
       <section
         id="hero-stage"
+        onMouseMove={handleHeroMove}
+        onMouseLeave={handleHeroLeave}
         className="mx-auto max-w-7xl px-5 pt-8 pb-16 sm:px-8 sm:pt-12 lg:pb-24"
       >
         {/* Swiss Typographic Top Coordinate Rule */}
@@ -108,47 +144,43 @@ const Home = () => {
               </motion.div>
             </motion.div>
 
-            {/* Swiss 3-Column Index Strip */}
+            {/* Interactive Swiss 3-Column Index Strip */}
             <div className="grid grid-cols-3 border-t border-(--border-hairline) pt-5">
-              <div className="pr-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
-                  01 / Access
-                </p>
-                <p className="mt-1 text-sm font-medium text-(--text-primary)">
-                  Vault Gated
-                </p>
-              </div>
-              <div className="border-l border-(--border-hairline) px-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
-                  02 / Sync
-                </p>
-                <p className="mt-1 text-sm font-medium text-(--text-primary)">
-                  Persistent State
-                </p>
-              </div>
-              <div className="border-l border-(--border-hairline) pl-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
-                  03 / Export
-                </p>
-                <p className="mt-1 text-sm font-medium text-(--text-primary)">
-                  CSV & Audit Ready
-                </p>
-              </div>
+              {HERO_INDEX_CELLS.map((cell, idx) => (
+                <motion.div
+                  key={cell.code}
+                  whileHover={{ y: -3 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 24 }}
+                  className={`${
+                    idx > 0
+                      ? "border-l border-(--border-hairline) pl-4"
+                      : ""
+                  } pr-3`}
+                >
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
+                    {cell.code}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-(--text-primary)">
+                    {cell.label}
+                  </p>
+                </motion.div>
+              ))}
             </div>
 
             <div className="flex items-center gap-2.5 text-xs text-(--text-muted)">
               <ShieldCheck className="h-4 w-4 text-(--accent)" />
               <span>
                 Protected workspace · Internal dashboard unlocks only after
-                sign-in
+                registered sign-in
               </span>
             </div>
           </div>
 
-          {/* Right: Crisp Matte Swiss Cashflow Specimen */}
+          {/* Right: Mouse-Parallax Matte Swiss Cashflow Specimen */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
+            style={{ x: specimenShiftX, y: specimenShiftY }}
             transition={{
               duration: 0.85,
               delay: 0.3,

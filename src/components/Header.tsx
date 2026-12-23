@@ -14,8 +14,8 @@ import {
 
 export interface FloodHeaderProps {
   isAuthenticated?: boolean;
-  userName?: string;
-  userEmail?: string;
+  userAlias?: string;
+  authProvider?: "vault" | "google";
   colorMode?: "light" | "dark";
   onToggleColorMode?: () => void;
   onLogout?: () => void;
@@ -65,8 +65,8 @@ function AuraCrest() {
  */
 export function Header({
   isAuthenticated = false,
-  userName = "Vishal",
-  userEmail = "vishal@auraspend.app",
+  userAlias = "VLT-00",
+  authProvider = "vault",
   colorMode = "dark",
   onToggleColorMode,
   onLogout,
@@ -85,12 +85,7 @@ export function Header({
   const setProfileOpen = (open: boolean) =>
     setProfileOpenPath(open ? location.pathname : null);
 
-  const initials = userName
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
+  const shortBadge = userAlias.replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase() || "VX";
 
   useEffect(() => {
     if (!mobileOpen && !profileOpen) return;
@@ -309,10 +304,10 @@ export function Header({
                   className="flex items-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-subtle) py-1 pr-2.5 pl-1 transition hover:border-(--border-strong)"
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-(--accent-soft) font-mono text-[10px] font-semibold text-(--accent)">
-                    {initials || "U"}
+                    {shortBadge}
                   </span>
-                  <span className="max-w-25 truncate text-[13px] font-medium text-(--text-primary)">
-                    {userName}
+                  <span className="font-mono text-xs font-medium tracking-wider text-(--text-primary)">
+                    {userAlias}
                   </span>
                   <ChevronDown
                     className={`h-3.5 w-3.5 text-(--text-muted) transition-transform duration-200 ${
@@ -329,14 +324,16 @@ export function Header({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.16, ease: EASE_LUXURY }}
-                      className="absolute right-0 mt-2 w-56 origin-top-right rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-1.5 shadow-2xl"
+                      className="absolute right-0 mt-2 w-52 origin-top-right rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-1.5 shadow-2xl"
                     >
                       <div className="border-b border-(--border-hairline) px-3 py-2">
-                        <p className="truncate text-[13px] font-medium text-(--text-primary)">
-                          {userName}
+                        <p className="font-mono text-xs font-medium tracking-wider text-(--text-primary)">
+                          {userAlias}
                         </p>
-                        <p className="truncate font-mono text-[11px] text-(--text-muted)">
-                          {userEmail}
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
+                          {authProvider === "google"
+                            ? "Google Vault Session"
+                            : "Private Vault Session"}
                         </p>
                       </div>
                       <div className="pt-1">
@@ -444,11 +441,13 @@ export function Header({
                   </button>
                   <div className="flex items-center justify-between border-t border-(--border-hairline) pt-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-(--text-primary)">
-                        {userName}
+                      <p className="font-mono text-sm font-medium tracking-wider text-(--text-primary)">
+                        {userAlias}
                       </p>
-                      <p className="truncate font-mono text-xs text-(--text-muted)">
-                        {userEmail}
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
+                        {authProvider === "google"
+                          ? "Google Vault Session"
+                          : "Private Vault Session"}
                       </p>
                     </div>
                     <button

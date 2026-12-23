@@ -24,10 +24,14 @@ export interface ExpenseEntry {
   dateLabel: string;
 }
 
+/**
+ * Opaque authenticated identity with ZERO exposed email, Gmail, or legal name.
+ */
 export interface UserProfile {
-  name: string;
-  email: string;
-  provider?: "vault" | "google";
+  vaultId: string;
+  /** Short 5-character randomized handle (e.g. "AX-42") unrelated to email or login info */
+  alias: string;
+  provider: "vault" | "google";
 }
 
 export interface CategoryBudget {
@@ -85,6 +89,10 @@ export const CATEGORY_BUDGETS: readonly CategoryBudget[] = [
   { category: "Lifestyle & Concierge", cap: 14000 },
 ];
 
+export type AuthActionResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
 export interface AppSessionContextValue {
   isAuthenticated: boolean;
   user: UserProfile;
@@ -101,18 +109,17 @@ export interface AppSessionContextValue {
   isQuickAddOpen: boolean;
   setQuickAddOpen: (open: boolean) => void;
   toggleColorMode: () => void;
-  login: (
-    email: string,
-    name?: string,
-    rememberMe?: boolean,
-    provider?: "vault" | "google"
-  ) => void;
-  signup: (name: string, email: string, password?: string) => void;
+  signup: (email: string, password: string) => Promise<AuthActionResult>;
   authenticateWithRegistered: (
     email: string,
     password: string,
     rememberMe?: boolean
-  ) => { ok: true } | { ok: false; error: string };
+  ) => Promise<AuthActionResult>;
+  authenticateWithGoogle: (
+    credentialJwt: string,
+    mode: "login" | "signup",
+    rememberMe?: boolean
+  ) => Promise<AuthActionResult>;
   logout: () => void;
   addExpense: (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => void;
   removeExpense: (id: string) => void;
@@ -123,7 +130,7 @@ export const AppSessionContext = createContext<AppSessionContextValue | null>(
 );
 
 /**
- * Reads the shared AuraSpend session, theme mode, dashboard preferences, and ledger state.
+ * Reads the shared AuraSpend session, opaque vault alias, preferences, and ledger state.
  */
 export function useAppSession(): AppSessionContextValue {
   const ctx = useContext(AppSessionContext);

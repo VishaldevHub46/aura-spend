@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +19,7 @@ import {
   AccordionTrigger,
 } from "./ui/accordion";
 import { Button } from "./ui/button";
+import { PointerSpotlightSurface } from "./PointerSpotlightSurface";
 import { Progress } from "./ui/progress";
 import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
@@ -333,14 +333,15 @@ export function SheryiansShowcase() {
           </div>
         </div>
 
-        {/* 2x2 Swiss Grid Matrix with 1px Seams */}
+        {/* 2x2 Swiss Grid Matrix with 1px Seams + Cursor Hover Illumination */}
         <div className="shery-cards-grid mt-10 grid gap-px border border-(--border-hairline) bg-(--border-hairline) md:grid-cols-2">
           {CAPABILITY_CELLS.map((cell) => {
             const Icon = cell.icon;
             return (
-              <div
+              <PointerSpotlightSurface
                 key={cell.title}
-                className="shery-card group flex flex-col justify-between bg-(--bg-card) p-8 transition-colors duration-200 hover:bg-(--bg-subtle) sm:p-10"
+                spotRadius={280}
+                className="shery-card group bg-(--bg-card) p-8 transition-colors duration-200 hover:bg-(--bg-subtle) sm:p-10"
               >
                 <div>
                   <div className="flex items-center justify-between gap-4">
@@ -368,7 +369,7 @@ export function SheryiansShowcase() {
                         <TooltipContent>{cell.tooltip}</TooltipContent>
                       </Tooltip>
 
-                      <span className="flex h-8 w-8 items-center justify-center rounded-md border border-(--border-hairline) bg-(--bg-canvas) text-(--accent)">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-md border border-(--border-hairline) bg-(--bg-canvas) text-(--accent) transition-transform duration-300 group-hover:scale-105">
                         <Icon className="h-4 w-4" />
                       </span>
                     </div>
@@ -391,9 +392,9 @@ export function SheryiansShowcase() {
                       {cell.metricLabel}
                     </p>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-(--text-muted) transition-transform duration-200 group-hover:translate-x-1 group-hover:text-(--accent)" />
+                  <ChevronRight className="h-5 w-5 text-(--text-muted) transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-(--accent)" />
                 </div>
-              </div>
+              </PointerSpotlightSurface>
             );
           })}
         </div>
@@ -539,11 +540,11 @@ export function SheryiansShowcase() {
             className="flex gap-6 will-change-transform"
           >
             {CAROUSEL_SLIDES.map((item) => (
-              <motion.div
+              <PointerSpotlightSurface
                 key={item.title}
-                whileHover={{ y: -4 }}
-                transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                className="shery-bucket-card flex min-h-[340px] w-[86vw] shrink-0 flex-col justify-between rounded-xl border border-(--border-hairline) bg-(--bg-card) p-8 transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle) sm:w-[490px] sm:p-10 lg:w-[540px]"
+                hoverLift={-5}
+                spotRadius={320}
+                className="shery-bucket-card min-h-[340px] w-[86vw] shrink-0 rounded-xl border border-(--border-hairline) bg-(--bg-card) p-8 transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle) sm:w-[490px] sm:p-10 lg:w-[540px]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -574,7 +575,7 @@ export function SheryiansShowcase() {
                   </div>
                   <Progress value={item.percent} />
                 </div>
-              </motion.div>
+              </PointerSpotlightSurface>
             ))}
           </div>
         </div>

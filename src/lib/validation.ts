@@ -7,22 +7,30 @@ export const EXPENSE_CATEGORIES = [
   "Lifestyle & Concierge",
 ] as const;
 
+export const strongPasswordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters.")
+  .max(128, "Password cannot exceed 128 characters.")
+  .regex(/[A-Z]/, "Password must include at least one uppercase letter.")
+  .regex(/[a-z]/, "Password must include at least one lowercase letter.")
+  .regex(/[0-9]/, "Password must include at least one number.");
+
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
   password: z
     .string()
-    .min(6, "Password must be at least 6 characters."),
+    .min(8, "Password must be at least 8 characters.")
+    .max(128, "Password cannot exceed 128 characters."),
 });
 
 export const signUpSchema = z.object({
   fullName: z
     .string()
     .trim()
-    .min(2, "Enter your full name (at least 2 characters)."),
+    .min(2, "Enter an account label (at least 2 characters).")
+    .max(48, "Keep label under 48 characters."),
   email: z.string().trim().email("Enter a valid email address."),
-  password: z
-    .string()
-    .min(6, "Password must be at least 6 characters."),
+  password: strongPasswordSchema,
 });
 
 export const expenseSchema = z.object({

@@ -115,6 +115,13 @@ html[data-theme="light"] {
   background-size: 64px 64px;
 }
 
+.swiss-grid-matrix-active {
+  background-image:
+    linear-gradient(to right, rgba(214, 170, 132, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 170, 132, 0.22) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
 @keyframes accordion-down {
   from {
     height: 0;

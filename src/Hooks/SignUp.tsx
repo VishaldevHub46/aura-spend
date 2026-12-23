@@ -2,45 +2,48 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { motion } from "motion/react";
 import { ArrowRight, Check, Lock, Mail, User } from "lucide-react";
+import { GoogleAuthButton } from "../components/GoogleAuthButton";
 import { SmoothKineticLine } from "../components/SmoothHeroText";
 import { useAppSession } from "../context/sessionStore";
 import { signUpSchema } from "../lib/validation";
 
 const ONBOARDING_POINTS = [
   {
-    title: "30-second vault setup",
+    title: "Salted PBKDF2-SHA256 registration",
     detail:
-      "Begin immediately with calibrated category ceilings and integer rupee precision.",
+      "Credentials are derived via 120,000-iteration PBKDF2 hashes; raw emails and passwords are never stored in browser storage.",
   },
   {
-    title: "Live cashflow telemetry",
+    title: "Opaque short vault handle",
     detail:
-      "Track spending pace before month-end surprises reach your reserve.",
+      "Once authenticated, your Gmail stays hidden and only a random short vault code (e.g. AX-42) represents your active session.",
   },
   {
-    title: "Persistent private workspace",
+    title: "Strict account-first protection",
     detail:
-      "Your login and recorded ledger entries persist seamlessly across refreshes.",
+      "Sign-in strictly blocks unregistered accounts and locks repeated invalid attempts automatically.",
   },
 ];
 
 /**
- * Zod-validated account creation page with local persistence and clean animations.
+ * Zod-validated account creation page assigning short opaque handles and PBKDF2 storage.
  */
 const SignUp = () => {
   const navigate = useNavigate();
-  const { signup } = useAppSession();
+  const { colorMode, signup, authenticateWithGoogle } = useAppSession();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{
     fullName?: string;
     email?: string;
     password?: string;
+    form?: string;
   }>({});
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const parsed = signUpSchema.safeParse({ fullName, email, password });
 
@@ -64,7 +67,27 @@ const SignUp = () => {
     }
 
     setFieldErrors({});
-    signup(parsed.data.fullName, parsed.data.email, parsed.data.password);
+    setIsSubmitting(true);
+    const result = await signup(parsed.data.email, parsed.data.password);
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setFieldErrors({ form: result.error });
+      return;
+    }
+    navigate("/dashboard");
+  };
+
+  const handleGoogleRegister = async (jwt: string) => {
+    setFieldErrors({});
+    setIsSubmitting(true);
+    const result = await authenticateWithGoogle(jwt, "signup", true);
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setFieldErrors({ form: result.error });
+      return;
+    }
     navigate("/dashboard");
   };
 
@@ -75,7 +98,7 @@ const SignUp = () => {
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-(--text-secondary)">
               <span className="h-1.5 w-1.5 rounded-full bg-(--accent)" />
-              <span>Private Onboarding</span>
+              <span>Private Vault Onboarding</span>
             </div>
 
             <h1 className="font-machina text-[40px] leading-[44px] font-normal tracking-[-1px] text-(--text-primary) sm:text-[56px] sm:leading-[60px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
@@ -89,8 +112,8 @@ const SignUp = () => {
             </h1>
 
             <p className="max-w-xl font-manrope text-base leading-relaxed font-light text-(--text-secondary) sm:text-lg">
-              Open your private AuraSpend ledger in seconds and monitor daily
-              spend, retainers, and monthly reserves with complete clarity.
+              Create your encrypted AuraSpend account first so only verified
+              vault sessions can unlock dashboard telemetry and preferences.
             </p>
           </div>
 
@@ -129,10 +152,10 @@ const SignUp = () => {
                 Create Account
               </p>
               <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
-                Open your ledger
+                Register client vault
               </h2>
               <p className="font-manrope text-sm font-light text-(--text-secondary)">
-                Private access for personal cashflow tracking.
+                Assigns an unrelated short handle (your email stays private after login).
               </p>
             </div>
 
@@ -142,7 +165,7 @@ const SignUp = () => {
                   htmlFor="signup-name"
                   className="block text-xs font-medium text-(--text-secondary)"
                 >
-                  Full name
+                  Account setup label (private, never displayed)
                 </label>
                 <div className="relative">
                   <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -150,7 +173,7 @@ const SignUp = () => {
                     id="signup-name"
                     type="text"
                     autoComplete="name"
-                    placeholder="Alex Mercer"
+                    placeholder="Personal Treasury"
                     value={fullName}
                     onChange={(e) => {
                       setFullName(e.target.value);
@@ -176,7 +199,7 @@ const SignUp = () => {
                   htmlFor="signup-email"
                   className="block text-xs font-medium text-(--text-secondary)"
                 >
-                  Email address
+                  Email address (hashed in storage)
                 </label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -188,8 +211,12 @@ const SignUp = () => {
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      if (fieldErrors.email) {
-                        setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                      if (fieldErrors.email || fieldErrors.form) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          email: undefined,
+                          form: undefined,
+                        }));
                       }
                     }}
                     className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
@@ -207,7 +234,7 @@ const SignUp = () => {
                   htmlFor="signup-password"
                   className="block text-xs font-medium text-(--text-secondary)"
                 >
-                  Password
+                  Strong password (8+ chars, A-Z, a-z, 0-9)
                 </label>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -215,14 +242,15 @@ const SignUp = () => {
                     id="signup-password"
                     type="password"
                     autoComplete="new-password"
-                    placeholder="Minimum 6 characters"
+                    placeholder="Minimum 8 chars with number & mixed case"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
-                      if (fieldErrors.password) {
+                      if (fieldErrors.password || fieldErrors.form) {
                         setFieldErrors((prev) => ({
                           ...prev,
                           password: undefined,
+                          form: undefined,
                         }));
                       }
                     }}
@@ -236,20 +264,46 @@ const SignUp = () => {
                 )}
               </div>
 
+              {fieldErrors.form && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-(--danger)/30 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
+                >
+                  {fieldErrors.form}
+                </p>
+              )}
+
               <motion.button
                 type="submit"
+                disabled={isSubmitting}
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.96 }}
                 transition={{ type: "spring", stiffness: 460, damping: 28 }}
-                className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
+                className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
               >
-                <span>Open my ledger</span>
+                <span>
+                  {isSubmitting ? "Creating vault…" : "Create encrypted ledger"}
+                </span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </motion.button>
             </form>
 
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-(--border-hairline)" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-(--text-muted)">
+                or Register with Google
+              </span>
+              <div className="h-px flex-1 bg-(--border-hairline)" />
+            </div>
+
+            <GoogleAuthButton
+              mode="signup"
+              colorMode={colorMode}
+              onCredential={handleGoogleRegister}
+            />
+
             <p className="mt-6 text-center text-xs text-(--text-secondary)">
-              Already have a vault?{" "}
+              Already registered a vault?{" "}
               <Link
                 to="/login"
                 className="font-medium text-(--accent) underline decoration-(--accent)/40 underline-offset-4 transition hover:decoration-(--accent)"

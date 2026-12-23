@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Compass, Lock, PieChart, Receipt } from "lucide-react";
+import { PointerSpotlightSurface } from "./PointerSpotlightSurface";
 import { Button } from "./ui/button";
 
 interface ProductSlide {
@@ -52,8 +54,7 @@ const PRODUCT_SLIDES: readonly ProductSlide[] = [
 ];
 
 /**
- * GSAP-powered interactive product slider explaining what the AuraSpend
- * expense tracker is built for.
+ * GSAP-powered interactive product slider enhanced with cursor-follow hover illumination.
  */
 export function ProductStorySlider() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -142,8 +143,11 @@ export function ProductStorySlider() {
           </div>
         </div>
 
-        {/* GSAP Track */}
-        <div className="mt-8 overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-card)">
+        {/* GSAP Track wrapped with mouse spotlight */}
+        <PointerSpotlightSurface
+          spotRadius={340}
+          className="mt-8 rounded-xl border border-(--border-hairline) bg-(--bg-card)"
+        >
           <div ref={trackRef} className="flex">
             {PRODUCT_SLIDES.map((slide) => {
               const Icon = slide.icon;
@@ -172,7 +176,11 @@ export function ProductStorySlider() {
                       </p>
                     </div>
 
-                    <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 lg:col-span-4">
+                    <motion.div
+                      whileHover={{ y: -4 }}
+                      transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                      className="flex flex-col items-start justify-between gap-4 rounded-xl border border-(--border-hairline) bg-(--bg-elevated) p-6 transition-colors hover:border-(--border-strong) lg:col-span-4"
+                    >
                       <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-(--border-strong) bg-(--accent-soft) text-(--accent)">
                         <Icon className="h-5 w-5" />
                       </span>
@@ -184,21 +192,23 @@ export function ProductStorySlider() {
                           {slide.highlight}
                         </p>
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </PointerSpotlightSurface>
 
         {/* Slide Selector & GSAP Progress */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             {PRODUCT_SLIDES.map((slide, idx) => (
-              <button
+              <motion.button
                 key={slide.index}
                 type="button"
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={() => setActiveIndex(idx)}
                 className={`rounded-full px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider transition ${
                   activeIndex === idx
@@ -207,7 +217,7 @@ export function ProductStorySlider() {
                 }`}
               >
                 {slide.index} · {slide.tag}
-              </button>
+              </motion.button>
             ))}
           </div>
 

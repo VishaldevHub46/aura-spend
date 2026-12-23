@@ -8,31 +8,85 @@ import {
 import { z } from "zod";
 import { EXPENSE_CATEGORIES } from "../lib/validation";
 import {
+  computeSessionSignature,
+  derivePasswordHash,
+  generateShortVaultAlias,
+  generateVaultId,
+  hashAccountIdentifier,
+  parseVerifiedGoogleCredential,
+  timingSafeEqualHex,
+  verifyPasswordHash,
+} from "../lib/vaultCrypto";
+import {
   AppSessionContext,
-  CURRENCY_META,
   DEFAULT_CATEGORY_CAPS,
   DEFAULT_DASHBOARD_PREFERENCES,
   type AppSessionContextValue,
+  type AuthActionResult,
   type DashboardPreferences,
   type ExpenseCategory,
   type ExpenseEntry,
   type UserProfile,
 } from "./sessionStore";
 
-const SESSION_KEY = "auraspend_session_v1";
+const LEGACY_SESSION_KEY = "auraspend_session_v1";
+const LEGACY_ACCOUNTS_KEY = "auraspend_accounts_v1";
+const SESSION_KEY = "auraspend_session_v2";
+const ACCOUNTS_KEY = "auraspend_accounts_v2";
 const EXPENSES_KEY = "auraspend_expenses_v1";
-const ACCOUNTS_KEY = "auraspend_accounts_v1";
 const THEME_KEY = "auraspend_theme_v1";
 const PREFS_KEY = "auraspend_prefs_v1";
 
-const storedSessionSchema = z.object({
-  isAuthenticated: z.boolean(),
-  user: z.object({
-    name: z.string(),
-    email: z.string(),
-    provider: z.enum(["vault", "google"]).optional(),
-  }),
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_MS = 30_000;
+const SESSION_TTL_REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_TTL_SHORT_MS = 12 * 60 * 60 * 1000;
+
+interface StoredSessionEnvelope {
+  vaultId: string;
+  alias: string;
+  provider: "vault" | "google";
+  issuedAt: number;
+  expiresAt: number;
+  signature: string;
+}
+
+interface StoredVaultAccount {
+  vaultId: string;
+  alias: string;
+  emailHash: string;
+  provider: "vault" | "google";
+  saltHex?: string;
+  passwordHashHex?: string;
+  googleSubHash?: string;
+  failedAttempts: number;
+  lockedUntil: number;
+  createdAt: number;
+}
+
+const storedSessionEnvelopeSchema = z.object({
+  vaultId: z.string().min(4),
+  alias: z.string().min(2).max(10),
+  provider: z.enum(["vault", "google"]),
+  issuedAt: z.number(),
+  expiresAt: z.number(),
+  signature: z.string().min(32),
 });
+
+const storedAccountsV2Schema = z.array(
+  z.object({
+    vaultId: z.string(),
+    alias: z.string().min(2).max(10),
+    emailHash: z.string().min(32),
+    provider: z.enum(["vault", "google"]),
+    saltHex: z.string().optional(),
+    passwordHashHex: z.string().optional(),
+    googleSubHash: z.string().optional(),
+    failedAttempts: z.number().default(0),
+    lockedUntil: z.number().default(0),
+    createdAt: z.number(),
+  })
+);
 
 const storedExpenseSchema = z.array(
   z.object({
@@ -42,14 +96,6 @@ const storedExpenseSchema = z.array(
     category: z.enum(EXPENSE_CATEGORIES),
     amount: z.number(),
     dateLabel: z.string(),
-  })
-);
-
-const storedAccountsSchema = z.array(
-  z.object({
-    name: z.string(),
-    email: z.string(),
-    password: z.string(),
   })
 );
 
@@ -112,39 +158,74 @@ const INITIAL_EXPENSES: ExpenseEntry[] = [
   },
 ];
 
-function deriveNameFromEmail(email: string): string {
-  const localPart = email.split("@")[0]?.trim() ?? "";
-  if (!localPart) return "Vishal";
-  return localPart
-    .split(/[._-]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+const GUEST_PROFILE: UserProfile = {
+  vaultId: "vlt_guest",
+  alias: "VLT-00",
+  provider: "vault",
+};
+
+function clearLegacyInsecureStorage(): void {
+  try {
+    window.localStorage.removeItem(LEGACY_SESSION_KEY);
+    window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
+    window.localStorage.removeItem(LEGACY_ACCOUNTS_KEY);
+  } catch {
+    // Ignore storage access errors cleanly
+  }
 }
 
-function readStoredSession(): {
+function readStoredSessionSync(): {
   isAuthenticated: boolean;
   user: UserProfile;
+  envelope: StoredSessionEnvelope | null;
 } {
-  const fallback: { isAuthenticated: boolean; user: UserProfile } = {
-    isAuthenticated: false,
-    user: {
-      name: "Vishal",
-      email: "vishal@auraspend.app",
-      provider: "vault",
-    },
-  };
+  clearLegacyInsecureStorage();
 
   try {
     const raw =
       window.localStorage.getItem(SESSION_KEY) ??
       window.sessionStorage.getItem(SESSION_KEY);
-    if (!raw) return fallback;
-    const parsed = storedSessionSchema.safeParse(JSON.parse(raw));
-    if (!parsed.success) return fallback;
-    return parsed.data;
+    if (!raw) {
+      return { isAuthenticated: false, user: GUEST_PROFILE, envelope: null };
+    }
+
+    const parsed = storedSessionEnvelopeSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success || parsed.data.expiresAt <= Date.now()) {
+      window.localStorage.removeItem(SESSION_KEY);
+      window.sessionStorage.removeItem(SESSION_KEY);
+      return { isAuthenticated: false, user: GUEST_PROFILE, envelope: null };
+    }
+
+    return {
+      isAuthenticated: true,
+      user: {
+        vaultId: parsed.data.vaultId,
+        alias: parsed.data.alias,
+        provider: parsed.data.provider,
+      },
+      envelope: parsed.data,
+    };
   } catch {
-    return fallback;
+    return { isAuthenticated: false, user: GUEST_PROFILE, envelope: null };
+  }
+}
+
+function readStoredAccountsV2(): StoredVaultAccount[] {
+  try {
+    const raw = window.localStorage.getItem(ACCOUNTS_KEY);
+    if (!raw) return [];
+    const parsed = storedAccountsV2Schema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredAccountsV2(accounts: StoredVaultAccount[]): void {
+  try {
+    window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    // Ignore storage quota errors cleanly
   }
 }
 
@@ -168,21 +249,6 @@ function readStoredTheme(): "light" | "dark" {
   }
 }
 
-function readStoredAccounts(): Array<{
-  name: string;
-  email: string;
-  password: string;
-}> {
-  try {
-    const raw = window.localStorage.getItem(ACCOUNTS_KEY);
-    if (!raw) return [];
-    const parsed = storedAccountsSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : [];
-  } catch {
-    return [];
-  }
-}
-
 function readStoredPreferences(): DashboardPreferences {
   try {
     const raw = window.localStorage.getItem(PREFS_KEY);
@@ -195,14 +261,15 @@ function readStoredPreferences(): DashboardPreferences {
 }
 
 /**
- * Provides persistent auth session, theme mode, user dashboard preferences, and ledger state.
+ * Provides hardened registration-required Vault auth, Google Identity JWT sign-in,
+ * opaque short user aliases (never exposing Gmail/email in UI), preferences, and ledger state.
  */
 export function AppSessionProvider({ children }: { children: ReactNode }) {
-  const initialSession = useMemo(() => readStoredSession(), []);
+  const initial = useMemo(() => readStoredSessionSync(), []);
   const [isAuthenticated, setIsAuthenticated] = useState(
-    initialSession.isAuthenticated
+    initial.isAuthenticated
   );
-  const [user, setUser] = useState<UserProfile>(initialSession.user);
+  const [user, setUser] = useState<UserProfile>(initial.user);
   const [colorMode, setColorMode] = useState<"light" | "dark">(() =>
     readStoredTheme()
   );
@@ -213,6 +280,48 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     readStoredPreferences()
   );
   const [isQuickAddOpen, setQuickAddOpen] = useState(false);
+
+  // Verify persisted session integrity digest & expiration on mount
+  useEffect(() => {
+    const env = initial.envelope;
+    if (!env) return;
+
+    let cancelled = false;
+    const verify = async () => {
+      try {
+        const expected = await computeSessionSignature({
+          vaultId: env.vaultId,
+          alias: env.alias,
+          provider: env.provider,
+          issuedAt: env.issuedAt,
+          expiresAt: env.expiresAt,
+        });
+        const accounts = readStoredAccountsV2();
+        const accountExists = accounts.some(
+          (acc) => acc.vaultId === env.vaultId
+        );
+        if (
+          !cancelled &&
+          (!timingSafeEqualHex(env.signature, expected) || !accountExists)
+        ) {
+          window.localStorage.removeItem(SESSION_KEY);
+          window.sessionStorage.removeItem(SESSION_KEY);
+          setIsAuthenticated(false);
+          setUser(GUEST_PROFILE);
+        }
+      } catch {
+        if (!cancelled) {
+          setIsAuthenticated(false);
+          setUser(GUEST_PROFILE);
+        }
+      }
+    };
+
+    void verify();
+    return () => {
+      cancelled = true;
+    };
+  }, [initial.envelope]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", colorMode);
@@ -239,26 +348,48 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     }
   }, [preferences]);
 
-  const persistAuth = useCallback(
-    (nextAuth: boolean, nextUser: UserProfile, rememberMe = true) => {
+  const establishOpaqueSession = useCallback(
+    async (account: StoredVaultAccount, rememberMe = true) => {
+      const issuedAt = Date.now();
+      const expiresAt =
+        issuedAt +
+        (rememberMe ? SESSION_TTL_REMEMBER_MS : SESSION_TTL_SHORT_MS);
+      const signature = await computeSessionSignature({
+        vaultId: account.vaultId,
+        alias: account.alias,
+        provider: account.provider,
+        issuedAt,
+        expiresAt,
+      });
+
+      const envelope: StoredSessionEnvelope = {
+        vaultId: account.vaultId,
+        alias: account.alias,
+        provider: account.provider,
+        issuedAt,
+        expiresAt,
+        signature,
+      };
+
+      const serialized = JSON.stringify(envelope);
       try {
-        const payload = JSON.stringify({
-          isAuthenticated: nextAuth,
-          user: nextUser,
-        });
-        if (!nextAuth) {
-          window.localStorage.removeItem(SESSION_KEY);
-          window.sessionStorage.removeItem(SESSION_KEY);
-        } else if (rememberMe) {
-          window.localStorage.setItem(SESSION_KEY, payload);
+        if (rememberMe) {
+          window.localStorage.setItem(SESSION_KEY, serialized);
           window.sessionStorage.removeItem(SESSION_KEY);
         } else {
-          window.sessionStorage.setItem(SESSION_KEY, payload);
+          window.sessionStorage.setItem(SESSION_KEY, serialized);
           window.localStorage.removeItem(SESSION_KEY);
         }
       } catch {
         // Ignore storage quota errors cleanly
       }
+
+      setUser({
+        vaultId: account.vaultId,
+        alias: account.alias,
+        provider: account.provider,
+      });
+      setIsAuthenticated(true);
     },
     []
   );
@@ -297,93 +428,268 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const formatCurrency = useCallback(
-    (amount: number) => {
-      const meta = CURRENCY_META[preferences.currency];
-      const abs = Math.abs(Math.round(amount)).toLocaleString(meta.locale);
-      return amount < 0 ? `-${meta.symbol}${abs}` : `${meta.symbol}${abs}`;
-    },
-    [preferences.currency]
-  );
-
-  const login = useCallback(
-    (
-      email: string,
-      name?: string,
-      rememberMe = true,
-      provider: "vault" | "google" = "vault"
-    ) => {
-      const cleanEmail = email.trim() || "vishal@auraspend.app";
-      const nextUser: UserProfile = {
-        name: name?.trim() || deriveNameFromEmail(cleanEmail),
-        email: cleanEmail,
-        provider,
-      };
-      setUser(nextUser);
-      setIsAuthenticated(true);
-      persistAuth(true, nextUser, rememberMe);
-    },
-    [persistAuth]
-  );
-
   const signup = useCallback(
-    (name: string, email: string, password?: string) => {
-      const cleanEmail = email.trim() || "vishal@auraspend.app";
-      const cleanName = name.trim() || deriveNameFromEmail(cleanEmail);
-      const nextUser: UserProfile = {
-        name: cleanName,
-        email: cleanEmail,
-        provider: "vault",
-      };
+    async (email: string, password: string): Promise<AuthActionResult> => {
+      try {
+        const emailHash = await hashAccountIdentifier(email);
+        const accounts = readStoredAccountsV2();
 
-      if (password) {
-        try {
-          const existing = readStoredAccounts().filter(
-            (acc) => acc.email.toLowerCase() !== cleanEmail.toLowerCase()
-          );
-          existing.push({
-            name: cleanName,
-            email: cleanEmail,
-            password,
-          });
-          window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(existing));
-        } catch {
-          // Ignore storage quota errors cleanly
+        const alreadyExists = accounts.some((acc) =>
+          timingSafeEqualHex(acc.emailHash, emailHash)
+        );
+        if (alreadyExists) {
+          return {
+            ok: false,
+            error:
+              "An account already exists for this email. Sign in with your registered credentials.",
+          };
         }
-      }
 
-      setUser(nextUser);
-      setIsAuthenticated(true);
-      persistAuth(true, nextUser, true);
+        const { saltHex, hashHex } = await derivePasswordHash(password);
+        const newAccount: StoredVaultAccount = {
+          vaultId: generateVaultId(),
+          alias: generateShortVaultAlias(),
+          emailHash,
+          provider: "vault",
+          saltHex,
+          passwordHashHex: hashHex,
+          failedAttempts: 0,
+          lockedUntil: 0,
+          createdAt: Date.now(),
+        };
+
+        writeStoredAccountsV2([...accounts, newAccount]);
+        await establishOpaqueSession(newAccount, true);
+        return { ok: true };
+      } catch {
+        return {
+          ok: false,
+          error: "Unable to complete encrypted vault registration.",
+        };
+      }
     },
-    [persistAuth]
+    [establishOpaqueSession]
   );
 
   const authenticateWithRegistered = useCallback(
-    (
+    async (
       email: string,
       password: string,
       rememberMe = true
-    ): { ok: true } | { ok: false; error: string } => {
-      const normalized = email.trim().toLowerCase();
-      const accounts = readStoredAccounts();
-      const match = accounts.find(
-        (acc) => acc.email.toLowerCase() === normalized
-      );
-      if (match && match.password !== password) {
-        return { ok: false, error: "Incorrect password for this account." };
+    ): Promise<AuthActionResult> => {
+      try {
+        const emailHash = await hashAccountIdentifier(email);
+        const accounts = readStoredAccountsV2();
+        const idx = accounts.findIndex((acc) =>
+          timingSafeEqualHex(acc.emailHash, emailHash)
+        );
+
+        // Strict check: unregistered emails MUST create an account first
+        if (idx === -1) {
+          return {
+            ok: false,
+            error:
+              "No registered vault account found for this email. Please create an account first.",
+          };
+        }
+
+        const match = accounts[idx]!;
+        if (match.provider === "google" && !match.passwordHashHex) {
+          return {
+            ok: false,
+            error:
+              "This account is bound to Google Sign-In. Continue using Google Auth below.",
+          };
+        }
+
+        if (match.lockedUntil > Date.now()) {
+          const secondsLeft = Math.ceil((match.lockedUntil - Date.now()) / 1000);
+          return {
+            ok: false,
+            error: `Too many failed attempts. Try again in ${secondsLeft}s.`,
+          };
+        }
+
+        if (!match.saltHex || !match.passwordHashHex) {
+          return {
+            ok: false,
+            error: "Vault credentials unavailable for this account.",
+          };
+        }
+
+        const valid = await verifyPasswordHash(
+          password,
+          match.saltHex,
+          match.passwordHashHex
+        );
+
+        if (!valid) {
+          const nextAttempts = (match.failedAttempts ?? 0) + 1;
+          const nextLockedUntil =
+            nextAttempts >= MAX_FAILED_ATTEMPTS ? Date.now() + LOCKOUT_MS : 0;
+          const updated = [...accounts];
+          updated[idx] = {
+            ...match,
+            failedAttempts:
+              nextAttempts >= MAX_FAILED_ATTEMPTS ? 0 : nextAttempts,
+            lockedUntil: nextLockedUntil,
+          };
+          writeStoredAccountsV2(updated);
+
+          if (nextLockedUntil > 0) {
+            return {
+              ok: false,
+              error:
+                "Too many invalid password attempts. Vault locked for 30 seconds.",
+            };
+          }
+          return {
+            ok: false,
+            error: "Invalid credentials. Verify your email and password.",
+          };
+        }
+
+        // Assign fresh short unrelated alias if legacy or missing, reset failure counters
+        const updated = [...accounts];
+        const refreshedAccount: StoredVaultAccount = {
+          ...match,
+          failedAttempts: 0,
+          lockedUntil: 0,
+        };
+        updated[idx] = refreshedAccount;
+        writeStoredAccountsV2(updated);
+
+        await establishOpaqueSession(refreshedAccount, rememberMe);
+        return { ok: true };
+      } catch {
+        return {
+          ok: false,
+          error: "Vault authentication check failed. Try again.",
+        };
       }
-      login(email, match?.name, rememberMe, "vault");
-      return { ok: true };
     },
-    [login]
+    [establishOpaqueSession]
+  );
+
+  const authenticateWithGoogle = useCallback(
+    async (
+      credentialJwt: string,
+      mode: "login" | "signup",
+      rememberMe = true
+    ): Promise<AuthActionResult> => {
+      const clientId = (
+        import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+      )?.trim();
+      if (!clientId) {
+        return {
+          ok: false,
+          error:
+            "Google OAuth Client ID is not configured (VITE_GOOGLE_CLIENT_ID).",
+        };
+      }
+
+      const verified = parseVerifiedGoogleCredential(credentialJwt, clientId);
+      if (!verified.ok) {
+        return { ok: false, error: verified.error };
+      }
+
+      try {
+        const emailHash = await hashAccountIdentifier(verified.claims.email);
+        const subHash = await hashAccountIdentifier(
+          `google:${verified.claims.sub}`
+        );
+        const accounts = readStoredAccountsV2();
+        const existingIdx = accounts.findIndex((acc) =>
+          timingSafeEqualHex(acc.emailHash, emailHash)
+        );
+
+        if (mode === "signup") {
+          if (existingIdx !== -1) {
+            return {
+              ok: false,
+              error:
+                "This Google account is already registered. Use Sign In to access your vault.",
+            };
+          }
+
+          const newAccount: StoredVaultAccount = {
+            vaultId: generateVaultId(),
+            alias: generateShortVaultAlias(),
+            emailHash,
+            provider: "google",
+            googleSubHash: subHash,
+            failedAttempts: 0,
+            lockedUntil: 0,
+            createdAt: Date.now(),
+          };
+          writeStoredAccountsV2([...accounts, newAccount]);
+          await establishOpaqueSession(newAccount, rememberMe);
+          return { ok: true };
+        }
+
+        // Strict Login check: must already have an account + matching Google sub hash
+        if (existingIdx === -1) {
+          return {
+            ok: false,
+            error:
+              "No registered AuraSpend account for this Google identity. Create an account first.",
+          };
+        }
+
+        const existing = accounts[existingIdx]!;
+        if (
+          existing.provider !== "google" ||
+          !existing.googleSubHash ||
+          !timingSafeEqualHex(existing.googleSubHash, subHash)
+        ) {
+          return {
+            ok: false,
+            error:
+              "Google identity mismatch for this vault record. Verify your sign-in method.",
+          };
+        }
+
+        await establishOpaqueSession(existing, rememberMe);
+        return { ok: true };
+      } catch {
+        return {
+          ok: false,
+          error: "Unable to complete Google Vault authentication.",
+        };
+      }
+    },
+    [establishOpaqueSession]
   );
 
   const logout = useCallback(() => {
     setIsAuthenticated(false);
     setQuickAddOpen(false);
-    persistAuth(false, user, true);
-  }, [persistAuth, user]);
+    setUser(GUEST_PROFILE);
+    try {
+      window.localStorage.removeItem(SESSION_KEY);
+      window.sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }, []);
+
+  const formatCurrency = useCallback(
+    (amount: number) => {
+      const symbolMap: Record<
+        DashboardPreferences["currency"],
+        { symbol: string; locale: string }
+      > = {
+        INR: { symbol: "₹", locale: "en-IN" },
+        USD: { symbol: "$", locale: "en-US" },
+        EUR: { symbol: "€", locale: "de-DE" },
+        GBP: { symbol: "£", locale: "en-GB" },
+      };
+      const meta = symbolMap[preferences.currency];
+      const abs = Math.abs(Math.round(amount)).toLocaleString(meta.locale);
+      return amount < 0 ? `-${meta.symbol}${abs}` : `${meta.symbol}${abs}`;
+    },
+    [preferences.currency]
+  );
 
   const addExpense = useCallback(
     (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => {
@@ -426,9 +732,9 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       isQuickAddOpen,
       setQuickAddOpen,
       toggleColorMode,
-      login,
       signup,
       authenticateWithRegistered,
+      authenticateWithGoogle,
       logout,
       addExpense,
       removeExpense,
@@ -448,9 +754,9 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       formatCurrency,
       isQuickAddOpen,
       toggleColorMode,
-      login,
       signup,
       authenticateWithRegistered,
+      authenticateWithGoogle,
       logout,
       addExpense,
       removeExpense,

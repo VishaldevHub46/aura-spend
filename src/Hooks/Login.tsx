@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { motion } from "motion/react";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { ContinuousMarquee } from "../components/ContinuousMarquee";
+import { GoogleAuthButton } from "../components/GoogleAuthButton";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
 import { ProductStorySlider } from "../components/ProductStorySlider";
 import { SheryiansShowcase } from "../components/SheryiansShowcase";
@@ -11,12 +12,15 @@ import { useAppSession } from "../context/sessionStore";
 import { loginSchema } from "../lib/validation";
 
 /**
- * Persistent Client Vault Sign-In combining Hero overview, live telemetry,
- * GSAP product slider, continuous marquee, and Sheryians cards & FAQ.
+ * Strict Client Vault Sign-In:
+ * - Unregistered emails are strictly rejected (account creation required first).
+ * - Uses PBKDF2-SHA256 verification and official Google Identity JWT flow.
+ * - Never exposes user Gmail or derived names after authentication.
  */
 const Login = () => {
   const navigate = useNavigate();
-  const { authenticateWithRegistered, login } = useAppSession();
+  const { colorMode, authenticateWithRegistered, authenticateWithGoogle } =
+    useAppSession();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +33,7 @@ const Login = () => {
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const parsed = loginSchema.safeParse({ email, password });
 
@@ -47,23 +51,30 @@ const Login = () => {
 
     setFieldErrors({});
     setIsSubmitting(true);
-    window.setTimeout(() => {
-      const result = authenticateWithRegistered(
-        parsed.data.email,
-        parsed.data.password,
-        rememberMe
-      );
-      setIsSubmitting(false);
-      if (!result.ok) {
-        setFieldErrors({ form: result.error });
-        return;
-      }
-      navigate("/dashboard");
-    }, 240);
+    const result = await authenticateWithRegistered(
+      parsed.data.email,
+      parsed.data.password,
+      rememberMe
+    );
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setFieldErrors({ form: result.error });
+      return;
+    }
+    navigate("/dashboard");
   };
 
-  const handleDemoAccess = () => {
-    login("vishal@auraspend.app", "Vishal", true, "vault");
+  const handleGoogleCredential = async (jwt: string) => {
+    setFieldErrors({});
+    setIsSubmitting(true);
+    const result = await authenticateWithGoogle(jwt, "login", rememberMe);
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setFieldErrors({ form: result.error });
+      return;
+    }
     navigate("/dashboard");
   };
 
@@ -75,7 +86,7 @@ const Login = () => {
           <div className="min-w-0 space-y-7 lg:col-span-7">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-(--text-secondary)">
               <span className="h-1.5 w-1.5 rounded-full bg-(--accent)" />
-              <span>AuraSpend · Private Ledger</span>
+              <span>AuraSpend · Encrypted Vault</span>
             </div>
 
             <h1 className="font-machina text-[40px] leading-[44px] font-normal tracking-[-1px] text-(--text-primary) sm:text-[56px] sm:leading-[60px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
@@ -99,7 +110,7 @@ const Login = () => {
             <ProductSnapshotCard />
           </div>
 
-          {/* Right: Persistent Client Vault Card */}
+          {/* Right: Strict Client Vault Sign-In Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -116,10 +127,10 @@ const Login = () => {
                   Client Vault
                 </p>
                 <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
-                  Sign in to your ledger
+                  Sign in to registered vault
                 </h2>
                 <p className="font-manrope text-sm font-light text-(--text-secondary)">
-                  Your session and entries stay saved across page refreshes.
+                  Only verified accounts created via Sign Up can unlock the ledger. Gmail addresses stay masked after login.
                 </p>
               </div>
 
@@ -129,7 +140,7 @@ const Login = () => {
                     htmlFor="login-email"
                     className="block text-xs font-medium text-(--text-secondary)"
                   >
-                    Email address
+                    Registered email
                   </label>
                   <div className="relative">
                     <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -180,7 +191,7 @@ const Login = () => {
                       id="login-password"
                       type={showPassword ? "text" : "password"}
                       autoComplete="current-password"
-                      placeholder="Minimum 6 characters"
+                      placeholder="Minimum 8 characters"
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
@@ -217,7 +228,7 @@ const Login = () => {
                 {fieldErrors.form && (
                   <p
                     role="alert"
-                    className="rounded-xl border border-(--danger)/30 bg-(--danger-soft) px-3.5 py-2 text-xs text-(--danger)"
+                    className="rounded-xl border border-(--danger)/30 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
                   >
                     {fieldErrors.form}
                   </p>
@@ -230,7 +241,7 @@ const Login = () => {
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="h-3.5 w-3.5 rounded accent-(--accent-solid)"
                   />
-                  <span>Remember my session across restarts</span>
+                  <span>Persist signed vault session across restarts</span>
                 </label>
 
                 <motion.button
@@ -242,7 +253,7 @@ const Login = () => {
                   className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
                 >
                   <span>
-                    {isSubmitting ? "Unlocking ledger…" : "Sign in to workspace"}
+                    {isSubmitting ? "Verifying vault…" : "Sign in to workspace"}
                   </span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </motion.button>
@@ -251,30 +262,31 @@ const Login = () => {
               <div className="my-5 flex items-center gap-3">
                 <div className="h-px flex-1 bg-(--border-hairline)" />
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-(--text-muted)">
-                  or
+                  Google Identity
                 </span>
                 <div className="h-px flex-1 bg-(--border-hairline)" />
               </div>
 
-              <motion.button
-                type="button"
-                onClick={handleDemoAccess}
-                whileHover={{ y: -1.5 }}
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: "spring", stiffness: 460, damping: 28 }}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-(--border-hairline) bg-(--bg-elevated) px-5 py-2.5 text-sm font-medium text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-(--accent)" />
-                <span>Enter saved demo dashboard</span>
-              </motion.button>
+              <GoogleAuthButton
+                mode="login"
+                colorMode={colorMode}
+                onCredential={handleGoogleCredential}
+              />
 
-              <p className="mt-6 text-center text-xs text-(--text-secondary)">
-                New to AuraSpend?{" "}
+              <div className="mt-5 flex items-center gap-2 text-[11px] text-(--text-muted)">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-(--accent)" />
+                <span>
+                  PBKDF2 hashed credentials · Opaque short handle active post-login
+                </span>
+              </div>
+
+              <p className="mt-5 border-t border-(--border-hairline) pt-4 text-center text-xs text-(--text-secondary)">
+                Don&apos;t have a vault account yet?{" "}
                 <Link
                   to="/signup"
                   className="font-medium text-(--accent) underline decoration-(--accent)/40 underline-offset-4 transition hover:decoration-(--accent)"
                 >
-                  Request client access
+                  Create account
                 </Link>
               </p>
             </div>

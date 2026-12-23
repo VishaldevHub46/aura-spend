@@ -485,7 +485,7 @@ const Dashboard = () => {
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-(--text-muted)">
             <span>auraspend</span>
             <span>/</span>
-            <span className="text-(--text-secondary)">{user.name}</span>
+            <span className="text-(--text-secondary)">{user.alias}</span>
             <span>/</span>
             <span className="text-(--accent)">{activeMeta?.label}</span>
           </div>

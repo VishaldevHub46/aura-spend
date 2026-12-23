@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 import {
   CategoryScale,
   Chart as ChartJS,
@@ -11,7 +11,13 @@ import {
   type ChartOptions,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { motion } from "motion/react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { ArrowDownRight } from "lucide-react";
 import { Progress } from "./ui/progress";
 
@@ -113,11 +119,47 @@ const LENS_DATA: Record<LensKey, LensData> = {
 };
 
 /**
- * Swiss-grid matte cashflow specimen embedded in the Landing & Login Hero (zero blurry glow).
+ * Swiss-grid matte cashflow specimen with pointer-reactive micro-tilt and radial surface sheen.
  */
 export function ProductSnapshotCard() {
   const [activeLens, setActiveLens] = useState<LensKey>("overview");
   const current = LENS_DATA[activeLens];
+
+  const normX = useMotionValue(0);
+  const normY = useMotionValue(0);
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const hoverAlpha = useMotionValue(0);
+
+  const rotateX = useSpring(useTransform(normY, [-0.5, 0.5], [2.8, -2.8]), {
+    stiffness: 180,
+    damping: 22,
+  });
+  const rotateY = useSpring(useTransform(normX, [-0.5, 0.5], [-3.4, 3.4]), {
+    stiffness: 180,
+    damping: 22,
+  });
+  const spotX = useSpring(px, { stiffness: 200, damping: 26 });
+  const spotY = useSpring(py, { stiffness: 200, damping: 26 });
+  const spotOpacity = useSpring(hoverAlpha, { stiffness: 150, damping: 24 });
+  const cardSheen = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(214, 170, 132, 0.085) 0%, transparent 75%)`;
+
+  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const relX = event.clientX - rect.left;
+    const relY = event.clientY - rect.top;
+    normX.set(relX / rect.width - 0.5);
+    normY.set(relY / rect.height - 0.5);
+    px.set(relX);
+    py.set(relY);
+    hoverAlpha.set(1);
+  };
+
+  const handleMouseLeave = () => {
+    normX.set(0);
+    normY.set(0);
+    hoverAlpha.set(0);
+  };
 
   const chartData = useMemo<ChartData<"line">>(
     () => ({
@@ -189,9 +231,20 @@ export function ProductSnapshotCard() {
   );
 
   return (
-    <div className="overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-card)">
+    <motion.div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ rotateX, rotateY, transformPerspective: 1200 }}
+      className="relative overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-card) transition-colors hover:border-(--border-strong)"
+    >
+      <motion.div
+        aria-hidden="true"
+        style={{ backgroundImage: cardSheen, opacity: spotOpacity }}
+        className="pointer-events-none absolute inset-0"
+      />
+
       {/* Top Specimen Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) bg-(--bg-subtle)/50 px-5 py-3.5">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) bg-(--bg-subtle)/50 px-5 py-3.5">
         <div className="flex items-center gap-3">
           <div className="flex h-7 w-10 items-center justify-center rounded border border-(--border-strong) bg-(--bg-canvas) font-mono text-[10px] tracking-[0.16em] text-(--accent)">
             0482
@@ -241,7 +294,7 @@ export function ProductSnapshotCard() {
       </div>
 
       {/* Body Grid */}
-      <div className="space-y-5 p-6">
+      <div className="relative z-10 space-y-5 p-6">
         <div>
           <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
             {current.subtitle}
@@ -283,6 +336,6 @@ export function ProductSnapshotCard() {
           ))}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
