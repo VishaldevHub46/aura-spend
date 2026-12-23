@@ -27,7 +27,7 @@ function GithubMark() {
   );
 }
 
-const BRAND_LETTERS = "VISHAL HUB".split("");
+const BRAND_WORDS = ["VISHAL", "HUB"] as const;
 
 /**
  * Sheryians-style Footer: remains hidden until scrolled into view, opens cleanly
@@ -97,20 +97,24 @@ export function SheryiansFooter() {
         }
       );
 
-      gsap.fromTo(
-        ".shery-footer-letter",
-        { y: 150, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.95,
-          stagger: 0.04,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: triggerEl,
-            start: "top 78%",
-            toggleActions: "play none none reverse",
-          },
+      [".shery-footer-base-letter", ".shery-footer-glow-letter"].forEach(
+        (selector) => {
+          gsap.fromTo(
+            selector,
+            { y: 120, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.9,
+              stagger: 0.03,
+              ease: "power4.out",
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: "top 86%",
+                toggleActions: "play none none reverse",
+              },
+            }
+          );
         }
       );
     }, triggerEl);
@@ -270,39 +274,55 @@ export function SheryiansFooter() {
             onMouseLeave={handleNameLeave}
             className="shery-big-text-wrap relative cursor-default overflow-hidden border-t border-(--border-hairline) pt-6 text-center"
           >
-            {/* Base Muted Layer */}
-            <h2
-              aria-label="VISHAL HUB"
-              className="font-machina text-[14vw] leading-[0.86] font-normal tracking-[-0.05em] text-(--text-primary)/25 uppercase select-none sm:text-[13.5vw]"
-            >
-              {BRAND_LETTERS.map((char, idx) => (
-                <span
-                  key={`base-${char}-${idx}`}
-                  className="shery-footer-letter inline-block will-change-transform"
-                >
-                  {char === " " ? "\u00A0" : char}
-                </span>
-              ))}
-            </h2>
+            <div className="relative mx-auto w-full">
+              {/* Base Muted Layer */}
+              <h2
+                aria-label="VISHAL HUB"
+                className="flex flex-wrap items-center justify-center gap-x-[0.26em] gap-y-2 font-machina text-[clamp(2.2rem,9.4vw,8.4rem)] leading-[0.88] font-normal tracking-[-0.045em] text-(--text-primary)/25 uppercase select-none"
+              >
+                {BRAND_WORDS.map((word) => (
+                  <span
+                    key={`base-${word}`}
+                    className="inline-flex whitespace-nowrap"
+                  >
+                    {word.split("").map((char, idx) => (
+                      <span
+                        key={`base-${word}-${char}-${idx}`}
+                        className="shery-footer-base-letter inline-block will-change-transform"
+                      >
+                        {char}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </h2>
 
-            {/* Smooth Mouse-Follow Color Gradient Spotlight Layer */}
-            <motion.h2
-              aria-hidden="true"
-              style={{
-                backgroundImage: spotlightGradient,
-                opacity: spotlightOpacity,
-              }}
-              className="pointer-events-none absolute inset-x-0 top-6 bg-clip-text font-machina text-[14vw] leading-[0.86] font-normal tracking-[-0.05em] text-transparent uppercase select-none sm:text-[13.5vw]"
-            >
-              {BRAND_LETTERS.map((char, idx) => (
-                <span
-                  key={`glow-${char}-${idx}`}
-                  className="shery-footer-letter inline-block will-change-transform"
-                >
-                  {char === " " ? "\u00A0" : char}
-                </span>
-              ))}
-            </motion.h2>
+              {/* Smooth Mouse-Follow Color Gradient Spotlight Layer */}
+              <motion.h2
+                aria-hidden="true"
+                style={{
+                  backgroundImage: spotlightGradient,
+                  opacity: spotlightOpacity,
+                }}
+                className="pointer-events-none absolute inset-0 flex flex-wrap items-center justify-center gap-x-[0.26em] gap-y-2 bg-clip-text font-machina text-[clamp(2.2rem,9.4vw,8.4rem)] leading-[0.88] font-normal tracking-[-0.045em] text-transparent uppercase select-none"
+              >
+                {BRAND_WORDS.map((word) => (
+                  <span
+                    key={`glow-${word}`}
+                    className="inline-flex whitespace-nowrap"
+                  >
+                    {word.split("").map((char, idx) => (
+                      <span
+                        key={`glow-${word}-${char}-${idx}`}
+                        className="shery-footer-glow-letter inline-block will-change-transform"
+                      >
+                        {char}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </motion.h2>
+            </div>
           </div>
         </div>
       </footer>

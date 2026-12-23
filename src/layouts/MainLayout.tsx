@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -18,6 +19,8 @@ gsap.registerPlugin(ScrollTrigger);
  */
 const MainLayout = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const lenisRef = useRef<Lenis | null>(null);
   const {
     isAuthenticated,
     user,
@@ -31,10 +34,13 @@ const MainLayout = () => {
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 1.05,
+      anchors: true,
     });
+    lenisRef.current = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -48,7 +54,33 @@ const MainLayout = () => {
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      lenisRef.current?.resize();
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pathname]);
+
+  const handleScrubTo = useCallback((targetY: number, immediate = true) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetY, { immediate });
+    } else {
+      window.scrollTo({
+        top: targetY,
+        behavior: immediate ? "instant" : "smooth",
+      });
+    }
+    ScrollTrigger.update();
   }, []);
 
   const handleLogEntryClick = () => {
@@ -59,12 +91,13 @@ const MainLayout = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative isolate flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-(--bg-canvas) text-(--text-primary)">
-        {/* Vertical Y-Axis GSAP ScrollTrigger Rail */}
-        <ScrollProgressBar />
+        {/* Interactive Vertical Y-Axis GSAP ScrollTrigger Rail */}
+        <ScrollProgressBar onScrubTo={handleScrubTo} />
 
         {/* Fresh-Load Preloader Curtain (runs once per mount/refresh, never during client navigation) */}
         <AnimatePresence
           onExitComplete={() => {
+            lenisRef.current?.resize();
             ScrollTrigger.refresh();
           }}
         >
