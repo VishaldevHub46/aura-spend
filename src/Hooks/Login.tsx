@@ -104,7 +104,7 @@ const Login = () => {
                   Sign in to your ledger
                 </h2>
                 <p className="font-manrope text-sm font-light text-[var(--text-secondary)]">
-                  Authenticate to unlock your Shadcn executive dashboard.
+                  Authenticate to unlock your private expense dashboard.
                 </p>
               </div>
 

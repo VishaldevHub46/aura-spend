@@ -15,7 +15,7 @@ const PILLARS = [
     index: "02",
     kicker: "Bespoke Ceilings",
     title: "Disciplined category caps",
-    copy: "Monitor housing, dining, subscriptions, and concierge limits through clean Chart.js telemetry before overspending compounds.",
+    copy: "Monitor housing, dining, subscriptions, and concierge limits through live spending telemetry before overspending compounds.",
   },
   {
     index: "03",

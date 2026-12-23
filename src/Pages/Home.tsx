@@ -3,10 +3,7 @@ import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
 import { ScrollStoryBand } from "../components/ScrollStoryBand";
-import {
-  SmoothInertiaStrip,
-  SmoothKineticLine,
-} from "../components/SmoothHeroText";
+import { SmoothKineticLine } from "../components/SmoothHeroText";
 
 /**
  * Exclusive public landing page for AuraSpend.
@@ -54,7 +51,7 @@ const Home = () => {
               className="max-w-xl font-manrope text-base leading-relaxed font-light text-[var(--text-secondary)] sm:text-lg"
             >
               AuraSpend unites rapid expense logging, disciplined category
-              ceilings, and live Chart.js cashflow telemetry inside a solid
+              ceilings, and real-time cashflow telemetry inside a solid
               obsidian ledger.
             </motion.p>
 
@@ -106,7 +103,6 @@ const Home = () => {
         </div>
       </section>
 
-      <SmoothInertiaStrip />
       <ScrollStoryBand />
     </>
   );

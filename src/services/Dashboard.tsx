@@ -426,8 +426,8 @@ const Dashboard = () => {
               <DialogHeader>
                 <DialogTitle>Record an Expense</DialogTitle>
                 <DialogDescription>
-                  Validated via Zod. Updates Chart.js analytics and category
-                  caps immediately.
+                  Updates your live cashflow analytics and category caps
+                  immediately.
                 </DialogDescription>
               </DialogHeader>
 
@@ -609,7 +609,7 @@ const Dashboard = () => {
             <div>
               <CardTitle>Cashflow Velocity</CardTitle>
               <CardDescription>
-                Live Chart.js series reacting to every recorded entry
+                Real-time series reacting to every recorded entry
               </CardDescription>
             </div>
             <Tabs

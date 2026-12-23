@@ -13,12 +13,12 @@ const ONBOARDING_POINTS = [
       "Begin immediately with calibrated category ceilings and integer rupee precision.",
   },
   {
-    title: "Live Chart.js telemetry",
+    title: "Live cashflow telemetry",
     detail:
       "Track spending pace before month-end surprises reach your reserve.",
   },
   {
-    title: "Protected Shadcn workspace",
+    title: "Protected private workspace",
     detail:
       "Private dashboard views stay hidden until your credentials unlock them.",
   },

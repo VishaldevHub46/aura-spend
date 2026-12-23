@@ -197,7 +197,7 @@ export function ProductSnapshotCard() {
               AuraSpend Obsidian
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              Chart.js Live Feed · INR
+              Private Reserve · INR
             </p>
           </div>
         </div>
