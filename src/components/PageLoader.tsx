@@ -17,7 +17,7 @@ interface LoaderOverlayProps {
 }
 
 /**
- * Luxury GSAP + Framer Motion preloader sequence for AuraSpend.
+ * Deliberately paced GSAP + Framer Motion preloader sequence for AuraSpend.
  */
 export function AuraPreloader({
   onComplete,
@@ -33,18 +33,21 @@ export function AuraPreloader({
     const root = rootRef.current;
     if (!root) return;
 
+    let holdTimeout: number | undefined;
     const progress = { value: 0 };
+
     const ctx = gsap.context(() => {
       gsap.from(".loader-crest", {
-        scale: 0.88,
+        scale: 0.9,
         opacity: 0,
-        duration: 0.5,
+        duration: 0.7,
         ease: "power3.out",
       });
 
       gsap.to(progress, {
         value: 100,
-        duration: 1.4,
+        delay: 0.25,
+        duration: 2.25,
         ease: "power2.inOut",
         onUpdate: () => {
           const val = Math.round(progress.value);
@@ -61,13 +64,16 @@ export function AuraPreloader({
         onComplete: () => {
           setIsDone(true);
           if (!standalone) {
-            window.setTimeout(onComplete, 260);
+            holdTimeout = window.setTimeout(onComplete, 550);
           }
         },
       });
     }, root);
 
-    return () => ctx.revert();
+    return () => {
+      if (holdTimeout !== undefined) window.clearTimeout(holdTimeout);
+      ctx.revert();
+    };
   }, [onComplete, standalone]);
 
   return (
@@ -75,7 +81,7 @@ export function AuraPreloader({
       ref={rootRef}
       initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
       exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
-      transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+      transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
       className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#0b0a09] px-6 py-8 text-white sm:px-12 sm:py-10"
     >
       <div
@@ -140,7 +146,7 @@ export function AuraPreloader({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.28 }}
             className="mt-4 font-mono text-xs uppercase tracking-[0.22em] text-white/70"
           >
             {BOOT_PHASES[phaseIndex]}

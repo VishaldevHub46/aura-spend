@@ -109,8 +109,8 @@ const FAQ_ITEMS = [
 ];
 
 /**
- * Sheryians-inspired Cards Grid, GSAP Overflow-Free Carousel (zero x-scrollbars),
- * and Interactive FAQ Accordion with Y-axis ScrollTrigger animations.
+ * Sheryians-inspired Cards Grid, Lenis+ScrollTrigger-animated Spend Buckets Carousel,
+ * and ScrollTrigger-choreographed FAQ Accordion.
  */
 export function SheryiansShowcase() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -126,28 +126,84 @@ export function SheryiansShowcase() {
 
     const ctx = gsap.context(() => {
       gsap.from(".shery-card", {
-        y: 36,
+        y: 40,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.12,
+        duration: 0.8,
+        stagger: 0.14,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".shery-cards-grid",
-          start: "top 85%",
-          once: true,
+          start: "top 86%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      // Spend Buckets heading + card scroll animation synced via Lenis -> ScrollTrigger
+      gsap.from(".shery-buckets-header", {
+        y: 36,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".shery-buckets-section",
+          start: "top 86%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      gsap.from(".shery-bucket-card", {
+        y: 48,
+        opacity: 0,
+        scale: 0.96,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".shery-buckets-section",
+          start: "top 82%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      // Subtle scrubbed Y-drift across the Spend Buckets strip as user scrolls with Lenis
+      gsap.fromTo(
+        ".shery-buckets-parallax",
+        { y: 24 },
+        {
+          y: -18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".shery-buckets-section",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.8,
+          },
+        }
+      );
+
+      // FAQ section scroll choreography
+      gsap.from(".shery-faq-header", {
+        y: 34,
+        opacity: 0,
+        duration: 0.75,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".shery-faq-section",
+          start: "top 86%",
+          toggleActions: "play none none reverse",
         },
       });
 
       gsap.from(".shery-faq-row", {
-        y: 22,
+        y: 28,
         opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
+        duration: 0.65,
+        stagger: 0.1,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".shery-faq-list",
-          start: "top 85%",
-          once: true,
+          start: "top 86%",
+          toggleActions: "play none none reverse",
         },
       });
     }, root);
@@ -185,7 +241,7 @@ export function SheryiansShowcase() {
       ref={sectionRef}
       className="space-y-24 overflow-hidden py-20 sm:py-28"
     >
-      {/* 1. Sheryians-Style Cards Section */}
+      {/* 1. Core Capabilities Cards Section */}
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -240,9 +296,9 @@ export function SheryiansShowcase() {
         </div>
       </div>
 
-      {/* 2. GSAP Overflow-Free Sheryians Carousel (Zero x-scrollbar) */}
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* 2. Lenis + ScrollTrigger Animated Spend Buckets Carousel */}
+      <div className="shery-buckets-section mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="shery-buckets-header flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
               Spend Buckets
@@ -275,15 +331,17 @@ export function SheryiansShowcase() {
           </div>
         </div>
 
-        <div className="mt-8 overflow-hidden">
+        <div className="shery-buckets-parallax mt-8 overflow-hidden">
           <div
             ref={carouselTrackRef}
             className="flex gap-5 will-change-transform"
           >
             {CAROUSEL_SLIDES.map((item) => (
-              <div
+              <motion.div
                 key={item.title}
-                className="flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 transition-colors hover:border-(--border-strong)"
+                whileHover={{ y: -4 }}
+                transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                className="shery-bucket-card flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 transition-colors hover:border-(--border-strong)"
               >
                 <div>
                   <span className="rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider text-(--accent)">
@@ -305,15 +363,15 @@ export function SheryiansShowcase() {
                     {item.share}
                   </span>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* 3. Sheryians-Style Interactive FAQ Accordion */}
-      <div className="mx-auto max-w-4xl px-5 sm:px-8">
-        <div className="text-center">
+      {/* 3. Scroll-Animated FAQ Section */}
+      <div className="shery-faq-section mx-auto max-w-4xl px-5 sm:px-8">
+        <div className="shery-faq-header text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
             FAQ
           </p>

@@ -63,7 +63,11 @@ const MainLayout = () => {
         <ScrollProgressBar />
 
         {/* Fresh-Load Preloader Curtain (runs once per mount/refresh, never during client navigation) */}
-        <AnimatePresence>
+        <AnimatePresence
+          onExitComplete={() => {
+            ScrollTrigger.refresh();
+          }}
+        >
           {showPreloader && (
             <AuraPreloader onComplete={() => setShowPreloader(false)} />
           )}

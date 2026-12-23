@@ -1,7 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { Link } from "react-router";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+} from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -24,198 +30,282 @@ function GithubMark() {
 const BRAND_LETTERS = "VISHAL HUB".split("");
 
 /**
- * Exact Sheryians-style multi-column footer with GSAP ScrollTrigger split-letter
- * upward reveal for the giant edge-to-edge VISHAL HUB brand signature.
+ * Sheryians-style Footer: remains hidden until scrolled into view, opens cleanly
+ * with ScrollTrigger reveal, and illuminates VISHAL HUB with a smooth radial
+ * color trail that follows the cursor and fades out gradually on leave.
  */
 export function SheryiansFooter() {
+  const triggerRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
 
+  // Smooth spring coordinates for the mouse-follow color gradient on VISHAL HUB
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const rawOpacity = useMotionValue(0);
+
+  const springX = useSpring(rawX, { stiffness: 160, damping: 24 });
+  const springY = useSpring(rawY, { stiffness: 160, damping: 24 });
+  const spotlightOpacity = useSpring(rawOpacity, {
+    stiffness: 110,
+    damping: 22,
+  });
+
+  const spotlightGradient = useMotionTemplate`radial-gradient(260px circle at ${springX}px ${springY}px, #f7efe2 0%, #d6aa84 32%, rgba(168, 118, 84, 0.45) 58%, transparent 82%)`;
+
   useEffect(() => {
-    const root = footerRef.current;
-    if (!root) return;
+    const triggerEl = triggerRef.current;
+    const footerEl = footerRef.current;
+    if (!triggerEl || !footerEl) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(".shery-footer-col", {
-        y: 30,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: root,
-          start: "top 88%",
-          toggleActions: "play none none reverse",
+      // Remain hidden until user scrolls down into the footer zone, then open smoothly
+      gsap.fromTo(
+        footerEl,
+        {
+          opacity: 0,
+          y: 64,
+          clipPath: "inset(24% 0% 0% 0%)",
         },
-      });
+        {
+          opacity: 1,
+          y: 0,
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 0.85,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: triggerEl,
+            start: "top 90%",
+            toggleActions: "play none none reverse",
+          },
+        }
+      );
 
-      gsap.from(".shery-footer-letter", {
-        y: 160,
-        opacity: 0,
-        duration: 1.05,
-        stagger: 0.045,
-        ease: "power4.out",
-        scrollTrigger: {
-          trigger: ".shery-big-text-wrap",
-          start: "top 95%",
-          toggleActions: "play none none reverse",
-        },
-      });
-    }, root);
+      gsap.fromTo(
+        ".shery-footer-col",
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: triggerEl,
+            start: "top 86%",
+            toggleActions: "play none none reverse",
+          },
+        }
+      );
+
+      gsap.fromTo(
+        ".shery-footer-letter",
+        { y: 150, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.95,
+          stagger: 0.04,
+          ease: "power4.out",
+          scrollTrigger: {
+            trigger: triggerEl,
+            start: "top 78%",
+            toggleActions: "play none none reverse",
+          },
+        }
+      );
+    }, triggerEl);
 
     return () => ctx.revert();
   }, []);
 
+  const handleNameMove = (event: MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    rawX.set(event.clientX - rect.left);
+    rawY.set(event.clientY - rect.top);
+    rawOpacity.set(1);
+  };
+
+  const handleNameLeave = () => {
+    rawOpacity.set(0);
+  };
+
   return (
-    <footer
-      ref={footerRef}
-      className="relative z-10 overflow-hidden border-t border-(--border-hairline) bg-(--bg-glass) pt-16 pb-6 backdrop-blur-xl"
-    >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Exact Multi-Column Sheryians Footer Structure */}
-        <div className="grid gap-10 pb-14 sm:grid-cols-2 lg:grid-cols-12">
-          {/* Column 1: Brand & GitHub */}
-          <div className="shery-footer-col space-y-5 lg:col-span-5">
-            <div className="flex items-center gap-3">
-              <span className="font-machina text-xl font-normal text-(--text-primary)">
-                AuraSpend
-              </span>
-              <span className="rounded-full border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
-                Private Ledger
-              </span>
-            </div>
-            <p className="max-w-sm font-manrope text-sm leading-relaxed font-light text-(--text-secondary)">
-              Let&apos;s build disciplined financial clarity and high-precision
-              expense workflows together.
-            </p>
-
-            <div className="flex items-center gap-3 pt-1">
-              <a
-                href="https://github.com/Vecnar46"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="VISHAL HUB GitHub"
-                className="group inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-4 py-2 text-xs font-medium text-(--text-primary) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--border-strong)"
-              >
-                <span className="text-(--accent)">
-                  <GithubMark />
+    <div ref={triggerRef} className="relative z-10 overflow-hidden">
+      <footer
+        ref={footerRef}
+        className="border-t border-(--border-hairline) bg-(--bg-glass) pt-16 pb-6 opacity-0 backdrop-blur-xl"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          {/* Exact Multi-Column Sheryians Footer Structure */}
+          <div className="grid gap-10 pb-14 sm:grid-cols-2 lg:grid-cols-12">
+            {/* Column 1: Brand & GitHub */}
+            <div className="shery-footer-col space-y-5 lg:col-span-5">
+              <div className="flex items-center gap-3">
+                <span className="font-machina text-xl font-normal text-(--text-primary)">
+                  AuraSpend
                 </span>
-                <span>GitHub · Vecnar46</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-(--text-muted) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-            </div>
-          </div>
+                <span className="rounded-full border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
+                  Private Ledger
+                </span>
+              </div>
+              <p className="max-w-sm font-manrope text-sm leading-relaxed font-light text-(--text-secondary)">
+                Let&apos;s build disciplined financial clarity and
+                high-precision expense workflows together.
+              </p>
 
-          {/* Column 2: Quick Links */}
-          <div className="shery-footer-col space-y-4 lg:col-span-2">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
-              Company
-            </h3>
-            <ul className="space-y-2.5 text-sm font-light text-(--text-secondary)">
-              <li>
-                <Link
-                  to="/"
-                  className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                >
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/login"
-                  className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                >
-                  Client Vault
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/signup"
-                  className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                >
-                  Open Account
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/loader"
-                  className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                >
-                  Vault Loader
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Community & Socials */}
-          <div className="shery-footer-col space-y-4 lg:col-span-2">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
-              Community
-            </h3>
-            <ul className="space-y-2.5 text-sm font-light text-(--text-secondary)">
-              <li>
+              <div className="flex items-center gap-3 pt-1">
                 <a
                   href="https://github.com/Vecnar46"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  aria-label="VISHAL HUB GitHub"
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-4 py-2 text-xs font-medium text-(--text-primary) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--border-strong)"
                 >
-                  <GithubMark />
-                  <span>GitHub</span>
+                  <span className="text-(--accent)">
+                    <GithubMark />
+                  </span>
+                  <span>GitHub · Vecnar46</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-(--text-muted) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
-              </li>
-              <li>
-                <a
-                  href="#architecture"
-                  className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                >
-                  Capabilities
-                </a>
-              </li>
-              <li>
-                <Link
-                  to="/login"
-                  className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                >
-                  Access Ledger
-                </Link>
-              </li>
-            </ul>
+              </div>
+            </div>
+
+            {/* Column 2: Company Links */}
+            <div className="shery-footer-col space-y-4 lg:col-span-2">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
+                Company
+              </h3>
+              <ul className="space-y-2.5 text-sm font-light text-(--text-secondary)">
+                <li>
+                  <Link
+                    to="/"
+                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/login"
+                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  >
+                    Client Vault
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/signup"
+                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  >
+                    Open Account
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/loader"
+                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  >
+                    Vault Loader
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Community */}
+            <div className="shery-footer-col space-y-4 lg:col-span-2">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
+                Community
+              </h3>
+              <ul className="space-y-2.5 text-sm font-light text-(--text-secondary)">
+                <li>
+                  <a
+                    href="https://github.com/Vecnar46"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  >
+                    <GithubMark />
+                    <span>GitHub</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#architecture"
+                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  >
+                    Capabilities
+                  </a>
+                </li>
+                <li>
+                  <Link
+                    to="/login"
+                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
+                  >
+                    Access Ledger
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 4: Developed By */}
+            <div className="shery-footer-col space-y-4 lg:col-span-3">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
+                Developed By
+              </h3>
+              <p className="font-machina text-lg font-normal text-(--accent)">
+                VishaldevHUB
+              </p>
+              <p className="font-mono text-xs text-(--text-secondary)">
+                vishalChanda503@gmail.com
+              </p>
+              <p className="font-mono text-[11px] text-(--text-muted)">
+                © {new Date().getFullYear()} VISHAL HUB. All rights reserved.
+              </p>
+            </div>
           </div>
 
-          {/* Column 4: Get In Touch */}
-          <div className="shery-footer-col space-y-4 lg:col-span-3">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
-              Developed By
-            </h3>
-            <p className="font-machina text-lg font-normal text-(--accent)">
-              VishaldevHUB
-            </p>
-            <p className="font-mono text-xs text-(--text-secondary)">
-              vishalChanda503@gmail.com
-            </p>
-            <p className="font-mono text-[11px] text-(--text-muted)">
-              © {new Date().getFullYear()} VISHAL HUB. All rights reserved.
-            </p>
-          </div>
-        </div>
-
-        {/* Sheryians Big-Text GSAP Split-Letter Reveal */}
-        <div className="shery-big-text-wrap overflow-hidden border-t border-(--border-hairline) pt-6 text-center">
-          <h2
-            aria-label="VISHAL HUB"
-            className="font-machina text-[14vw] leading-[0.86] font-normal tracking-[-0.05em] text-(--text-primary) uppercase select-none sm:text-[13.5vw]"
+          {/* Sheryians Interactive Mouse-Spotlight Name: VISHAL HUB */}
+          <div
+            onMouseMove={handleNameMove}
+            onMouseLeave={handleNameLeave}
+            className="shery-big-text-wrap relative cursor-default overflow-hidden border-t border-(--border-hairline) pt-6 text-center"
           >
-            {BRAND_LETTERS.map((char, idx) => (
-              <span
-                key={`${char}-${idx}`}
-                className="shery-footer-letter inline-block will-change-transform"
-              >
-                {char === " " ? "\u00A0" : char}
-              </span>
-            ))}
-          </h2>
+            {/* Base Muted Layer */}
+            <h2
+              aria-label="VISHAL HUB"
+              className="font-machina text-[14vw] leading-[0.86] font-normal tracking-[-0.05em] text-(--text-primary)/25 uppercase select-none sm:text-[13.5vw]"
+            >
+              {BRAND_LETTERS.map((char, idx) => (
+                <span
+                  key={`base-${char}-${idx}`}
+                  className="shery-footer-letter inline-block will-change-transform"
+                >
+                  {char === " " ? "\u00A0" : char}
+                </span>
+              ))}
+            </h2>
+
+            {/* Smooth Mouse-Follow Color Gradient Spotlight Layer */}
+            <motion.h2
+              aria-hidden="true"
+              style={{
+                backgroundImage: spotlightGradient,
+                opacity: spotlightOpacity,
+              }}
+              className="pointer-events-none absolute inset-x-0 top-6 bg-clip-text font-machina text-[14vw] leading-[0.86] font-normal tracking-[-0.05em] text-transparent uppercase select-none sm:text-[13.5vw]"
+            >
+              {BRAND_LETTERS.map((char, idx) => (
+                <span
+                  key={`glow-${char}-${idx}`}
+                  className="shery-footer-letter inline-block will-change-transform"
+                >
+                  {char === " " ? "\u00A0" : char}
+                </span>
+              ))}
+            </motion.h2>
+          </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }
