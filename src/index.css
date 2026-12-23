@@ -57,7 +57,13 @@ html[data-theme="light"] {
 }
 
 @layer base {
-  html {
+  html,
+  body,
+  #root {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
     font-family: "Manrope", sans-serif;
     font-weight: 300;
     background-color: var(--bg-canvas);
@@ -65,25 +71,14 @@ html[data-theme="light"] {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow-x: clip;
-    max-width: 100%;
     scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
+  body::-webkit-scrollbar,
+  #root::-webkit-scrollbar {
     display: none;
-  }
-
-  body {
-    margin: 0;
-    font-family: "Manrope", sans-serif;
-    font-weight: 300;
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    overflow-x: clip;
-    max-width: 100%;
-    scrollbar-width: none;
   }
 
   ::selection {
@@ -98,13 +93,4 @@ html[data-theme="light"] {
 
 .font-manrope {
   font-family: "Manrope", sans-serif;
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
 }

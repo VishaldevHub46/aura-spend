@@ -109,12 +109,16 @@ const FAQ_ITEMS = [
 ];
 
 /**
- * Sheryians-inspired Cards Grid, Horizontal Snap Carousel, and Interactive FAQ Accordion.
+ * Sheryians-inspired Cards Grid, GSAP Overflow-Free Carousel (zero x-scrollbars),
+ * and Interactive FAQ Accordion with Y-axis ScrollTrigger animations.
  */
 export function SheryiansShowcase() {
   const sectionRef = useRef<HTMLElement>(null);
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const carouselTrackRef = useRef<HTMLDivElement>(null);
+  const [carouselIndex, setCarouselIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  const maxSlideIndex = CAROUSEL_SLIDES.length - 1;
 
   useEffect(() => {
     const root = sectionRef.current;
@@ -122,14 +126,27 @@ export function SheryiansShowcase() {
 
     const ctx = gsap.context(() => {
       gsap.from(".shery-card", {
-        y: 28,
+        y: 36,
         opacity: 0,
         duration: 0.75,
         stagger: 0.12,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".shery-cards-grid",
-          start: "top 84%",
+          start: "top 85%",
+          once: true,
+        },
+      });
+
+      gsap.from(".shery-faq-row", {
+        y: 22,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".shery-faq-list",
+          start: "top 85%",
           once: true,
         },
       });
@@ -138,18 +155,35 @@ export function SheryiansShowcase() {
     return () => ctx.revert();
   }, []);
 
-  const scrollCarousel = (direction: "prev" | "next") => {
-    const track = carouselRef.current;
+  useEffect(() => {
+    const track = carouselTrackRef.current;
     if (!track) return;
-    const distance = direction === "next" ? 360 : -360;
-    track.scrollBy({ left: distance, behavior: "smooth" });
+
+    const ctx = gsap.context(() => {
+      gsap.to(track, {
+        x: -carouselIndex * 340,
+        duration: 0.65,
+        ease: "power3.out",
+        force3D: true,
+      });
+    });
+
+    return () => ctx.revert();
+  }, [carouselIndex]);
+
+  const handlePrev = () => {
+    setCarouselIndex((prev) => Math.max(0, prev - 1));
+  };
+
+  const handleNext = () => {
+    setCarouselIndex((prev) => (prev >= maxSlideIndex ? 0 : prev + 1));
   };
 
   return (
     <section
       id="architecture"
       ref={sectionRef}
-      className="space-y-24 py-20 sm:py-28"
+      className="space-y-24 overflow-hidden py-20 sm:py-28"
     >
       {/* 1. Sheryians-Style Cards Section */}
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -206,7 +240,7 @@ export function SheryiansShowcase() {
         </div>
       </div>
 
-      {/* 2. Sheryians-Style Horizontal Snap Carousel */}
+      {/* 2. GSAP Overflow-Free Sheryians Carousel (Zero x-scrollbar) */}
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -223,8 +257,9 @@ export function SheryiansShowcase() {
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Scroll carousel left"
-              onClick={() => scrollCarousel("prev")}
+              aria-label="Previous bucket"
+              disabled={carouselIndex === 0}
+              onClick={handlePrev}
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
@@ -232,45 +267,47 @@ export function SheryiansShowcase() {
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Scroll carousel right"
-              onClick={() => scrollCarousel("next")}
+              aria-label="Next bucket"
+              onClick={handleNext}
             >
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
 
-        <div
-          ref={carouselRef}
-          className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2"
-        >
-          {CAROUSEL_SLIDES.map((item) => (
-            <div
-              key={item.title}
-              className="flex w-76 shrink-0 snap-start flex-col justify-between rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 transition-colors hover:border-(--border-strong) sm:w-84"
-            >
-              <div>
-                <span className="rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider text-(--accent)">
-                  {item.tag}
-                </span>
-                <h3 className="mt-4 font-machina text-lg font-normal text-(--text-primary)">
-                  {item.title}
-                </h3>
-                <p className="mt-2 font-manrope text-sm leading-relaxed font-light text-(--text-secondary)">
-                  {item.caption}
-                </p>
-              </div>
+        <div className="mt-8 overflow-hidden">
+          <div
+            ref={carouselTrackRef}
+            className="flex gap-5 will-change-transform"
+          >
+            {CAROUSEL_SLIDES.map((item) => (
+              <div
+                key={item.title}
+                className="flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 transition-colors hover:border-(--border-strong)"
+              >
+                <div>
+                  <span className="rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider text-(--accent)">
+                    {item.tag}
+                  </span>
+                  <h3 className="mt-4 font-machina text-lg font-normal text-(--text-primary)">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 font-manrope text-sm leading-relaxed font-light text-(--text-secondary)">
+                    {item.caption}
+                  </p>
+                </div>
 
-              <div className="mt-6 flex items-baseline justify-between border-t border-(--border-hairline) pt-4">
-                <span className="font-manrope text-2xl font-light tabular-nums text-(--text-primary)">
-                  {item.amount}
-                </span>
-                <span className="font-mono text-[11px] text-(--text-muted)">
-                  {item.share}
-                </span>
+                <div className="mt-6 flex items-baseline justify-between border-t border-(--border-hairline) pt-4">
+                  <span className="font-manrope text-2xl font-light tabular-nums text-(--text-primary)">
+                    {item.amount}
+                  </span>
+                  <span className="font-mono text-[11px] text-(--text-muted)">
+                    {item.share}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
@@ -285,13 +322,13 @@ export function SheryiansShowcase() {
           </h2>
         </div>
 
-        <div className="mt-10 space-y-3">
+        <div className="shery-faq-list mt-10 space-y-3">
           {FAQ_ITEMS.map((faq, idx) => {
             const isOpen = openFaqIndex === idx;
             return (
               <div
                 key={faq.question}
-                className="overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-elevated) transition-colors hover:border-(--border-strong)"
+                className="shery-faq-row overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-elevated) transition-colors hover:border-(--border-strong)"
               >
                 <button
                   type="button"

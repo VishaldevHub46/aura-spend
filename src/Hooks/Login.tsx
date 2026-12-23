@@ -72,7 +72,7 @@ const Login = () => {
       <section className="mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-8 sm:pt-14 lg:pt-16">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left: Hero Describing What AuraSpend Does */}
-          <div className="space-y-7 lg:col-span-7">
+          <div className="min-w-0 space-y-7 lg:col-span-7">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-(--text-secondary)">
               <span className="h-1.5 w-1.5 rounded-full bg-(--accent)" />
               <span>AuraSpend · Private Ledger</span>
@@ -108,7 +108,7 @@ const Login = () => {
               delay: 0.15,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="lg:col-span-5 lg:sticky lg:top-24"
+            className="min-w-0 lg:col-span-5 lg:sticky lg:top-24"
           >
             <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-6 shadow-2xl backdrop-blur-xl sm:p-8">
               <div className="space-y-1.5">

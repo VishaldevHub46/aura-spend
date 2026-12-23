@@ -38,13 +38,13 @@ export function AuraPreloader({
       gsap.from(".loader-crest", {
         scale: 0.88,
         opacity: 0,
-        duration: 0.55,
+        duration: 0.5,
         ease: "power3.out",
       });
 
       gsap.to(progress, {
         value: 100,
-        duration: 1.55,
+        duration: 1.4,
         ease: "power2.inOut",
         onUpdate: () => {
           const val = Math.round(progress.value);
@@ -61,7 +61,7 @@ export function AuraPreloader({
         onComplete: () => {
           setIsDone(true);
           if (!standalone) {
-            window.setTimeout(onComplete, 320);
+            window.setTimeout(onComplete, 260);
           }
         },
       });
@@ -75,10 +75,9 @@ export function AuraPreloader({
       ref={rootRef}
       initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
       exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
-      transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-70 flex flex-col justify-between bg-[#0b0a09] px-6 py-8 text-white sm:px-12 sm:py-10"
+      transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+      className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#0b0a09] px-6 py-8 text-white sm:px-12 sm:py-10"
     >
-      {/* ChaiCode Warm Glow Inside Preloader */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-[35%] left-1/2 h-[75%] w-[120%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(236,226,212,0.16)_0%,rgba(214,170,132,0.14)_40%,transparent_100%)] blur-3xl"
@@ -153,8 +152,10 @@ export function AuraPreloader({
             type="button"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
             onClick={onComplete}
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#d4af6a] px-6 py-3 text-sm font-semibold text-[#0b0a09] transition hover:bg-[#e5c486]"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#d4af6a] px-6 py-3 text-sm font-semibold text-[#0b0a09] transition-colors hover:bg-[#e5c486]"
           >
             <span>Continue to AuraSpend</span>
             <ArrowRight className="h-4 w-4" />
@@ -173,7 +174,7 @@ export function AuraPreloader({
         </div>
         <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/45">
           <span>Personal Cashflow System</span>
-          <span>Developed by VishaldevHUB</span>
+          <span>VISHAL HUB</span>
         </div>
       </div>
     </motion.div>
@@ -188,7 +189,7 @@ const LoaderPage = () => {
   const [replayKey, setReplayKey] = useState(0);
 
   return (
-    <div className="relative min-h-screen bg-[#0b0a09]">
+    <div className="relative min-h-screen overflow-hidden bg-[#0b0a09]">
       <AuraPreloader
         key={replayKey}
         standalone
@@ -197,7 +198,7 @@ const LoaderPage = () => {
       <button
         type="button"
         onClick={() => setReplayKey((k) => k + 1)}
-        className="fixed bottom-12 left-1/2 z-80 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-white/75 transition hover:border-white/30 hover:text-white"
+        className="fixed bottom-16 left-1/2 z-80 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-white/75 transition hover:border-white/30 hover:text-white"
       >
         <RotateCcw className="h-3 w-3" />
         <span>Replay Loader</span>

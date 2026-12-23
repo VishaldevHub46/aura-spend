@@ -5,27 +5,34 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * GSAP ScrollTrigger scroll progress bar pinned to the top edge of the viewport.
+ * Vertical Y-axis GSAP ScrollTrigger scroll rail replacing native browser scrollbars.
  */
 export function ScrollProgressBar() {
-  const barRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const percentRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const el = barRef.current;
-    if (!el) return;
+    const fillEl = fillRef.current;
+    if (!fillEl) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        el,
-        { scaleX: 0 },
+        fillEl,
+        { scaleY: 0 },
         {
-          scaleX: 1,
+          scaleY: 1,
           ease: "none",
           scrollTrigger: {
             trigger: document.documentElement,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.25,
+            scrub: 0.15,
+            onUpdate: (self) => {
+              if (percentRef.current) {
+                const pct = Math.round(self.progress * 100);
+                percentRef.current.textContent = `${pct.toString().padStart(2, "0")}%`;
+              }
+            },
           },
         }
       );
@@ -35,14 +42,26 @@ export function ScrollProgressBar() {
   }, []);
 
   return (
-    <div
+    <aside
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-60 h-0.5 bg-transparent"
+      className="pointer-events-none fixed top-1/2 right-3.5 z-60 hidden -translate-y-1/2 flex-col items-center gap-2.5 lg:flex"
     >
-      <div
-        ref={barRef}
-        className="h-full w-full origin-left bg-linear-to-r from-(--accent-solid) via-(--accent-bright) to-(--accent)"
-      />
-    </div>
+      <span className="font-mono text-[9px] uppercase tracking-widest text-(--text-muted)">
+        Y
+      </span>
+      <div className="h-36 w-1 overflow-hidden rounded-full bg-(--border-hairline)">
+        <div
+          ref={fillRef}
+          className="h-full w-full origin-top rounded-full bg-(--accent)"
+          style={{ transform: "scaleY(0)" }}
+        />
+      </div>
+      <span
+        ref={percentRef}
+        className="font-mono text-[9px] tabular-nums text-(--accent)"
+      >
+        00%
+      </span>
+    </aside>
   );
 }

@@ -12,7 +12,8 @@ const MARQUEE_ITEMS = [
 ];
 
 /**
- * GSAP continuous infinite horizontal ticker placed below the product slider.
+ * GSAP continuous infinite horizontal ticker with GPU compositing and anti-aliased
+ * Manrope Medium typography so text glides cleanly without subpixel jitter.
  */
 export function ContinuousMarquee() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -26,9 +27,10 @@ export function ContinuousMarquee() {
     const ctx = gsap.context(() => {
       tweenRef.current = gsap.to(track, {
         xPercent: -50,
-        duration: 28,
+        duration: 30,
         repeat: -1,
         ease: "none",
+        force3D: true,
       });
     }, containerRef);
 
@@ -49,11 +51,11 @@ export function ContinuousMarquee() {
     >
       <div
         ref={trackRef}
-        className="flex w-max items-center gap-10 whitespace-nowrap select-none"
+        className="flex w-max transform-gpu items-center gap-10 whitespace-nowrap will-change-transform [backface-visibility:hidden] select-none"
       >
         {repeatedItems.map((label, idx) => (
           <div key={`${label}-${idx}`} className="flex items-center gap-10">
-            <span className="font-machina text-sm tracking-tight text-(--text-secondary) transition-colors hover:text-(--text-primary)">
+            <span className="font-manrope text-[15px] font-medium tracking-normal text-(--text-secondary) antialiased transition-colors hover:text-(--text-primary)">
               {label}
             </span>
             <span
