@@ -248,7 +248,7 @@ export function SheryiansFooter() {
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                className="group inline-flex items-center gap-2.5 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) px-4 py-2.5 text-xs font-medium text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
+                className="group inline-flex items-center gap-2.5 rounded-lg border border-(--border-strong) bg-(--bg-canvas) px-4 py-2.5 font-machina text-xs font-bold text-(--text-primary) transition-colors hover:bg-(--bg-subtle)"
               >
                 <span className="text-(--accent) transition-transform duration-300 group-hover:rotate-12">
                   <GithubMark />
@@ -267,8 +267,8 @@ export function SheryiansFooter() {
             <ul className="space-y-3 text-sm font-light text-(--text-secondary)">
               {[
                 { label: "Home", to: "/" },
-                { label: "Client Vault", to: "/login" },
-                { label: "Open Account", to: "/signup" },
+                { label: "Sign In", to: "/login" },
+                { label: "Create Account", to: "/signup" },
                 { label: "Vault Loader", to: "/loader" },
               ].map((item) => (
                 <li key={item.to}>

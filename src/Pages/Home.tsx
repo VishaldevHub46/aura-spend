@@ -1,11 +1,5 @@
-import type { MouseEvent } from "react";
 import { Link } from "react-router";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { ContinuousMarquee } from "../components/ContinuousMarquee";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
@@ -14,43 +8,19 @@ import { SheryiansShowcase } from "../components/SheryiansShowcase";
 import { SmoothKineticLine } from "../components/SmoothHeroText";
 
 const HERO_INDEX_CELLS = [
-  { code: "01 / Access", label: "Vault Gated" },
-  { code: "02 / Privacy", label: "Masked Alias" },
+  { code: "01 / Access", label: "Account Required" },
+  { code: "02 / Privacy", label: "Confidential Handle" },
   { code: "03 / Export", label: "CSV & Audit Ready" },
 ] as const;
 
 /**
- * Swiss / International Grid public landing page with coordinated mouse-hover motion.
+ * Swiss / International Grid public landing page with crisp, zero-jitter typography.
  */
 const Home = () => {
-  const heroMouseX = useMotionValue(0);
-  const heroMouseY = useMotionValue(0);
-  const specimenShiftX = useSpring(
-    useTransform(heroMouseX, [-0.5, 0.5], [-8, 8]),
-    { stiffness: 120, damping: 24 }
-  );
-  const specimenShiftY = useSpring(
-    useTransform(heroMouseY, [-0.5, 0.5], [-6, 6]),
-    { stiffness: 120, damping: 24 }
-  );
-
-  const handleHeroMove = (event: MouseEvent<HTMLElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    heroMouseX.set((event.clientX - rect.left) / rect.width - 0.5);
-    heroMouseY.set((event.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handleHeroLeave = () => {
-    heroMouseX.set(0);
-    heroMouseY.set(0);
-  };
-
   return (
     <>
       <section
         id="hero-stage"
-        onMouseMove={handleHeroMove}
-        onMouseLeave={handleHeroLeave}
         className="mx-auto max-w-7xl px-5 pt-8 pb-16 sm:px-8 sm:pt-12 lg:pb-24"
       >
         {/* Swiss Typographic Top Coordinate Rule */}
@@ -120,11 +90,9 @@ const Home = () => {
               >
                 <Link
                   to="/login"
-                  className="group inline-flex items-center gap-2.5 rounded-lg bg-(--accent-solid) px-7 py-3.5 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
+                  className="group inline-flex items-center gap-2.5 rounded-lg bg-(--accent-solid) px-7 py-3.5 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
                 >
-                  <span className="inline-block transition-transform duration-200 group-hover:-translate-x-0.5">
-                    Enter Client Vault
-                  </span>
+                  <span>Sign In to Vault</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </motion.div>
@@ -136,9 +104,9 @@ const Home = () => {
               >
                 <Link
                   to="/signup"
-                  className="group inline-flex items-center gap-1.5 rounded-lg border border-(--border-hairline) bg-(--bg-elevated) px-6 py-3.5 text-sm font-medium text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
+                  className="group inline-flex items-center gap-1.5 rounded-lg border border-(--border-strong) bg-(--bg-elevated) px-6 py-3.5 font-machina text-[15px] font-bold tracking-[0.01em] text-(--text-primary) transition-colors hover:bg-(--bg-subtle)"
                 >
-                  <span>Open Account</span>
+                  <span>Create Account</span>
                   <ArrowUpRight className="h-4 w-4 text-(--accent) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </motion.div>
@@ -147,10 +115,8 @@ const Home = () => {
             {/* Interactive Swiss 3-Column Index Strip */}
             <div className="grid grid-cols-3 border-t border-(--border-hairline) pt-5">
               {HERO_INDEX_CELLS.map((cell, idx) => (
-                <motion.div
+                <div
                   key={cell.code}
-                  whileHover={{ y: -3 }}
-                  transition={{ type: "spring", stiffness: 380, damping: 24 }}
                   className={`${
                     idx > 0
                       ? "border-l border-(--border-hairline) pl-4"
@@ -163,7 +129,7 @@ const Home = () => {
                   <p className="mt-1 text-sm font-medium text-(--text-primary)">
                     {cell.label}
                   </p>
-                </motion.div>
+                </div>
               ))}
             </div>
 
@@ -171,25 +137,15 @@ const Home = () => {
               <ShieldCheck className="h-4 w-4 text-(--accent)" />
               <span>
                 Protected workspace · Internal dashboard unlocks only after
-                registered sign-in
+                account registration and sign-in
               </span>
             </div>
           </div>
 
-          {/* Right: Mouse-Parallax Matte Swiss Cashflow Specimen */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{ x: specimenShiftX, y: specimenShiftY }}
-            transition={{
-              duration: 0.85,
-              delay: 0.3,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="min-w-0 lg:col-span-5"
-          >
+          {/* Right: Crisp Matte Swiss Cashflow Specimen (strictly pixel-locked, zero jitter) */}
+          <div className="min-w-0 lg:col-span-5">
             <ProductSnapshotCard />
-          </motion.div>
+          </div>
         </div>
       </section>
 

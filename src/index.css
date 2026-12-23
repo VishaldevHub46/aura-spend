@@ -26,9 +26,9 @@ html[data-theme="dark"] {
   --text-muted: #7b756d;
   --accent: #d6aa84;
   --accent-bright: #ece2d4;
-  --accent-solid: #d4af6a;
-  --accent-solid-hover: #e5c486;
-  --accent-ink: #0b0a09;
+  --accent-solid: #efd9b4;
+  --accent-solid-hover: #faedd3;
+  --accent-ink: #070606;
   --accent-soft: rgba(214, 170, 132, 0.14);
   --danger: #ef4444;
   --danger-soft: rgba(239, 68, 68, 0.12);
@@ -53,8 +53,8 @@ html[data-theme="light"] {
   --text-muted: #7c756b;
   --accent: #9b7329;
   --accent-bright: #b68937;
-  --accent-solid: #9b7329;
-  --accent-solid-hover: #b68937;
+  --accent-solid: #7d5618;
+  --accent-solid-hover: #966a22;
   --accent-ink: #ffffff;
   --accent-soft: rgba(155, 115, 41, 0.12);
   --danger: #dc2626;

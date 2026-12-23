@@ -13,7 +13,6 @@ import {
   generateShortVaultAlias,
   generateVaultId,
   hashAccountIdentifier,
-  parseVerifiedGoogleCredential,
   timingSafeEqualHex,
   verifyPasswordHash,
 } from "../lib/vaultCrypto";
@@ -31,8 +30,10 @@ import {
 
 const LEGACY_SESSION_KEY = "auraspend_session_v1";
 const LEGACY_ACCOUNTS_KEY = "auraspend_accounts_v1";
-const SESSION_KEY = "auraspend_session_v2";
-const ACCOUNTS_KEY = "auraspend_accounts_v2";
+const LEGACY_V2_SESSION_KEY = "auraspend_session_v2";
+const LEGACY_V2_ACCOUNTS_KEY = "auraspend_accounts_v2";
+const SESSION_KEY = "auraspend_vault_session_v3";
+const ACCOUNTS_KEY = "auraspend_vault_accounts_v3";
 const EXPENSES_KEY = "auraspend_expenses_v1";
 const THEME_KEY = "auraspend_theme_v1";
 const PREFS_KEY = "auraspend_prefs_v1";
@@ -45,7 +46,6 @@ const SESSION_TTL_SHORT_MS = 12 * 60 * 60 * 1000;
 interface StoredSessionEnvelope {
   vaultId: string;
   alias: string;
-  provider: "vault" | "google";
   issuedAt: number;
   expiresAt: number;
   signature: string;
@@ -55,10 +55,8 @@ interface StoredVaultAccount {
   vaultId: string;
   alias: string;
   emailHash: string;
-  provider: "vault" | "google";
-  saltHex?: string;
-  passwordHashHex?: string;
-  googleSubHash?: string;
+  saltHex: string;
+  passwordHashHex: string;
   failedAttempts: number;
   lockedUntil: number;
   createdAt: number;
@@ -66,22 +64,19 @@ interface StoredVaultAccount {
 
 const storedSessionEnvelopeSchema = z.object({
   vaultId: z.string().min(4),
-  alias: z.string().min(2).max(10),
-  provider: z.enum(["vault", "google"]),
+  alias: z.string().min(2).max(8),
   issuedAt: z.number(),
   expiresAt: z.number(),
   signature: z.string().min(32),
 });
 
-const storedAccountsV2Schema = z.array(
+const storedAccountsV3Schema = z.array(
   z.object({
     vaultId: z.string(),
-    alias: z.string().min(2).max(10),
+    alias: z.string().min(2).max(8),
     emailHash: z.string().min(32),
-    provider: z.enum(["vault", "google"]),
-    saltHex: z.string().optional(),
-    passwordHashHex: z.string().optional(),
-    googleSubHash: z.string().optional(),
+    saltHex: z.string().min(16),
+    passwordHashHex: z.string().min(32),
     failedAttempts: z.number().default(0),
     lockedUntil: z.number().default(0),
     createdAt: z.number(),
@@ -160,15 +155,20 @@ const INITIAL_EXPENSES: ExpenseEntry[] = [
 
 const GUEST_PROFILE: UserProfile = {
   vaultId: "vlt_guest",
-  alias: "VLT-00",
-  provider: "vault",
+  alias: "V-00",
 };
 
-function clearLegacyInsecureStorage(): void {
+function clearPriorStorageVersions(): void {
   try {
-    window.localStorage.removeItem(LEGACY_SESSION_KEY);
-    window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
-    window.localStorage.removeItem(LEGACY_ACCOUNTS_KEY);
+    [
+      LEGACY_SESSION_KEY,
+      LEGACY_ACCOUNTS_KEY,
+      LEGACY_V2_SESSION_KEY,
+      LEGACY_V2_ACCOUNTS_KEY,
+    ].forEach((k) => {
+      window.localStorage.removeItem(k);
+      window.sessionStorage.removeItem(k);
+    });
   } catch {
     // Ignore storage access errors cleanly
   }
@@ -179,7 +179,7 @@ function readStoredSessionSync(): {
   user: UserProfile;
   envelope: StoredSessionEnvelope | null;
 } {
-  clearLegacyInsecureStorage();
+  clearPriorStorageVersions();
 
   try {
     const raw =
@@ -201,7 +201,6 @@ function readStoredSessionSync(): {
       user: {
         vaultId: parsed.data.vaultId,
         alias: parsed.data.alias,
-        provider: parsed.data.provider,
       },
       envelope: parsed.data,
     };
@@ -210,18 +209,18 @@ function readStoredSessionSync(): {
   }
 }
 
-function readStoredAccountsV2(): StoredVaultAccount[] {
+function readStoredAccounts(): StoredVaultAccount[] {
   try {
     const raw = window.localStorage.getItem(ACCOUNTS_KEY);
     if (!raw) return [];
-    const parsed = storedAccountsV2Schema.safeParse(JSON.parse(raw));
+    const parsed = storedAccountsV3Schema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : [];
   } catch {
     return [];
   }
 }
 
-function writeStoredAccountsV2(accounts: StoredVaultAccount[]): void {
+function writeStoredAccounts(accounts: StoredVaultAccount[]): void {
   try {
     window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
   } catch {
@@ -261,8 +260,10 @@ function readStoredPreferences(): DashboardPreferences {
 }
 
 /**
- * Provides hardened registration-required Vault auth, Google Identity JWT sign-in,
- * opaque short user aliases (never exposing Gmail/email in UI), preferences, and ledger state.
+ * Self-contained strict Vault authentication provider:
+ * - No external Google Auth widgets
+ * - Mandatory Create Account step before Sign In succeeds
+ * - PBKDF2-SHA256 salted credential storage + short confidential post-login aliases
  */
 export function AppSessionProvider({ children }: { children: ReactNode }) {
   const initial = useMemo(() => readStoredSessionSync(), []);
@@ -281,7 +282,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   );
   const [isQuickAddOpen, setQuickAddOpen] = useState(false);
 
-  // Verify persisted session integrity digest & expiration on mount
   useEffect(() => {
     const env = initial.envelope;
     if (!env) return;
@@ -292,11 +292,10 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
         const expected = await computeSessionSignature({
           vaultId: env.vaultId,
           alias: env.alias,
-          provider: env.provider,
           issuedAt: env.issuedAt,
           expiresAt: env.expiresAt,
         });
-        const accounts = readStoredAccountsV2();
+        const accounts = readStoredAccounts();
         const accountExists = accounts.some(
           (acc) => acc.vaultId === env.vaultId
         );
@@ -357,7 +356,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       const signature = await computeSessionSignature({
         vaultId: account.vaultId,
         alias: account.alias,
-        provider: account.provider,
         issuedAt,
         expiresAt,
       });
@@ -365,7 +363,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       const envelope: StoredSessionEnvelope = {
         vaultId: account.vaultId,
         alias: account.alias,
-        provider: account.provider,
         issuedAt,
         expiresAt,
         signature,
@@ -387,7 +384,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       setUser({
         vaultId: account.vaultId,
         alias: account.alias,
-        provider: account.provider,
       });
       setIsAuthenticated(true);
     },
@@ -432,7 +428,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string): Promise<AuthActionResult> => {
       try {
         const emailHash = await hashAccountIdentifier(email);
-        const accounts = readStoredAccountsV2();
+        const accounts = readStoredAccounts();
 
         const alreadyExists = accounts.some((acc) =>
           timingSafeEqualHex(acc.emailHash, emailHash)
@@ -440,8 +436,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
         if (alreadyExists) {
           return {
             ok: false,
-            error:
-              "An account already exists for this email. Sign in with your registered credentials.",
+            error: "An account already exists for this email. Use Sign In.",
           };
         }
 
@@ -450,7 +445,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
           vaultId: generateVaultId(),
           alias: generateShortVaultAlias(),
           emailHash,
-          provider: "vault",
           saltHex,
           passwordHashHex: hashHex,
           failedAttempts: 0,
@@ -458,13 +452,13 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
           createdAt: Date.now(),
         };
 
-        writeStoredAccountsV2([...accounts, newAccount]);
+        writeStoredAccounts([...accounts, newAccount]);
         await establishOpaqueSession(newAccount, true);
         return { ok: true };
       } catch {
         return {
           ok: false,
-          error: "Unable to complete encrypted vault registration.",
+          error: "Unable to complete registration.",
         };
       }
     },
@@ -479,41 +473,25 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     ): Promise<AuthActionResult> => {
       try {
         const emailHash = await hashAccountIdentifier(email);
-        const accounts = readStoredAccountsV2();
+        const accounts = readStoredAccounts();
         const idx = accounts.findIndex((acc) =>
           timingSafeEqualHex(acc.emailHash, emailHash)
         );
 
-        // Strict check: unregistered emails MUST create an account first
+        // Strict guarantee: unregistered accounts cannot log in
         if (idx === -1) {
           return {
             ok: false,
-            error:
-              "No registered vault account found for this email. Please create an account first.",
+            error: "Account not registered. Create an account first.",
           };
         }
 
         const match = accounts[idx]!;
-        if (match.provider === "google" && !match.passwordHashHex) {
-          return {
-            ok: false,
-            error:
-              "This account is bound to Google Sign-In. Continue using Google Auth below.",
-          };
-        }
-
         if (match.lockedUntil > Date.now()) {
           const secondsLeft = Math.ceil((match.lockedUntil - Date.now()) / 1000);
           return {
             ok: false,
-            error: `Too many failed attempts. Try again in ${secondsLeft}s.`,
-          };
-        }
-
-        if (!match.saltHex || !match.passwordHashHex) {
-          return {
-            ok: false,
-            error: "Vault credentials unavailable for this account.",
+            error: `Too many invalid attempts. Retry in ${secondsLeft}s.`,
           };
         }
 
@@ -534,127 +512,35 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
               nextAttempts >= MAX_FAILED_ATTEMPTS ? 0 : nextAttempts,
             lockedUntil: nextLockedUntil,
           };
-          writeStoredAccountsV2(updated);
+          writeStoredAccounts(updated);
 
           if (nextLockedUntil > 0) {
             return {
               ok: false,
-              error:
-                "Too many invalid password attempts. Vault locked for 30 seconds.",
+              error: "Too many invalid password attempts. Locked for 30s.",
             };
           }
           return {
             ok: false,
-            error: "Invalid credentials. Verify your email and password.",
+            error: "Invalid credentials. Check your email and password.",
           };
         }
 
-        // Assign fresh short unrelated alias if legacy or missing, reset failure counters
         const updated = [...accounts];
-        const refreshedAccount: StoredVaultAccount = {
+        const refreshed: StoredVaultAccount = {
           ...match,
           failedAttempts: 0,
           lockedUntil: 0,
         };
-        updated[idx] = refreshedAccount;
-        writeStoredAccountsV2(updated);
+        updated[idx] = refreshed;
+        writeStoredAccounts(updated);
 
-        await establishOpaqueSession(refreshedAccount, rememberMe);
+        await establishOpaqueSession(refreshed, rememberMe);
         return { ok: true };
       } catch {
         return {
           ok: false,
-          error: "Vault authentication check failed. Try again.",
-        };
-      }
-    },
-    [establishOpaqueSession]
-  );
-
-  const authenticateWithGoogle = useCallback(
-    async (
-      credentialJwt: string,
-      mode: "login" | "signup",
-      rememberMe = true
-    ): Promise<AuthActionResult> => {
-      const clientId = (
-        import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
-      )?.trim();
-      if (!clientId) {
-        return {
-          ok: false,
-          error:
-            "Google OAuth Client ID is not configured (VITE_GOOGLE_CLIENT_ID).",
-        };
-      }
-
-      const verified = parseVerifiedGoogleCredential(credentialJwt, clientId);
-      if (!verified.ok) {
-        return { ok: false, error: verified.error };
-      }
-
-      try {
-        const emailHash = await hashAccountIdentifier(verified.claims.email);
-        const subHash = await hashAccountIdentifier(
-          `google:${verified.claims.sub}`
-        );
-        const accounts = readStoredAccountsV2();
-        const existingIdx = accounts.findIndex((acc) =>
-          timingSafeEqualHex(acc.emailHash, emailHash)
-        );
-
-        if (mode === "signup") {
-          if (existingIdx !== -1) {
-            return {
-              ok: false,
-              error:
-                "This Google account is already registered. Use Sign In to access your vault.",
-            };
-          }
-
-          const newAccount: StoredVaultAccount = {
-            vaultId: generateVaultId(),
-            alias: generateShortVaultAlias(),
-            emailHash,
-            provider: "google",
-            googleSubHash: subHash,
-            failedAttempts: 0,
-            lockedUntil: 0,
-            createdAt: Date.now(),
-          };
-          writeStoredAccountsV2([...accounts, newAccount]);
-          await establishOpaqueSession(newAccount, rememberMe);
-          return { ok: true };
-        }
-
-        // Strict Login check: must already have an account + matching Google sub hash
-        if (existingIdx === -1) {
-          return {
-            ok: false,
-            error:
-              "No registered AuraSpend account for this Google identity. Create an account first.",
-          };
-        }
-
-        const existing = accounts[existingIdx]!;
-        if (
-          existing.provider !== "google" ||
-          !existing.googleSubHash ||
-          !timingSafeEqualHex(existing.googleSubHash, subHash)
-        ) {
-          return {
-            ok: false,
-            error:
-              "Google identity mismatch for this vault record. Verify your sign-in method.",
-          };
-        }
-
-        await establishOpaqueSession(existing, rememberMe);
-        return { ok: true };
-      } catch {
-        return {
-          ok: false,
-          error: "Unable to complete Google Vault authentication.",
+          error: "Authentication verification failed. Try again.",
         };
       }
     },
@@ -734,7 +620,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       toggleColorMode,
       signup,
       authenticateWithRegistered,
-      authenticateWithGoogle,
       logout,
       addExpense,
       removeExpense,
@@ -756,7 +641,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       toggleColorMode,
       signup,
       authenticateWithRegistered,
-      authenticateWithGoogle,
       logout,
       addExpense,
       removeExpense,

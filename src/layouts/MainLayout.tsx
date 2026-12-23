@@ -121,7 +121,6 @@ const MainLayout = () => {
           <Header
             isAuthenticated={isAuthenticated}
             userAlias={user.alias}
-            authProvider={user.provider}
             colorMode={colorMode}
             onToggleColorMode={toggleColorMode}
             onLogout={logout}

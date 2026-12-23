@@ -25,13 +25,12 @@ export interface ExpenseEntry {
 }
 
 /**
- * Opaque authenticated identity with ZERO exposed email, Gmail, or legal name.
+ * Confidential authenticated handle with zero email, Gmail, or personal name fields.
  */
 export interface UserProfile {
   vaultId: string;
-  /** Short 5-character randomized handle (e.g. "AX-42") unrelated to email or login info */
+  /** Ultra-short confidential handle (e.g. "K-48") unrelated to user details */
   alias: string;
-  provider: "vault" | "google";
 }
 
 export interface CategoryBudget {
@@ -115,11 +114,6 @@ export interface AppSessionContextValue {
     password: string,
     rememberMe?: boolean
   ) => Promise<AuthActionResult>;
-  authenticateWithGoogle: (
-    credentialJwt: string,
-    mode: "login" | "signup",
-    rememberMe?: boolean
-  ) => Promise<AuthActionResult>;
   logout: () => void;
   addExpense: (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => void;
   removeExpense: (id: string) => void;
@@ -130,7 +124,7 @@ export const AppSessionContext = createContext<AppSessionContextValue | null>(
 );
 
 /**
- * Reads the shared AuraSpend session, opaque vault alias, preferences, and ledger state.
+ * Reads the shared AuraSpend session, confidential alias, preferences, and ledger state.
  */
 export function useAppSession(): AppSessionContextValue {
   const ctx = useContext(AppSessionContext);

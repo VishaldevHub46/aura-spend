@@ -16,7 +16,6 @@ import {
   useMotionTemplate,
   useMotionValue,
   useSpring,
-  useTransform,
 } from "motion/react";
 import { ArrowDownRight } from "lucide-react";
 import { Progress } from "./ui/progress";
@@ -119,26 +118,17 @@ const LENS_DATA: Record<LensKey, LensData> = {
 };
 
 /**
- * Swiss-grid matte cashflow specimen with pointer-reactive micro-tilt and radial surface sheen.
+ * Pixel-locked Swiss cashflow specimen: uses GPU-only radial highlight
+ * with zero container 3D tilt or translation so fonts never jitter on cursor movement.
  */
 export function ProductSnapshotCard() {
   const [activeLens, setActiveLens] = useState<LensKey>("overview");
   const current = LENS_DATA[activeLens];
 
-  const normX = useMotionValue(0);
-  const normY = useMotionValue(0);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const hoverAlpha = useMotionValue(0);
 
-  const rotateX = useSpring(useTransform(normY, [-0.5, 0.5], [2.8, -2.8]), {
-    stiffness: 180,
-    damping: 22,
-  });
-  const rotateY = useSpring(useTransform(normX, [-0.5, 0.5], [-3.4, 3.4]), {
-    stiffness: 180,
-    damping: 22,
-  });
   const spotX = useSpring(px, { stiffness: 200, damping: 26 });
   const spotY = useSpring(py, { stiffness: 200, damping: 26 });
   const spotOpacity = useSpring(hoverAlpha, { stiffness: 150, damping: 24 });
@@ -146,18 +136,12 @@ export function ProductSnapshotCard() {
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const relX = event.clientX - rect.left;
-    const relY = event.clientY - rect.top;
-    normX.set(relX / rect.width - 0.5);
-    normY.set(relY / rect.height - 0.5);
-    px.set(relX);
-    py.set(relY);
+    px.set(event.clientX - rect.left);
+    py.set(event.clientY - rect.top);
     hoverAlpha.set(1);
   };
 
   const handleMouseLeave = () => {
-    normX.set(0);
-    normY.set(0);
     hoverAlpha.set(0);
   };
 
@@ -231,10 +215,9 @@ export function ProductSnapshotCard() {
   );
 
   return (
-    <motion.div
+    <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ rotateX, rotateY, transformPerspective: 1200 }}
       className="relative overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-card) transition-colors hover:border-(--border-strong)"
     >
       <motion.div
@@ -273,20 +256,13 @@ export function ProductSnapshotCard() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveLens(key)}
-                className={`relative rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`relative rounded-md px-3.5 py-1.5 font-machina text-xs font-bold transition-colors ${
                   isSelected
-                    ? "text-(--text-primary)"
+                    ? "bg-(--bg-subtle-hover) text-(--text-primary)"
                     : "text-(--text-secondary) hover:text-(--text-primary)"
                 }`}
               >
-                {isSelected && (
-                  <motion.span
-                    layoutId="snapshot-lens-pill"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-md border border-(--border-hairline) bg-(--bg-subtle-hover)"
-                  />
-                )}
-                <span className="relative z-10">{LENS_DATA[key].label}</span>
+                {LENS_DATA[key].label}
               </button>
             );
           })}
@@ -336,6 +312,6 @@ export function ProductSnapshotCard() {
           ))}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

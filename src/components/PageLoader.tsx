@@ -103,7 +103,7 @@ export function AuraPreloader({
         <button
           type="button"
           onClick={onComplete}
-          className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/80 transition hover:border-white/30 hover:text-white"
+          className="rounded-lg border border-white/25 bg-white/10 px-4 py-1.5 font-machina text-xs font-bold uppercase tracking-[0.14em] text-white transition hover:border-white/50 hover:bg-white/15"
         >
           {standalone ? "Enter App" : "Skip"}
         </button>
@@ -161,7 +161,7 @@ export function AuraPreloader({
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.96 }}
             onClick={onComplete}
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#d4af6a] px-6 py-3 text-sm font-semibold text-[#0b0a09] transition-colors hover:bg-[#e5c486]"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#efd9b4] px-6 py-3 font-machina text-[15px] font-bold text-[#070606] transition-colors hover:bg-[#faedd3]"
           >
             <span>Continue to AuraSpend</span>
             <ArrowRight className="h-4 w-4" />

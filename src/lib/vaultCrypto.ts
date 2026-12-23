@@ -1,7 +1,7 @@
 /**
- * Client-side Web Crypto utilities for AuraSpend.
- * - Never stores plaintext email addresses or plaintext passwords in storage.
- * - Generates short opaque vault aliases unrelated to user identity.
+ * Self-contained Web Crypto utilities for AuraSpend Vault Authentication.
+ * - Never writes plaintext email addresses or plaintext passwords to browser storage.
+ * - Generates ultra-short opaque 4-character vault handles unrelated to user identity.
  */
 
 const DOMAIN_PEPPER = "auraspend::private-ledger::v2::";
@@ -31,16 +31,14 @@ export function timingSafeEqualHex(a: string, b: string): boolean {
 }
 
 /**
- * Generates a short 5-character opaque vault handle (e.g., "KR-48")
- * completely unrelated to the user's email or legal name.
+ * Generates a short confidential 4-char alias (e.g. "K-48") unrelated to user details.
  */
 export function generateShortVaultAlias(): string {
-  const random = new Uint8Array(4);
+  const random = new Uint8Array(3);
   crypto.getRandomValues(random);
   const c1 = ALIAS_LETTERS[random[0]! % ALIAS_LETTERS.length] ?? "V";
-  const c2 = ALIAS_LETTERS[random[1]! % ALIAS_LETTERS.length] ?? "X";
-  const num = (((random[2]! << 8) | random[3]!) % 90) + 10;
-  return `${c1}${c2}-${num}`;
+  const num = (((random[1]! << 8) | random[2]!) % 90) + 10;
+  return `${c1}-${num}`;
 }
 
 export function generateVaultId(): string {
@@ -50,8 +48,8 @@ export function generateVaultId(): string {
 }
 
 /**
- * Produces a one-way SHA-256 hex digest of an account identifier (email / Google sub)
- * so raw Gmail addresses are never written to localStorage or exposed in state.
+ * Produces a one-way SHA-256 hex digest of an email address so plaintext emails
+ * are never saved in localStorage or exposed in the DOM.
  */
 export async function hashAccountIdentifier(
   rawIdentifier: string
@@ -113,73 +111,16 @@ export async function verifyPasswordHash(
 }
 
 /**
- * Computes a deterministic session integrity digest over opaque session metadata.
+ * Computes an integrity digest over opaque session metadata.
  */
 export async function computeSessionSignature(payload: {
   vaultId: string;
   alias: string;
-  provider: "vault" | "google";
   issuedAt: number;
   expiresAt: number;
 }): Promise<string> {
-  const canonical = `${DOMAIN_PEPPER}${payload.vaultId}|${payload.alias}|${payload.provider}|${payload.issuedAt}|${payload.expiresAt}`;
+  const canonical = `${DOMAIN_PEPPER}${payload.vaultId}|${payload.alias}|${payload.issuedAt}|${payload.expiresAt}`;
   const encoded = new TextEncoder().encode(canonical);
   const digest = await crypto.subtle.digest("SHA-256", encoded);
   return bytesToHex(new Uint8Array(digest));
-}
-
-export interface VerifiedGoogleClaims {
-  sub: string;
-  email: string;
-}
-
-/**
- * Decodes and strictly checks structural/expiry/audience/issuer claims of a Google ID JWT.
- * Note: Full RS256 cryptographic signature verification against Google JWKS requires a backend service.
- */
-export function parseVerifiedGoogleCredential(
-  jwtToken: string,
-  expectedClientId: string
-): { ok: true; claims: VerifiedGoogleClaims } | { ok: false; error: string } {
-  const parts = jwtToken.split(".");
-  if (parts.length !== 3 || !parts[1]) {
-    return { ok: false, error: "Invalid Google credential format." };
-  }
-
-  try {
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
-    const json = atob(padded);
-    const parsed = JSON.parse(json) as Record<string, unknown>;
-
-    const aud = parsed.aud;
-    const iss = parsed.iss;
-    const exp = parsed.exp;
-    const sub = parsed.sub;
-    const email = parsed.email;
-    const emailVerified = parsed.email_verified;
-
-    if (aud !== expectedClientId) {
-      return { ok: false, error: "Google token audience mismatch." };
-    }
-    if (
-      iss !== "https://accounts.google.com" &&
-      iss !== "accounts.google.com"
-    ) {
-      return { ok: false, error: "Untrusted Google token issuer." };
-    }
-    if (typeof exp !== "number" || exp <= Math.floor(Date.now() / 1000)) {
-      return { ok: false, error: "Google sign-in token has expired." };
-    }
-    if (emailVerified !== true) {
-      return { ok: false, error: "Google account email is not verified." };
-    }
-    if (typeof sub !== "string" || typeof email !== "string" || !email) {
-      return { ok: false, error: "Incomplete Google identity claims." };
-    }
-
-    return { ok: true, claims: { sub, email } };
-  } catch {
-    return { ok: false, error: "Unable to read Google sign-in token." };
-  }
 }

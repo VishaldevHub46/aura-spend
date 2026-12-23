@@ -15,7 +15,6 @@ import {
 export interface FloodHeaderProps {
   isAuthenticated?: boolean;
   userAlias?: string;
-  authProvider?: "vault" | "google";
   colorMode?: "light" | "dark";
   onToggleColorMode?: () => void;
   onLogout?: () => void;
@@ -61,12 +60,12 @@ function AuraCrest() {
 }
 
 /**
- * Luxury private-banking navigation bar with clean Framer Motion interactions (no glow overlays).
+ * Luxury private-banking navigation bar displaying both Sign In and Create Account
+ * routes publicly and a confidential short handle post-authentication.
  */
 export function Header({
   isAuthenticated = false,
-  userAlias = "VLT-00",
-  authProvider = "vault",
+  userAlias = "V-00",
   colorMode = "dark",
   onToggleColorMode,
   onLogout,
@@ -85,7 +84,8 @@ export function Header({
   const setProfileOpen = (open: boolean) =>
     setProfileOpenPath(open ? location.pathname : null);
 
-  const shortBadge = userAlias.replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase() || "VX";
+  const shortBadge =
+    userAlias.replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase() || "V0";
 
   useEffect(() => {
     if (!mobileOpen && !profileOpen) return;
@@ -167,7 +167,7 @@ export function Header({
           </span>
         </Link>
 
-        {/* Center Navigation */}
+        {/* Center Navigation: explicitly exposes both Sign In and Create Account */}
         {!isAuthenticated ? (
           <nav
             aria-label="Landing navigation"
@@ -176,7 +176,7 @@ export function Header({
             <button
               type="button"
               onClick={() => handleAnchorClick("hero-stage")}
-              className={`relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
                 location.pathname === "/"
                   ? "text-(--text-primary)"
                   : "text-(--text-secondary) hover:text-(--text-primary)"
@@ -194,13 +194,13 @@ export function Header({
             <button
               type="button"
               onClick={() => handleAnchorClick("architecture")}
-              className="rounded-full px-4 py-1.5 text-[13px] font-medium text-(--text-secondary) transition-colors hover:text-(--text-primary)"
+              className="rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold text-(--text-secondary) transition-colors hover:text-(--text-primary)"
             >
               Capabilities
             </button>
             <Link
               to="/login"
-              className={`relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
                 location.pathname === "/login"
                   ? "text-(--text-primary)"
                   : "text-(--text-secondary) hover:text-(--text-primary)"
@@ -213,7 +213,24 @@ export function Header({
                   className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
                 />
               )}
-              <span className="relative z-10">Client Vault</span>
+              <span className="relative z-10">Sign In</span>
+            </Link>
+            <Link
+              to="/signup"
+              className={`relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
+                location.pathname === "/signup"
+                  ? "text-(--text-primary)"
+                  : "text-(--text-secondary) hover:text-(--text-primary)"
+              }`}
+            >
+              {location.pathname === "/signup" && (
+                <motion.span
+                  layoutId="auraspend-nav-pill"
+                  transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                  className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
+                />
+              )}
+              <span className="relative z-10">Create Account</span>
             </Link>
           </nav>
         ) : (
@@ -223,7 +240,7 @@ export function Header({
           >
             <Link
               to="/dashboard"
-              className="relative rounded-full px-4 py-1.5 text-[13px] font-medium text-(--text-primary)"
+              className="relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold text-(--text-primary)"
             >
               <motion.span
                 layoutId="auraspend-nav-pill"
@@ -249,7 +266,7 @@ export function Header({
                   : "Switch to dark mode"
               }
               title={colorMode === "dark" ? "Light mode" : "Dark mode"}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-(--border-hairline) bg-(--bg-subtle) text-(--text-secondary) transition hover:border-(--border-strong) hover:text-(--text-primary)"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-(--border-hairline) bg-(--bg-subtle) text-(--text-primary) transition hover:border-(--border-strong)"
             >
               {colorMode === "dark" ? (
                 <Sun className="h-3.5 w-3.5" />
@@ -263,9 +280,9 @@ export function Header({
             <>
               <Link
                 to="/login"
-                className="rounded-full px-3.5 py-1.5 text-[13px] font-medium text-(--text-secondary) transition-colors hover:text-(--text-primary)"
+                className="rounded-lg border border-(--border-hairline) bg-(--bg-elevated) px-4 py-1.5 font-machina text-[13.5px] font-bold text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
               >
-                Sign in
+                Sign In
               </Link>
               <motion.div
                 whileHover={{ y: -1.5 }}
@@ -274,9 +291,9 @@ export function Header({
               >
                 <Link
                   to="/signup"
-                  className="group inline-flex items-center gap-1.5 rounded-full bg-(--accent-solid) px-4 py-1.5 text-[13px] font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
+                  className="group inline-flex items-center gap-1.5 rounded-lg bg-(--accent-solid) px-4 py-1.5 font-machina text-[13.5px] font-bold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
                 >
-                  <span>Open Account</span>
+                  <span>Create Account</span>
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </motion.div>
@@ -289,9 +306,9 @@ export function Header({
                 whileTap={{ scale: 0.96 }}
                 transition={{ type: "spring", stiffness: 460, damping: 28 }}
                 onClick={handleLogEntry}
-                className="group inline-flex items-center gap-1.5 rounded-full bg-(--accent-solid) px-4 py-1.5 text-[13px] font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
+                className="group inline-flex items-center gap-1.5 rounded-lg bg-(--accent-solid) px-4 py-1.5 font-machina text-[13.5px] font-bold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
               >
-                <Plus className="h-3.5 w-3.5 stroke-[2.25] transition-transform duration-200 group-hover:rotate-90" />
+                <Plus className="h-3.5 w-3.5 stroke-[2.4] transition-transform duration-200 group-hover:rotate-90" />
                 <span>Log entry</span>
               </motion.button>
 
@@ -306,7 +323,7 @@ export function Header({
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-(--accent-soft) font-mono text-[10px] font-semibold text-(--accent)">
                     {shortBadge}
                   </span>
-                  <span className="font-mono text-xs font-medium tracking-wider text-(--text-primary)">
+                  <span className="font-mono text-xs font-semibold tracking-wider text-(--text-primary)">
                     {userAlias}
                   </span>
                   <ChevronDown
@@ -324,16 +341,14 @@ export function Header({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.16, ease: EASE_LUXURY }}
-                      className="absolute right-0 mt-2 w-52 origin-top-right rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-1.5 shadow-2xl"
+                      className="absolute right-0 mt-2 w-44 origin-top-right rounded-xl border border-(--border-hairline) bg-(--bg-elevated) p-1.5 shadow-xl"
                     >
                       <div className="border-b border-(--border-hairline) px-3 py-2">
-                        <p className="font-mono text-xs font-medium tracking-wider text-(--text-primary)">
+                        <p className="font-mono text-xs font-semibold tracking-wider text-(--text-primary)">
                           {userAlias}
                         </p>
                         <p className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
-                          {authProvider === "google"
-                            ? "Google Vault Session"
-                            : "Private Vault Session"}
+                          Active Session
                         </p>
                       </div>
                       <div className="pt-1">
@@ -341,7 +356,7 @@ export function Header({
                           type="button"
                           role="menuitem"
                           onClick={handleLogoutClick}
-                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium text-(--danger) transition hover:bg-(--danger-soft)"
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 font-machina text-xs font-bold text-(--danger) transition hover:bg-(--danger-soft)"
                         >
                           <LogOut className="h-3.5 w-3.5" />
                           <span>Sign out</span>
@@ -362,7 +377,7 @@ export function Header({
               type="button"
               onClick={onToggleColorMode}
               aria-label="Toggle theme"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-(--border-hairline) bg-(--bg-subtle) text-(--text-secondary)"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-(--border-hairline) bg-(--bg-subtle) text-(--text-primary)"
             >
               {colorMode === "dark" ? (
                 <Sun className="h-4 w-4" />
@@ -403,29 +418,31 @@ export function Header({
                   <button
                     type="button"
                     onClick={() => handleAnchorClick("hero-stage")}
-                    className="block w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-(--text-primary)"
+                    className="block w-full rounded-xl px-3.5 py-2.5 text-left font-machina text-sm font-bold text-(--text-primary)"
                   >
                     Overview
                   </button>
                   <button
                     type="button"
                     onClick={() => handleAnchorClick("architecture")}
-                    className="block w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-(--text-secondary)"
+                    className="block w-full rounded-xl px-3.5 py-2.5 text-left font-machina text-sm font-bold text-(--text-secondary)"
                   >
                     Capabilities
                   </button>
                   <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-(--border-hairline) pt-3">
                     <Link
                       to="/login"
-                      className="flex items-center justify-center rounded-full border border-(--border-hairline) px-4 py-2 text-sm font-medium text-(--text-primary)"
+                      onClick={() => setMobileOpenPath(null)}
+                      className="flex items-center justify-center rounded-lg border border-(--border-strong) px-4 py-2 font-machina text-sm font-bold text-(--text-primary)"
                     >
-                      Sign in
+                      Sign In
                     </Link>
                     <Link
                       to="/signup"
-                      className="flex items-center justify-center rounded-full bg-(--accent-solid) px-4 py-2 text-sm font-semibold text-(--accent-ink)"
+                      onClick={() => setMobileOpenPath(null)}
+                      className="flex items-center justify-center rounded-lg bg-(--accent-solid) px-4 py-2 font-machina text-sm font-bold text-(--accent-ink)"
                     >
-                      Open Account
+                      Create Account
                     </Link>
                   </div>
                 </>
@@ -434,26 +451,24 @@ export function Header({
                   <button
                     type="button"
                     onClick={handleLogEntry}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-(--accent-solid) px-4 py-2.5 text-sm font-semibold text-(--accent-ink)"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-(--accent-solid) px-4 py-2.5 font-machina text-sm font-bold text-(--accent-ink)"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Log entry</span>
                   </button>
                   <div className="flex items-center justify-between border-t border-(--border-hairline) pt-3">
                     <div className="min-w-0">
-                      <p className="font-mono text-sm font-medium tracking-wider text-(--text-primary)">
+                      <p className="font-mono text-sm font-semibold tracking-wider text-(--text-primary)">
                         {userAlias}
                       </p>
                       <p className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
-                        {authProvider === "google"
-                          ? "Google Vault Session"
-                          : "Private Vault Session"}
+                        Active Session
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={handleLogoutClick}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-(--border-hairline) px-3 py-1.5 text-xs font-medium text-(--danger)"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-(--border-hairline) px-3 py-1.5 font-machina text-xs font-bold text-(--danger)"
                     >
                       <LogOut className="h-3.5 w-3.5" />
                       <span>Sign out</span>
