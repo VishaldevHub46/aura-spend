@@ -9,7 +9,12 @@ import { z } from "zod";
 import { EXPENSE_CATEGORIES } from "../lib/validation";
 import {
   AppSessionContext,
+  CURRENCY_META,
+  DEFAULT_CATEGORY_CAPS,
+  DEFAULT_DASHBOARD_PREFERENCES,
   type AppSessionContextValue,
+  type DashboardPreferences,
+  type ExpenseCategory,
   type ExpenseEntry,
   type UserProfile,
 } from "./sessionStore";
@@ -18,6 +23,7 @@ const SESSION_KEY = "auraspend_session_v1";
 const EXPENSES_KEY = "auraspend_expenses_v1";
 const ACCOUNTS_KEY = "auraspend_accounts_v1";
 const THEME_KEY = "auraspend_theme_v1";
+const PREFS_KEY = "auraspend_prefs_v1";
 
 const storedSessionSchema = z.object({
   isAuthenticated: z.boolean(),
@@ -46,6 +52,30 @@ const storedAccountsSchema = z.array(
     password: z.string(),
   })
 );
+
+const storedPreferencesSchema = z.object({
+  currency: z.enum(["INR", "USD", "EUR", "GBP"]),
+  monthlyBudget: z.number().min(5000).max(500000),
+  categoryCaps: z.object({
+    "Housing & Retainers": z.number().min(1000),
+    "Private Dining & Travel": z.number().min(1000),
+    "Cloud & Subscriptions": z.number().min(1000),
+    "Lifestyle & Concierge": z.number().min(1000),
+  }),
+  alertThresholdPct: z.number().min(50).max(95),
+  defaultSection: z.enum([
+    "overview",
+    "telemetry",
+    "ceilings",
+    "ledger",
+    "preferences",
+  ]),
+  density: z.enum(["comfortable", "compact"]),
+  showForecastCards: z.boolean(),
+  showVelocityChart: z.boolean(),
+  showCategoryPanel: z.boolean(),
+  showLiveSimulator: z.boolean(),
+});
 
 const INITIAL_EXPENSES: ExpenseEntry[] = [
   {
@@ -81,8 +111,6 @@ const INITIAL_EXPENSES: ExpenseEntry[] = [
     dateLabel: "4 days ago",
   },
 ];
-
-const MONTHLY_BUDGET = 76000;
 
 function deriveNameFromEmail(email: string): string {
   const localPart = email.split("@")[0]?.trim() ?? "";
@@ -155,8 +183,19 @@ function readStoredAccounts(): Array<{
   }
 }
 
+function readStoredPreferences(): DashboardPreferences {
+  try {
+    const raw = window.localStorage.getItem(PREFS_KEY);
+    if (!raw) return DEFAULT_DASHBOARD_PREFERENCES;
+    const parsed = storedPreferencesSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : DEFAULT_DASHBOARD_PREFERENCES;
+  } catch {
+    return DEFAULT_DASHBOARD_PREFERENCES;
+  }
+}
+
 /**
- * Provides persistent auth session, theme mode, modal controls, and ledger state.
+ * Provides persistent auth session, theme mode, user dashboard preferences, and ledger state.
  */
 export function AppSessionProvider({ children }: { children: ReactNode }) {
   const initialSession = useMemo(() => readStoredSession(), []);
@@ -169,6 +208,9 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   );
   const [expenses, setExpenses] = useState<ExpenseEntry[]>(() =>
     readStoredExpenses()
+  );
+  const [preferences, setPreferences] = useState<DashboardPreferences>(() =>
+    readStoredPreferences()
   );
   const [isQuickAddOpen, setQuickAddOpen] = useState(false);
 
@@ -188,6 +230,14 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       // Ignore storage quota errors cleanly
     }
   }, [expenses]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PREFS_KEY, JSON.stringify(preferences));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }, [preferences]);
 
   const persistAuth = useCallback(
     (nextAuth: boolean, nextUser: UserProfile, rememberMe = true) => {
@@ -216,6 +266,45 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   const toggleColorMode = useCallback(() => {
     setColorMode((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
+
+  const updatePreferences = useCallback(
+    (patch: Partial<DashboardPreferences>) => {
+      setPreferences((prev) => ({
+        ...prev,
+        ...patch,
+      }));
+    },
+    []
+  );
+
+  const updateCategoryCap = useCallback(
+    (category: ExpenseCategory, cap: number) => {
+      setPreferences((prev) => ({
+        ...prev,
+        categoryCaps: {
+          ...prev.categoryCaps,
+          [category]: Math.max(1000, Math.round(cap)),
+        },
+      }));
+    },
+    []
+  );
+
+  const resetPreferences = useCallback(() => {
+    setPreferences({
+      ...DEFAULT_DASHBOARD_PREFERENCES,
+      categoryCaps: { ...DEFAULT_CATEGORY_CAPS },
+    });
+  }, []);
+
+  const formatCurrency = useCallback(
+    (amount: number) => {
+      const meta = CURRENCY_META[preferences.currency];
+      const abs = Math.abs(Math.round(amount)).toLocaleString(meta.locale);
+      return amount < 0 ? `-${meta.symbol}${abs}` : `${meta.symbol}${abs}`;
+    },
+    [preferences.currency]
+  );
 
   const login = useCallback(
     (
@@ -317,17 +406,23 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     [expenses]
   );
 
-  const remainingBudget = MONTHLY_BUDGET - totalSpent;
+  const monthlyBudget = preferences.monthlyBudget;
+  const remainingBudget = monthlyBudget - totalSpent;
 
   const value = useMemo<AppSessionContextValue>(
     () => ({
       isAuthenticated,
       user,
       colorMode,
-      monthlyBudget: MONTHLY_BUDGET,
+      monthlyBudget,
       expenses,
       totalSpent,
       remainingBudget,
+      preferences,
+      updatePreferences,
+      updateCategoryCap,
+      resetPreferences,
+      formatCurrency,
       isQuickAddOpen,
       setQuickAddOpen,
       toggleColorMode,
@@ -342,9 +437,15 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       isAuthenticated,
       user,
       colorMode,
+      monthlyBudget,
       expenses,
       totalSpent,
       remainingBudget,
+      preferences,
+      updatePreferences,
+      updateCategoryCap,
+      resetPreferences,
+      formatCurrency,
       isQuickAddOpen,
       toggleColorMode,
       login,

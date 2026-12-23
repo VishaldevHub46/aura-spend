@@ -27,18 +27,18 @@ function GithubMark() {
   );
 }
 
-const BRAND_WORDS = ["VISHAL", "HUB"] as const;
+const DEVELOPER_ROWS = ["VISHAL", "HUB"] as const;
 
 /**
- * Sheryians-style Footer: remains hidden until scrolled into view, opens cleanly
- * with ScrollTrigger reveal, and illuminates VISHAL HUB with a smooth radial
- * color trail that follows the cursor and fades out gradually on leave.
+ * Large architectural Footer: main metadata columns stay permanently visible,
+ * while ONLY the full-100vh padded Developer Name showcase reveals smoothly as
+ * the user scrolls down to it, complete with a cursor-follow spotlight gradient.
  */
 export function SheryiansFooter() {
-  const triggerRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
+  const nameStageRef = useRef<HTMLDivElement>(null);
+  const nameRevealRef = useRef<HTMLDivElement>(null);
 
-  // Smooth spring coordinates for the mouse-follow color gradient on VISHAL HUB
+  // Smooth spring coordinates for the mouse-follow color trail on VISHAL HUB
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const rawOpacity = useMotionValue(0);
@@ -50,49 +50,32 @@ export function SheryiansFooter() {
     damping: 22,
   });
 
-  const spotlightGradient = useMotionTemplate`radial-gradient(260px circle at ${springX}px ${springY}px, #f7efe2 0%, #d6aa84 32%, rgba(168, 118, 84, 0.45) 58%, transparent 82%)`;
+  const spotlightGradient = useMotionTemplate`radial-gradient(320px circle at ${springX}px ${springY}px, #f7efe2 0%, #d6aa84 32%, rgba(168, 118, 84, 0.45) 58%, transparent 82%)`;
 
   useEffect(() => {
-    const triggerEl = triggerRef.current;
-    const footerEl = footerRef.current;
-    if (!triggerEl || !footerEl) return;
+    const stageEl = nameStageRef.current;
+    const revealEl = nameRevealRef.current;
+    if (!stageEl || !revealEl) return;
 
     const ctx = gsap.context(() => {
-      // Remain hidden until user scrolls down into the footer zone, then open smoothly
+      // Only the 100vh Developer Name section remains hidden until scrolled into view
       gsap.fromTo(
-        footerEl,
+        revealEl,
         {
           opacity: 0,
-          y: 64,
-          clipPath: "inset(24% 0% 0% 0%)",
+          y: 110,
+          clipPath: "inset(32% 0% 0% 0%)",
         },
         {
           opacity: 1,
           y: 0,
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 0.85,
           ease: "power3.out",
           scrollTrigger: {
-            trigger: triggerEl,
+            trigger: stageEl,
             start: "top 90%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-
-      gsap.fromTo(
-        ".shery-footer-col",
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.7,
-          stagger: 0.08,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: triggerEl,
-            start: "top 86%",
-            toggleActions: "play none none reverse",
+            end: "top 32%",
+            scrub: 0.75,
           },
         }
       );
@@ -101,23 +84,23 @@ export function SheryiansFooter() {
         (selector) => {
           gsap.fromTo(
             selector,
-            { y: 120, opacity: 0 },
+            { y: 140, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.9,
-              stagger: 0.03,
+              stagger: 0.035,
               ease: "power4.out",
               scrollTrigger: {
-                trigger: triggerEl,
+                trigger: stageEl,
                 start: "top 86%",
-                toggleActions: "play none none reverse",
+                end: "top 34%",
+                scrub: 0.75,
               },
             }
           );
         }
       );
-    }, triggerEl);
+    }, stageEl);
 
     return () => ctx.revert();
   }, []);
@@ -134,155 +117,165 @@ export function SheryiansFooter() {
   };
 
   return (
-    <div ref={triggerRef} className="relative z-10 overflow-hidden">
-      <footer
-        ref={footerRef}
-        className="border-t border-(--border-hairline) bg-(--bg-glass) pt-16 pb-6 opacity-0 backdrop-blur-xl"
-      >
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          {/* Exact Multi-Column Sheryians Footer Structure */}
-          <div className="grid gap-10 pb-14 sm:grid-cols-2 lg:grid-cols-12">
-            {/* Column 1: Brand & GitHub */}
-            <div className="shery-footer-col space-y-5 lg:col-span-5">
-              <div className="flex items-center gap-3">
-                <span className="font-machina text-xl font-normal text-(--text-primary)">
-                  AuraSpend
-                </span>
-                <span className="rounded-full border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
-                  Private Ledger
-                </span>
-              </div>
-              <p className="max-w-sm font-manrope text-sm leading-relaxed font-light text-(--text-secondary)">
-                Let&apos;s build disciplined financial clarity and
-                high-precision expense workflows together.
-              </p>
+    <footer className="relative z-10 border-t border-(--border-hairline) bg-(--bg-elevated)">
+      {/* Always-Visible Large Swiss Footer Directory Columns */}
+      <div className="mx-auto max-w-7xl px-5 pt-20 pb-20 sm:px-8 sm:pt-28 sm:pb-24">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Column 1: Brand & GitHub */}
+          <div className="space-y-6 lg:col-span-5">
+            <div className="flex items-center gap-3">
+              <span className="font-machina text-2xl font-normal text-(--text-primary)">
+                AuraSpend
+              </span>
+              <span className="rounded border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
+                Private Ledger
+              </span>
+            </div>
+            <p className="max-w-md font-manrope text-base leading-relaxed font-light text-(--text-secondary)">
+              Swiss-grid public ledger discipline paired with a Linear/Vercel
+              minimalist financial workspace built for private cashflow clarity.
+            </p>
 
-              <div className="flex items-center gap-3 pt-1">
+            <div className="flex items-center gap-3 pt-1">
+              <a
+                href="https://github.com/Vecnar46"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="VISHAL HUB GitHub"
+                className="group inline-flex items-center gap-2.5 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) px-4 py-2.5 text-xs font-medium text-(--text-primary) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--border-strong)"
+              >
+                <span className="text-(--accent)">
+                  <GithubMark />
+                </span>
+                <span>GitHub · Vecnar46</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-(--text-muted) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Column 2: Platform Links */}
+          <div className="space-y-5 lg:col-span-2">
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
+              Company
+            </h3>
+            <ul className="space-y-3 text-sm font-light text-(--text-secondary)">
+              <li>
+                <Link
+                  to="/"
+                  className="inline-block transition-colors hover:text-(--text-primary)"
+                >
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/login"
+                  className="inline-block transition-colors hover:text-(--text-primary)"
+                >
+                  Client Vault
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/signup"
+                  className="inline-block transition-colors hover:text-(--text-primary)"
+                >
+                  Open Account
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/loader"
+                  className="inline-block transition-colors hover:text-(--text-primary)"
+                >
+                  Vault Loader
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Community */}
+          <div className="space-y-5 lg:col-span-2">
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
+              Community
+            </h3>
+            <ul className="space-y-3 text-sm font-light text-(--text-secondary)">
+              <li>
                 <a
                   href="https://github.com/Vecnar46"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="VISHAL HUB GitHub"
-                  className="group inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-4 py-2 text-xs font-medium text-(--text-primary) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--border-strong)"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-(--text-primary)"
                 >
-                  <span className="text-(--accent)">
-                    <GithubMark />
-                  </span>
-                  <span>GitHub · Vecnar46</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-(--text-muted) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <GithubMark />
+                  <span>GitHub</span>
                 </a>
-              </div>
-            </div>
-
-            {/* Column 2: Company Links */}
-            <div className="shery-footer-col space-y-4 lg:col-span-2">
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
-                Company
-              </h3>
-              <ul className="space-y-2.5 text-sm font-light text-(--text-secondary)">
-                <li>
-                  <Link
-                    to="/"
-                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                  >
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/login"
-                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                  >
-                    Client Vault
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/signup"
-                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                  >
-                    Open Account
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/loader"
-                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                  >
-                    Vault Loader
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 3: Community */}
-            <div className="shery-footer-col space-y-4 lg:col-span-2">
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
-                Community
-              </h3>
-              <ul className="space-y-2.5 text-sm font-light text-(--text-secondary)">
-                <li>
-                  <a
-                    href="https://github.com/Vecnar46"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                  >
-                    <GithubMark />
-                    <span>GitHub</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#architecture"
-                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                  >
-                    Capabilities
-                  </a>
-                </li>
-                <li>
-                  <Link
-                    to="/login"
-                    className="inline-block transition-all duration-200 hover:-translate-y-0.5 hover:text-(--text-primary)"
-                  >
-                    Access Ledger
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 4: Developed By */}
-            <div className="shery-footer-col space-y-4 lg:col-span-3">
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
-                Developed By
-              </h3>
-              <p className="font-machina text-lg font-normal text-(--accent)">
-                VishaldevHUB
-              </p>
-              <p className="font-mono text-xs text-(--text-secondary)">
-                vishalChanda503@gmail.com
-              </p>
-              <p className="font-mono text-[11px] text-(--text-muted)">
-                © {new Date().getFullYear()} VISHAL HUB. All rights reserved.
-              </p>
-            </div>
+              </li>
+              <li>
+                <a
+                  href="#architecture"
+                  className="inline-block transition-colors hover:text-(--text-primary)"
+                >
+                  Capabilities
+                </a>
+              </li>
+              <li>
+                <Link
+                  to="/login"
+                  className="inline-block transition-colors hover:text-(--text-primary)"
+                >
+                  Access Ledger
+                </Link>
+              </li>
+            </ul>
           </div>
 
-          {/* Sheryians Interactive Mouse-Spotlight Name: VISHAL HUB */}
-          <div
-            onMouseMove={handleNameMove}
-            onMouseLeave={handleNameLeave}
-            className="shery-big-text-wrap relative cursor-default overflow-hidden border-t border-(--border-hairline) pt-6 text-center"
-          >
+          {/* Column 4: Developed By */}
+          <div className="space-y-4 lg:col-span-3">
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
+              Developed By
+            </h3>
+            <p className="font-machina text-xl font-normal text-(--accent)">
+              VishaldevHUB
+            </p>
+            <p className="font-mono text-xs text-(--text-secondary)">
+              vishalChanda503@gmail.com
+            </p>
+            <p className="font-mono text-[11px] text-(--text-muted)">
+              © {new Date().getFullYear()} VISHAL HUB. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Dedicated Full-100vh Padded Developer Name Reveal Stage (Hidden Until Scrolled Down) */}
+      <div
+        ref={nameStageRef}
+        className="relative overflow-hidden border-t border-(--border-hairline) bg-(--bg-canvas)"
+      >
+        <div
+          ref={nameRevealRef}
+          onMouseMove={handleNameMove}
+          onMouseLeave={handleNameLeave}
+          className="mx-auto flex min-h-screen max-w-[1440px] cursor-default flex-col justify-between px-6 py-16 opacity-0 sm:px-14 sm:py-24 lg:px-24 lg:py-28"
+        >
+          {/* Top Stage Coordinate Line */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border-hairline) pb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-(--text-muted)">
+            <span>Developer Signature · Edition 2026</span>
+            <span>Scroll Reveal Showcase</span>
+          </div>
+
+          {/* Monumental Stacked Display Name (VISHAL + HUB never splits H from UB) */}
+          <div className="relative my-auto py-12 text-center sm:py-16">
             <div className="relative mx-auto w-full">
-              {/* Base Muted Layer */}
+              {/* Base Muted Typography Layer */}
               <h2
                 aria-label="VISHAL HUB"
-                className="flex flex-wrap items-center justify-center gap-x-[0.26em] gap-y-2 font-machina text-[clamp(2.2rem,9.4vw,8.4rem)] leading-[0.88] font-normal tracking-[-0.045em] text-(--text-primary)/25 uppercase select-none"
+                className="flex flex-col items-center justify-center gap-y-2 font-machina text-[clamp(4.2rem,15.5vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-(--text-primary)/22 uppercase select-none"
               >
-                {BRAND_WORDS.map((word) => (
+                {DEVELOPER_ROWS.map((word) => (
                   <span
-                    key={`base-${word}`}
+                    key={`base-row-${word}`}
                     className="inline-flex whitespace-nowrap"
                   >
                     {word.split("").map((char, idx) => (
@@ -304,11 +297,11 @@ export function SheryiansFooter() {
                   backgroundImage: spotlightGradient,
                   opacity: spotlightOpacity,
                 }}
-                className="pointer-events-none absolute inset-0 flex flex-wrap items-center justify-center gap-x-[0.26em] gap-y-2 bg-clip-text font-machina text-[clamp(2.2rem,9.4vw,8.4rem)] leading-[0.88] font-normal tracking-[-0.045em] text-transparent uppercase select-none"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-2 bg-clip-text font-machina text-[clamp(4.2rem,15.5vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-transparent uppercase select-none"
               >
-                {BRAND_WORDS.map((word) => (
+                {DEVELOPER_ROWS.map((word) => (
                   <span
-                    key={`glow-${word}`}
+                    key={`glow-row-${word}`}
                     className="inline-flex whitespace-nowrap"
                   >
                     {word.split("").map((char, idx) => (
@@ -324,8 +317,22 @@ export function SheryiansFooter() {
               </motion.h2>
             </div>
           </div>
+
+          {/* Bottom Stage Metadata Line */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-(--border-hairline) pt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-(--text-muted)">
+            <span>Hover Across Signature To Illuminate</span>
+            <a
+              href="https://github.com/Vecnar46"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-(--accent) transition-colors hover:text-(--text-primary)"
+            >
+              <GithubMark />
+              <span>github.com/Vecnar46</span>
+            </a>
+          </div>
         </div>
-      </footer>
-    </div>
+      </div>
+    </footer>
   );
 }

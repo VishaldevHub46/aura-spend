@@ -86,7 +86,7 @@ export function AuraPreloader({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[35%] left-1/2 h-[75%] w-[120%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(236,226,212,0.16)_0%,rgba(214,170,132,0.14)_40%,transparent_100%)] blur-3xl"
+        className="swiss-grid-matrix pointer-events-none absolute inset-0 opacity-60"
       />
 
       {/* Top Row */}

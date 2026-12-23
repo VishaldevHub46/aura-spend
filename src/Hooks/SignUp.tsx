@@ -123,7 +123,7 @@ const SignUp = () => {
           }}
           className="min-w-0 lg:col-span-5"
         >
-          <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+          <div className="rounded-xl border border-(--border-hairline) bg-(--bg-card) p-6 sm:p-8">
             <div className="space-y-1.5">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
                 Create Account
@@ -241,7 +241,7 @@ const SignUp = () => {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.96 }}
                 transition={{ type: "spring", stiffness: 460, damping: 28 }}
-                className="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
+                className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
               >
                 <span>Open my ledger</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />

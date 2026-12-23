@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState } from "react";
 import {
   CategoryScale,
   Chart as ChartJS,
@@ -11,8 +11,9 @@ import {
   type ChartOptions,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowDownRight } from "lucide-react";
+import { Progress } from "./ui/progress";
 
 ChartJS.register(
   CategoryScale,
@@ -46,9 +47,24 @@ const LENS_DATA: Record<LensKey, LensData> = {
     labels: ["D01", "D05", "D10", "D15", "D20", "D25", "Close"],
     points: [6200, 14800, 18900, 24500, 29400, 34100, 37420],
     bars: [
-      { name: "Housing & Retainers", spent: "₹24,500", cap: "₹32,000", percent: 76 },
-      { name: "Private Dining & Travel", spent: "₹6,450", cap: "₹18,000", percent: 36 },
-      { name: "Cloud & Subscriptions", spent: "₹4,290", cap: "₹12,000", percent: 36 },
+      {
+        name: "Housing & Retainers",
+        spent: "₹24,500",
+        cap: "₹32,000",
+        percent: 76,
+      },
+      {
+        name: "Private Dining & Travel",
+        spent: "₹6,450",
+        cap: "₹18,000",
+        percent: 36,
+      },
+      {
+        name: "Cloud & Subscriptions",
+        spent: "₹4,290",
+        cap: "₹12,000",
+        percent: 36,
+      },
     ],
   },
   retainers: {
@@ -60,8 +76,18 @@ const LENS_DATA: Record<LensKey, LensData> = {
     labels: ["D01", "D05", "D10", "D15", "D20", "D25", "Close"],
     points: [24500, 24500, 26790, 26790, 28790, 28790, 28790],
     bars: [
-      { name: "Oberoi Residency", spent: "₹24,500", cap: "₹26,000", percent: 94 },
-      { name: "Vercel + Supabase", spent: "₹4,290", cap: "₹6,000", percent: 72 },
+      {
+        name: "Oberoi Residency",
+        spent: "₹24,500",
+        cap: "₹26,000",
+        percent: 94,
+      },
+      {
+        name: "Vercel + Supabase",
+        spent: "₹4,290",
+        cap: "₹6,000",
+        percent: 72,
+      },
       { name: "Wealth Custody Fee", spent: "₹0", cap: "₹5,000", percent: 0 },
     ],
   },
@@ -74,7 +100,12 @@ const LENS_DATA: Record<LensKey, LensData> = {
     labels: ["D01", "D05", "D10", "D15", "D20", "D25", "Close"],
     points: [1200, 2400, 3850, 5100, 6450, 7400, 8630],
     bars: [
-      { name: "Chef's Table & Lounge", spent: "₹6,450", cap: "₹12,000", percent: 54 },
+      {
+        name: "Chef's Table & Lounge",
+        spent: "₹6,450",
+        cap: "₹12,000",
+        percent: 54,
+      },
       { name: "Concierge Care", spent: "₹2,180", cap: "₹6,000", percent: 36 },
       { name: "Chauffeur & Flights", spent: "₹0", cap: "₹8,000", percent: 0 },
     ],
@@ -82,33 +113,11 @@ const LENS_DATA: Record<LensKey, LensData> = {
 };
 
 /**
- * Interactive live cashflow specimen embedded in the Landing & Login Hero.
+ * Swiss-grid matte cashflow specimen embedded in the Landing & Login Hero (zero blurry glow).
  */
 export function ProductSnapshotCard() {
   const [activeLens, setActiveLens] = useState<LensKey>("overview");
   const current = LENS_DATA[activeLens];
-
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [3.5, -3.5]), {
-    stiffness: 180,
-    damping: 22,
-  });
-  const rotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-4.5, 4.5]), {
-    stiffness: 180,
-    damping: 22,
-  });
-
-  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
-    pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handleMouseLeave = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
 
   const chartData = useMemo<ChartData<"line">>(
     () => ({
@@ -118,9 +127,9 @@ export function ProductSnapshotCard() {
           label: "Cumulative Outflow",
           data: current.points,
           borderColor: "#d6aa84",
-          backgroundColor: "rgba(214, 170, 132, 0.14)",
-          borderWidth: 2,
-          tension: 0.36,
+          backgroundColor: "rgba(214, 170, 132, 0.1)",
+          borderWidth: 1.8,
+          tension: 0.3,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
@@ -180,16 +189,11 @@ export function ProductSnapshotCard() {
   );
 
   return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ rotateX, rotateY, transformPerspective: 1200 }}
-      className="relative overflow-hidden rounded-3xl border border-(--border-hairline) bg-(--bg-card) p-6 shadow-2xl backdrop-blur-xl sm:p-7"
-    >
-      {/* Top Bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) px-4 py-3">
+    <div className="overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-card)">
+      {/* Top Specimen Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) bg-(--bg-subtle)/50 px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-11 items-center justify-center rounded-md border border-(--border-strong) bg-(--bg-canvas) font-mono text-[10px] tracking-[0.18em] text-(--accent)">
+          <div className="flex h-7 w-10 items-center justify-center rounded border border-(--border-strong) bg-(--bg-canvas) font-mono text-[10px] tracking-[0.16em] text-(--accent)">
             0482
           </div>
           <div>
@@ -205,7 +209,7 @@ export function ProductSnapshotCard() {
         <div
           role="tablist"
           aria-label="Account lens"
-          className="inline-flex rounded-full border border-(--border-hairline) bg-(--bg-canvas) p-1"
+          className="inline-flex rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-0.5"
         >
           {(Object.keys(LENS_DATA) as LensKey[]).map((key) => {
             const isSelected = activeLens === key;
@@ -216,7 +220,7 @@ export function ProductSnapshotCard() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveLens(key)}
-                className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`relative rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                   isSelected
                     ? "text-(--text-primary)"
                     : "text-(--text-secondary) hover:text-(--text-primary)"
@@ -226,7 +230,7 @@ export function ProductSnapshotCard() {
                   <motion.span
                     layoutId="snapshot-lens-pill"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-subtle-hover)"
+                    className="absolute inset-0 rounded-md border border-(--border-hairline) bg-(--bg-subtle-hover)"
                   />
                 )}
                 <span className="relative z-10">{LENS_DATA[key].label}</span>
@@ -236,54 +240,49 @@ export function ProductSnapshotCard() {
         </div>
       </div>
 
-      {/* Balance Header */}
-      <div>
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
-          {current.subtitle}
-        </p>
-        <div className="mt-2 flex flex-wrap items-baseline gap-3">
-          <span className="font-manrope text-4xl font-light tracking-tight tabular-nums text-(--text-primary) sm:text-5xl">
-            {current.figure}
-            <span className="font-mono text-lg font-normal text-(--text-muted)">
-              {current.decimal}
+      {/* Body Grid */}
+      <div className="space-y-5 p-6">
+        <div>
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
+            {current.subtitle}
+          </p>
+          <div className="mt-2 flex flex-wrap items-baseline gap-3">
+            <span className="font-manrope text-4xl font-light tracking-tight tabular-nums text-(--text-primary) sm:text-5xl">
+              {current.figure}
+              <span className="font-mono text-lg font-normal text-(--text-muted)">
+                {current.decimal}
+              </span>
             </span>
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-(--border-hairline) bg-(--accent-soft) px-2.5 py-0.5 font-mono text-[11px] font-medium text-(--accent)">
-            <ArrowDownRight className="h-3 w-3" />
-            {current.delta}
-          </span>
+            <span className="inline-flex items-center gap-1 rounded border border-(--border-hairline) bg-(--accent-soft) px-2.5 py-0.5 font-mono text-[11px] font-medium text-(--accent)">
+              <ArrowDownRight className="h-3 w-3" />
+              {current.delta}
+            </span>
+          </div>
+        </div>
+
+        {/* Live Cashflow Curve */}
+        <div className="h-36 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-3">
+          <Line data={chartData} options={chartOptions} />
+        </div>
+
+        {/* Category Ceilings via Radix UI Progress */}
+        <div className="space-y-3 border-t border-(--border-hairline) pt-4">
+          {current.bars.map((bar) => (
+            <div key={bar.name} className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-(--text-primary)">
+                  {bar.name}
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-(--text-secondary)">
+                  {bar.spent}{" "}
+                  <span className="text-(--text-muted)">/ {bar.cap}</span>
+                </span>
+              </div>
+              <Progress value={bar.percent} />
+            </div>
+          ))}
         </div>
       </div>
-
-      {/* Live Cashflow Curve */}
-      <div className="mt-5 h-36 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-3">
-        <Line data={chartData} options={chartOptions} />
-      </div>
-
-      {/* Category Ceilings */}
-      <div className="mt-5 space-y-3">
-        {current.bars.map((bar) => (
-          <div key={bar.name} className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-(--text-primary)">
-                {bar.name}
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-(--text-secondary)">
-                {bar.spent}{" "}
-                <span className="text-(--text-muted)">/ {bar.cap}</span>
-              </span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--bg-subtle)">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${bar.percent}%` }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full rounded-full bg-(--accent)"
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </motion.div>
+    </div>
   );
 }

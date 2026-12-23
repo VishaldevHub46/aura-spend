@@ -107,16 +107,16 @@ export function ProductStorySlider() {
       aria-label="What AuraSpend does"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="border-y border-(--border-hairline) bg-(--bg-elevated)/65 py-16 backdrop-blur-md sm:py-20"
+      className="border-y border-(--border-hairline) bg-(--bg-elevated) py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-(--border-hairline) pb-8">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
-              Inside AuraSpend
+              02 / Workflow Brief
             </p>
-            <h2 className="mt-2 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-4xl">
-              What this expense tracker does for you
+            <h2 className="mt-2 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-5xl">
+              What this expense tracker does
             </h2>
           </div>
 
@@ -143,7 +143,7 @@ export function ProductStorySlider() {
         </div>
 
         {/* GSAP Track */}
-        <div className="overflow-hidden rounded-2xl border border-(--border-hairline) bg-(--bg-card)">
+        <div className="mt-8 overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-card)">
           <div ref={trackRef} className="flex">
             {PRODUCT_SLIDES.map((slide) => {
               const Icon = slide.icon;

@@ -12,26 +12,17 @@ import {
   type ChartData,
   type ChartOptions,
 } from "chart.js";
-import { Doughnut, Line } from "react-chartjs-2";
 import {
   Activity,
-  ArrowDownRight,
-  ArrowUpRight,
   Download,
+  LayoutDashboard,
   Plus,
-  Search,
-  Trash2,
-  Wallet,
+  Receipt,
+  Settings2,
+  SlidersHorizontal,
 } from "lucide-react";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -50,17 +41,17 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
+  CeilingsSection,
+  LedgerSection,
+  OverviewSection,
+  PreferencesSection,
+  TelemetrySection,
+  type CategorySummaryRow,
+} from "../components/dashboard/DashboardSections";
 import {
-  CATEGORY_BUDGETS,
+  CURRENCY_META,
   useAppSession,
+  type DashboardSectionId,
   type ExpenseCategory,
 } from "../context/sessionStore";
 import { EXPENSE_CATEGORIES, expenseSchema } from "../lib/validation";
@@ -104,9 +95,20 @@ const LIVE_FEED_SAMPLES: ReadonlyArray<{
 
 const DOUGHNUT_COLORS = ["#d6aa84", "#b5afa6", "#ece2d4", "#7b756d"];
 
+const WORKSPACE_SECTIONS: ReadonlyArray<{
+  id: DashboardSectionId;
+  label: string;
+  icon: typeof LayoutDashboard;
+}> = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "telemetry", label: "Telemetry", icon: Activity },
+  { id: "ceilings", label: "Ceilings", icon: SlidersHorizontal },
+  { id: "ledger", label: "Ledger & Audit", icon: Receipt },
+  { id: "preferences", label: "Preferences", icon: Settings2 },
+];
+
 /**
- * Executive Expense Dashboard built with Shadcn UI primitives,
- * live Chart.js telemetry, and persistent ledger state.
+ * Linear / Vercel Minimalist multi-section executive dashboard with user preference studio.
  */
 const Dashboard = () => {
   const {
@@ -115,12 +117,20 @@ const Dashboard = () => {
     expenses,
     totalSpent,
     remainingBudget,
+    preferences,
+    updatePreferences,
+    updateCategoryCap,
+    resetPreferences,
+    formatCurrency,
     isQuickAddOpen,
     setQuickAddOpen,
     addExpense,
     removeExpense,
   } = useAppSession();
 
+  const [activeSection, setActiveSection] = useState<DashboardSectionId>(
+    () => preferences.defaultSection
+  );
   const [liveFeedEnabled, setLiveFeedEnabled] = useState(false);
   const [chartView, setChartView] = useState<"cumulative" | "entries">(
     "cumulative"
@@ -155,11 +165,13 @@ const Dashboard = () => {
     return () => window.clearInterval(interval);
   }, [liveFeedEnabled, addExpense]);
 
+  const currencySymbol = CURRENCY_META[preferences.currency].symbol;
   const usedPercent = Math.min(
     100,
-    Math.round((totalSpent / monthlyBudget) * 100)
+    Math.round((totalSpent / Math.max(1, monthlyBudget)) * 100)
   );
-  const savingsVelocity = Math.max(0, 100 - usedPercent);
+  const dailyAverage = Math.round(totalSpent / 18);
+  const projectedCycleSpend = dailyAverage * 30;
 
   const filteredExpenses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -193,6 +205,32 @@ const Dashboard = () => {
     });
   }, [expenses, ledgerTab, categoryFilter, searchQuery]);
 
+  const categorySummaries = useMemo<CategorySummaryRow[]>(() => {
+    return EXPENSE_CATEGORIES.map((cat) => {
+      const cap = preferences.categoryCaps[cat];
+      const spent = expenses
+        .filter((e) => e.category === cat)
+        .reduce((sum, e) => sum + e.amount, 0);
+      const utilizationPct = Math.min(
+        100,
+        Math.round((spent / Math.max(1, cap)) * 100)
+      );
+      const status: CategorySummaryRow["status"] =
+        spent >= cap
+          ? "exceeded"
+          : utilizationPct >= preferences.alertThresholdPct
+            ? "watch"
+            : "nominal";
+
+      return { category: cat, cap, spent, utilizationPct, status };
+    });
+  }, [expenses, preferences.categoryCaps, preferences.alertThresholdPct]);
+
+  const watchAlertCount = useMemo(
+    () => categorySummaries.filter((c) => c.status !== "nominal").length,
+    [categorySummaries]
+  );
+
   const lineChartData = useMemo<ChartData<"line">>(() => {
     const chronological = [...expenses].reverse();
     const labels = chronological.map((e) =>
@@ -216,15 +254,15 @@ const Dashboard = () => {
             chartView === "cumulative" ? "Cumulative Spend" : "Entry Amount",
           data: values.length > 0 ? values : [0],
           borderColor: "#d6aa84",
-          backgroundColor: "rgba(214, 170, 132, 0.14)",
-          borderWidth: 2,
-          tension: 0.35,
+          backgroundColor: "rgba(214, 170, 132, 0.12)",
+          borderWidth: 1.8,
+          tension: 0.3,
           fill: true,
-          pointRadius: 4,
-          pointHoverRadius: 6,
+          pointRadius: 3.5,
+          pointHoverRadius: 5.5,
           pointBackgroundColor: "#d6aa84",
           pointBorderColor: "#0b0a09",
-          pointBorderWidth: 2,
+          pointBorderWidth: 1.5,
         },
       ],
     };
@@ -237,7 +275,7 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#141311",
+          backgroundColor: "#121110",
           titleColor: "#b5afa6",
           bodyColor: "#ffffff",
           borderColor: "#272420",
@@ -247,7 +285,7 @@ const Dashboard = () => {
           callbacks: {
             label: (ctx) => {
               const val = typeof ctx.parsed.y === "number" ? ctx.parsed.y : 0;
-              return `₹${val.toLocaleString("en-IN")}`;
+              return formatCurrency(val);
             },
           },
         },
@@ -268,69 +306,124 @@ const Dashboard = () => {
             color: "#7b756d",
             maxTicksLimit: 5,
             font: { family: "JetBrains Mono", size: 10 },
-            callback: (val) => `₹${Math.round(Number(val) / 1000)}k`,
+            callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
           },
         },
       },
     }),
-    []
+    [formatCurrency, currencySymbol]
   );
 
-  const categoryTotals = useMemo(
-    () =>
-      CATEGORY_BUDGETS.map((budget) => {
-        const spent = expenses
-          .filter((e) => e.category === budget.category)
-          .reduce((sum, e) => sum + e.amount, 0);
-        return {
-          category: budget.category,
-          cap: budget.cap,
-          spent,
-        };
-      }),
-    [expenses]
+  const barChartData = useMemo<ChartData<"bar">>(
+    () => ({
+      labels: categorySummaries.map((c) => c.category.split(" ")[0] ?? c.category),
+      datasets: [
+        {
+          label: "Spent",
+          data: categorySummaries.map((c) => c.spent),
+          backgroundColor: "#d6aa84",
+          borderRadius: 4,
+          barPercentage: 0.48,
+        },
+        {
+          label: "Cap",
+          data: categorySummaries.map((c) => c.cap),
+          backgroundColor: "rgba(181, 175, 166, 0.22)",
+          borderRadius: 4,
+          barPercentage: 0.48,
+        },
+      ],
+    }),
+    [categorySummaries]
+  );
+
+  const barChartOptions = useMemo<ChartOptions<"bar">>(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: "#b5afa6",
+            font: { family: "JetBrains Mono", size: 11 },
+          },
+        },
+        tooltip: {
+          backgroundColor: "#121110",
+          titleColor: "#b5afa6",
+          bodyColor: "#ffffff",
+          borderColor: "#272420",
+          borderWidth: 1,
+          callbacks: {
+            label: (ctx) => {
+              const val = typeof ctx.parsed.y === "number" ? ctx.parsed.y : 0;
+              return ` ${ctx.dataset.label}: ${formatCurrency(val)}`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: {
+            color: "#7b756d",
+            font: { family: "JetBrains Mono", size: 10 },
+          },
+        },
+        y: {
+          grid: { color: "rgba(236,226,212,0.06)" },
+          border: { display: false },
+          ticks: {
+            color: "#7b756d",
+            font: { family: "JetBrains Mono", size: 10 },
+            callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
+          },
+        },
+      },
+    }),
+    [formatCurrency, currencySymbol]
   );
 
   const doughnutData = useMemo<ChartData<"doughnut">>(
     () => ({
-      labels: categoryTotals.map((c) => c.category),
+      labels: categorySummaries.map((c) => c.category),
       datasets: [
         {
-          data: categoryTotals.map((c) => c.spent),
+          data: categorySummaries.map((c) => c.spent),
           backgroundColor: DOUGHNUT_COLORS,
-          borderColor: "#141311",
+          borderColor: "#121110",
           borderWidth: 2,
           hoverOffset: 4,
         },
       ],
     }),
-    [categoryTotals]
+    [categorySummaries]
   );
 
   const doughnutOptions = useMemo<ChartOptions<"doughnut">>(
     () => ({
       responsive: true,
       maintainAspectRatio: false,
-      cutout: "70%",
+      cutout: "72%",
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#141311",
+          backgroundColor: "#121110",
           titleColor: "#b5afa6",
           bodyColor: "#ffffff",
           borderColor: "#272420",
           borderWidth: 1,
-          padding: 10,
           callbacks: {
             label: (ctx) => {
               const val = typeof ctx.parsed === "number" ? ctx.parsed : 0;
-              return ` ₹${val.toLocaleString("en-IN")}`;
+              return ` ${formatCurrency(val)}`;
             },
           },
         },
       },
     }),
-    []
+    [formatCurrency]
   );
 
   const handleAddExpense = (event: FormEvent) => {
@@ -364,7 +457,7 @@ const Dashboard = () => {
   };
 
   const handleExportCsv = () => {
-    const header = "Title,Merchant,Category,Date,Amount_INR\n";
+    const header = `Title,Merchant,Category,Date,Amount_${preferences.currency}\n`;
     const rows = filteredExpenses
       .map(
         (e) =>
@@ -375,34 +468,54 @@ const Dashboard = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "auraspend-ledger.csv";
+    link.download = `auraspend-ledger-${preferences.currency.toLowerCase()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
 
+  const activeMeta =
+    WORKSPACE_SECTIONS.find((s) => s.id === activeSection) ??
+    WORKSPACE_SECTIONS[0];
+
   return (
-    <section className="mx-auto max-w-7xl space-y-6 px-5 pt-8 pb-20 sm:px-8">
-      {/* Executive Workspace Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-(--border-hairline) pb-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--accent)">
-            Executive Workspace · {user.name}
-          </p>
-          <h1 className="mt-1.5 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-4xl">
-            Private Cashflow Dashboard
-          </h1>
+    <section className="mx-auto max-w-7xl px-5 pt-6 pb-20 sm:px-8">
+      {/* Linear / Vercel Command Topbar */}
+      <div className="flex flex-col justify-between gap-4 border-b border-(--border-hairline) pb-5 lg:flex-row lg:items-center">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-(--text-muted)">
+            <span>auraspend</span>
+            <span>/</span>
+            <span className="text-(--text-secondary)">{user.name}</span>
+            <span>/</span>
+            <span className="text-(--accent)">{activeMeta?.label}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary) sm:text-3xl">
+              {activeMeta?.label}
+            </h1>
+            <Badge variant="outline">
+              {CURRENCY_META[preferences.currency].label}
+            </Badge>
+            {watchAlertCount > 0 && (
+              <Badge variant="destructive">
+                {watchAlertCount} Cap Alert{watchAlertCount > 1 ? "s" : ""}
+              </Badge>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant={liveFeedEnabled ? "default" : "outline"}
-            size="sm"
-            onClick={() => setLiveFeedEnabled((prev) => !prev)}
-          >
-            <Activity className="h-3.5 w-3.5" />
-            <span>{liveFeedEnabled ? "Live Feed On" : "Simulate Live"}</span>
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {preferences.showLiveSimulator && (
+            <Button
+              type="button"
+              variant={liveFeedEnabled ? "default" : "outline"}
+              size="sm"
+              onClick={() => setLiveFeedEnabled((prev) => !prev)}
+            >
+              <Activity className="h-3.5 w-3.5" />
+              <span>{liveFeedEnabled ? "Live Feed On" : "Simulate Live"}</span>
+            </Button>
+          )}
 
           <Button
             type="button"
@@ -425,8 +538,7 @@ const Dashboard = () => {
               <DialogHeader>
                 <DialogTitle>Record an Expense</DialogTitle>
                 <DialogDescription>
-                  Updates your live cashflow analytics and category caps
-                  immediately.
+                  Updates your live cashflow analytics and category ceilings immediately.
                 </DialogDescription>
               </DialogHeader>
 
@@ -481,7 +593,9 @@ const Dashboard = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="dash-amount">Amount (₹)</Label>
+                    <Label htmlFor="dash-amount">
+                      Amount ({currencySymbol})
+                    </Label>
                     <Input
                       id="dash-amount"
                       type="number"
@@ -522,266 +636,135 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* 4 Executive KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono uppercase tracking-wider">
-              Safe-to-Spend
-            </CardDescription>
-            <Wallet className="h-4 w-4 text-(--accent)" />
-          </CardHeader>
-          <CardContent>
-            <p className="font-manrope text-3xl font-light tracking-tight tabular-nums">
-              ₹{remainingBudget.toLocaleString("en-IN")}
-            </p>
-            <div className="mt-2 flex items-center gap-2">
-              <Badge variant={remainingBudget >= 0 ? "default" : "destructive"}>
-                <ArrowDownRight className="mr-1 h-3 w-3" />
-                {savingsVelocity}% reserve
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono uppercase tracking-wider">
-              Total Outflow
-            </CardDescription>
-            <ArrowUpRight className="h-4 w-4 text-(--text-muted)" />
-          </CardHeader>
-          <CardContent>
-            <p className="font-manrope text-3xl font-light tracking-tight tabular-nums">
-              ₹{totalSpent.toLocaleString("en-IN")}
-            </p>
-            <p className="mt-2 text-xs text-(--text-secondary)">
-              Across {expenses.length} recorded entries
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono uppercase tracking-wider">
-              Savings Velocity
-            </CardDescription>
-            <Badge variant="secondary">{usedPercent}% used</Badge>
-          </CardHeader>
-          <CardContent>
-            <p className="font-manrope text-3xl font-light tracking-tight tabular-nums text-(--accent)">
-              {savingsVelocity}.0%
-            </p>
-            <p className="mt-2 text-xs text-(--text-secondary)">
-              Monthly target pace on track
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono uppercase tracking-wider">
-              Monthly Ceiling
-            </CardDescription>
-            <span className="font-mono text-xs text-(--text-muted)">INR</span>
-          </CardHeader>
-          <CardContent>
-            <p className="font-manrope text-3xl font-light tracking-tight tabular-nums">
-              ₹{monthlyBudget.toLocaleString("en-IN")}
-            </p>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-(--bg-subtle)">
-              <div
-                className="h-full rounded-full bg-(--accent) transition-all duration-300"
-                style={{ width: `${usedPercent}%` }}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Live Analytics Grid */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-            <div>
-              <CardTitle>Cashflow Velocity</CardTitle>
-              <CardDescription>
-                Real-time series reacting to every recorded entry
-              </CardDescription>
-            </div>
-            <Tabs
-              value={chartView}
-              onValueChange={(v) =>
-                setChartView(v as "cumulative" | "entries")
-              }
-            >
-              <TabsList>
-                <TabsTrigger value="cumulative">Cumulative</TabsTrigger>
-                <TabsTrigger value="entries">Per Entry</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64 w-full">
-              <Line data={lineChartData} options={lineChartOptions} />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle>Category Allocation</CardTitle>
-            <CardDescription>
-              Real-time split against monthly category ceilings
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="mx-auto h-40 w-40">
-              <Doughnut data={doughnutData} options={doughnutOptions} />
-            </div>
-
-            <div className="space-y-2.5">
-              {categoryTotals.map((item, idx) => (
-                <div
-                  key={item.category}
-                  className="flex items-center justify-between text-xs"
+      {/* Linear Two-Pane Workspace Grid */}
+      <div className="mt-6 grid gap-8 lg:grid-cols-12">
+        {/* Left Navigation Rail */}
+        <aside
+          aria-label="Dashboard sections"
+          className="lg:col-span-3 xl:col-span-2"
+        >
+          <nav className="flex flex-row gap-1.5 overflow-x-auto pb-2 lg:sticky lg:top-24 lg:flex-col lg:pb-0">
+            {WORKSPACE_SECTIONS.map((sec) => {
+              const Icon = sec.icon;
+              const isActive = activeSection === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => setActiveSection(sec.id)}
+                  className={`flex shrink-0 items-center justify-between gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                    isActive
+                      ? "border-(--border-strong) bg-(--bg-subtle) text-(--text-primary)"
+                      : "border-transparent text-(--text-secondary) hover:bg-(--bg-elevated) hover:text-(--text-primary)"
+                  }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{
-                        backgroundColor:
-                          DOUGHNUT_COLORS[idx % DOUGHNUT_COLORS.length],
-                      }}
+                  <span className="flex items-center gap-2.5">
+                    <Icon
+                      className={`h-3.5 w-3.5 ${
+                        isActive ? "text-(--accent)" : "text-(--text-muted)"
+                      }`}
                     />
-                    <span className="text-(--text-primary)">
-                      {item.category}
-                    </span>
-                  </div>
-                  <span className="font-mono tabular-nums text-(--text-secondary)">
-                    ₹{item.spent.toLocaleString("en-IN")}{" "}
-                    <span className="text-(--text-muted)">
-                      / ₹{item.cap.toLocaleString("en-IN")}
-                    </span>
+                    <span>{sec.label}</span>
                   </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                  {sec.id === "ceilings" && watchAlertCount > 0 && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-(--danger)" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-      {/* Transactions Table Card */}
-      <Card>
-        <CardHeader className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <CardTitle>Smart Transaction Ledger</CardTitle>
-            <CardDescription>
-              Filter by category, search merchants, or delete entries cleanly
-            </CardDescription>
+          {/* Compact Linear Summary Card inside Sidebar */}
+          <div className="mt-5 hidden rounded-xl border border-(--border-hairline) bg-(--bg-card) p-4 lg:block">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
+              Reserve Pulse
+            </p>
+            <p className="mt-1.5 font-mono text-base font-medium tabular-nums text-(--text-primary)">
+              {formatCurrency(remainingBudget)}
+            </p>
+            <p className="mt-1 text-[11px] text-(--text-secondary)">
+              {usedPercent}% of monthly ceiling allocated
+            </p>
           </div>
+        </aside>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Tabs
-              value={ledgerTab}
-              onValueChange={(v) =>
-                setLedgerTab(v as "all" | "retainers" | "living")
-              }
-            >
-              <TabsList>
-                <TabsTrigger value="all">All</TabsTrigger>
-                <TabsTrigger value="retainers">Retainers</TabsTrigger>
-                <TabsTrigger value="living">Living</TabsTrigger>
-              </TabsList>
-            </Tabs>
-
-            <div className="relative w-48 sm:w-56">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--text-muted)" />
-              <Input
-                placeholder="Search title or merchant…"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 pl-8 text-xs"
-              />
-            </div>
-
-            <div className="w-48">
-              <Select
-                value={categoryFilter}
-                onValueChange={setCategoryFilter}
-              >
-                <SelectTrigger className="h-9 text-xs">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {EXPENSE_CATEGORIES.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {filteredExpenses.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-(--border-hairline) py-12 text-center">
-              <p className="text-sm text-(--text-secondary)">
-                No transactions match your current filter.
-              </p>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Entry</TableHead>
-                  <TableHead>Merchant</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Recorded</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="w-12 text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredExpenses.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-medium text-(--text-primary)">
-                      {item.title}
-                    </TableCell>
-                    <TableCell className="text-(--text-secondary)">
-                      {item.merchant}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{item.category}</Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-(--text-muted)">
-                      {item.dateLabel}
-                    </TableCell>
-                    <TableCell className="text-right font-mono font-medium tabular-nums text-(--text-primary)">
-                      ₹{item.amount.toLocaleString("en-IN")}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Delete ${item.title}`}
-                        onClick={() => removeExpense(item.id)}
-                        className="text-(--text-muted) hover:bg-(--danger-soft) hover:text-(--danger)"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+        {/* Main Workspace Canvas */}
+        <div className="min-w-0 lg:col-span-9 xl:col-span-10">
+          {activeSection === "overview" && (
+            <OverviewSection
+              preferences={preferences}
+              totalSpent={totalSpent}
+              remainingBudget={remainingBudget}
+              monthlyBudget={monthlyBudget}
+              usedPercent={usedPercent}
+              dailyAverage={dailyAverage}
+              projectedCycleSpend={projectedCycleSpend}
+              expenses={expenses}
+              categorySummaries={categorySummaries}
+              chartView={chartView}
+              onChartViewChange={setChartView}
+              lineChartData={lineChartData}
+              lineChartOptions={lineChartOptions}
+              formatCurrency={formatCurrency}
+              onNavigateSection={setActiveSection}
+            />
           )}
-        </CardContent>
-      </Card>
+
+          {activeSection === "telemetry" && (
+            <TelemetrySection
+              chartView={chartView}
+              onChartViewChange={setChartView}
+              lineChartData={lineChartData}
+              lineChartOptions={lineChartOptions}
+              barChartData={barChartData}
+              barChartOptions={barChartOptions}
+              doughnutData={doughnutData}
+              doughnutOptions={doughnutOptions}
+              categorySummaries={categorySummaries}
+              doughnutColors={DOUGHNUT_COLORS}
+              dailyAverage={dailyAverage}
+              projectedCycleSpend={projectedCycleSpend}
+              monthlyBudget={monthlyBudget}
+              expenses={expenses}
+              formatCurrency={formatCurrency}
+            />
+          )}
+
+          {activeSection === "ceilings" && (
+            <CeilingsSection
+              categorySummaries={categorySummaries}
+              alertThresholdPct={preferences.alertThresholdPct}
+              onUpdateCategoryCap={updateCategoryCap}
+              formatCurrency={formatCurrency}
+            />
+          )}
+
+          {activeSection === "ledger" && (
+            <LedgerSection
+              filteredExpenses={filteredExpenses}
+              ledgerTab={ledgerTab}
+              onLedgerTabChange={setLedgerTab}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              categoryFilter={categoryFilter}
+              onCategoryFilterChange={setCategoryFilter}
+              density={preferences.density}
+              onExportCsv={handleExportCsv}
+              onRemoveExpense={removeExpense}
+              formatCurrency={formatCurrency}
+            />
+          )}
+
+          {activeSection === "preferences" && (
+            <PreferencesSection
+              preferences={preferences}
+              onUpdatePreferences={updatePreferences}
+              onResetPreferences={resetPreferences}
+              formatCurrency={formatCurrency}
+            />
+          )}
+        </div>
+      </div>
     </section>
   );
 };

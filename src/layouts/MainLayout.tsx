@@ -4,18 +4,19 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { Header } from "../components/Header";
 import { AuraPreloader } from "../components/PageLoader";
 import { ScrollProgressBar } from "../components/ScrollProgressBar";
 import { SheryiansFooter } from "../components/SheryiansFooter";
+import { TooltipProvider } from "../components/ui/tooltip";
 import { useAppSession } from "../context/sessionStore";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Root shell with Lenis + GSAP ScrollTrigger smooth scroll, Y-axis scroll rail,
- * ChaiCode live-motion warm background, fresh-load vault preloader, and Sheryians VISHAL HUB footer.
+ * Root shell enforcing fresh top-of-page scroll on reloads, Lenis + ScrollTrigger sync,
+ * crisp Swiss International Grid backdrop (zero blurry glitter), preloader curtain, and footer.
  */
 const MainLayout = () => {
   const navigate = useNavigate();
@@ -33,6 +34,9 @@ const MainLayout = () => {
   const [showPreloader, setShowPreloader] = useState(true);
 
   useEffect(() => {
+    // Ensure reload always starts cleanly from the top instead of restoring old scroll position
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
     const lenis = new Lenis({
       duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -41,6 +45,7 @@ const MainLayout = () => {
       anchors: true,
     });
     lenisRef.current = lenis;
+    lenis.scrollTo(0, { immediate: true, force: true });
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -60,9 +65,9 @@ const MainLayout = () => {
 
   useEffect(() => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
+      lenisRef.current.scrollTo(0, { immediate: true, force: true });
     } else {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
     const rafId = window.requestAnimationFrame(() => {
       lenisRef.current?.resize();
@@ -90,79 +95,48 @@ const MainLayout = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative isolate flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-(--bg-canvas) text-(--text-primary)">
-        {/* Interactive Vertical Y-Axis GSAP ScrollTrigger Rail */}
-        <ScrollProgressBar onScrubTo={handleScrubTo} />
+      <TooltipProvider delayDuration={180}>
+        <div className="relative isolate flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-(--bg-canvas) text-(--text-primary)">
+          {/* Interactive Vertical Y-Axis GSAP ScrollTrigger Rail */}
+          <ScrollProgressBar onScrubTo={handleScrubTo} />
 
-        {/* Fresh-Load Preloader Curtain (runs once per mount/refresh, never during client navigation) */}
-        <AnimatePresence
-          onExitComplete={() => {
-            lenisRef.current?.resize();
-            ScrollTrigger.refresh();
-          }}
-        >
-          {showPreloader && (
-            <AuraPreloader onComplete={() => setShowPreloader(false)} />
-          )}
-        </AnimatePresence>
+          {/* Fresh-Load Preloader Curtain (guarantees page starts at y=0 on exit) */}
+          <AnimatePresence
+            onExitComplete={() => {
+              window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+              lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+              lenisRef.current?.resize();
+              ScrollTrigger.refresh();
+            }}
+          >
+            {showPreloader && (
+              <AuraPreloader onComplete={() => setShowPreloader(false)} />
+            )}
+          </AnimatePresence>
 
-        {/* ChaiCode-Inspired Live Motion Warm Gradient Background */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-        >
-          <motion.div
-            animate={{
-              x: [0, -32, 16, 0],
-              y: [0, 22, -14, 0],
-              scale: [1, 1.08, 0.96, 1],
-            }}
-            transition={{
-              duration: 18,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className={`absolute -top-[24%] -right-[14%] h-[58%] w-[58%] rounded-full blur-3xl ${
-              colorMode === "dark"
-                ? "bg-[radial-gradient(closest-side,rgba(168,118,84,0.42),transparent)]"
-                : "bg-[radial-gradient(closest-side,rgba(182,137,55,0.18),transparent)]"
-            }`}
+          {/* Architectural Swiss / International Grid Backdrop (clean matte precision, zero blurry glitter) */}
+          <div
+            aria-hidden="true"
+            className="swiss-grid-matrix pointer-events-none fixed inset-0 -z-10"
           />
 
-          <motion.div
-            animate={{
-              scale: [1, 1.05, 0.98, 1],
-              opacity: [0.85, 1, 0.85],
-            }}
-            transition={{
-              duration: 14,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className={`absolute -bottom-[38%] left-1/2 h-[78%] w-[130%] -translate-x-1/2 rounded-full blur-3xl ${
-              colorMode === "dark"
-                ? "bg-[radial-gradient(closest-side,rgba(236,226,212,0.22)_0%,rgba(214,170,132,0.20)_35%,rgba(150,100,70,0.12)_65%,transparent)]"
-                : "bg-[radial-gradient(closest-side,rgba(214,170,132,0.22)_0%,rgba(182,137,55,0.14)_45%,transparent)]"
-            }`}
+          <Header
+            isAuthenticated={isAuthenticated}
+            userName={user.name}
+            userEmail={user.email}
+            colorMode={colorMode}
+            onToggleColorMode={toggleColorMode}
+            onLogout={logout}
+            onAddExpense={handleLogEntryClick}
           />
+
+          <main className="relative z-10 w-full min-w-0 flex-1 overflow-x-clip">
+            <Outlet />
+          </main>
+
+          <SheryiansFooter />
         </div>
-
-        <Header
-          isAuthenticated={isAuthenticated}
-          userName={user.name}
-          userEmail={user.email}
-          colorMode={colorMode}
-          onToggleColorMode={toggleColorMode}
-          onLogout={logout}
-          onAddExpense={handleLogEntryClick}
-        />
-
-        <main className="relative z-10 w-full min-w-0 flex-1 overflow-x-clip">
-          <Outlet />
-        </main>
-
-        <SheryiansFooter />
-      </div>
+      </TooltipProvider>
     </MotionConfig>
   );
 };

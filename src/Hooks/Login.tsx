@@ -110,7 +110,7 @@ const Login = () => {
             }}
             className="min-w-0 lg:col-span-5 lg:sticky lg:top-24"
           >
-            <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+            <div className="rounded-xl border border-(--border-hairline) bg-(--bg-card) p-6 sm:p-8">
               <div className="space-y-1.5">
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
                   Client Vault
@@ -239,7 +239,7 @@ const Login = () => {
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.96 }}
                   transition={{ type: "spring", stiffness: 460, damping: 28 }}
-                  className="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
+                  className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 text-sm font-semibold text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
                 >
                   <span>
                     {isSubmitting ? "Unlocking ledger…" : "Sign in to workspace"}
@@ -262,7 +262,7 @@ const Login = () => {
                 whileHover={{ y: -1.5 }}
                 whileTap={{ scale: 0.96 }}
                 transition={{ type: "spring", stiffness: 460, damping: 28 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-5 py-2.5 text-sm font-medium text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-(--border-hairline) bg-(--bg-elevated) px-5 py-2.5 text-sm font-medium text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
               >
                 <Sparkles className="h-3.5 w-3.5 text-(--accent)" />
                 <span>Enter saved demo dashboard</span>

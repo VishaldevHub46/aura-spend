@@ -6,20 +6,21 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* ChaiCode-inspired warm near-black (#0b0a09) with warm amber/champagne accents (zero turquoise) */
+/* Warm Obsidian / Swiss International & Linear/Vercel Minimalist Tokens (zero turquoise) */
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
   --scroll-thumb: rgba(214, 170, 132, 0.42);
   --scroll-thumb-hover: rgba(214, 170, 132, 0.78);
+  --swiss-grid-line: rgba(236, 226, 212, 0.04);
   --bg-canvas: #0b0a09;
-  --bg-elevated: #141311;
-  --bg-card: rgba(22, 20, 18, 0.88);
-  --bg-glass: rgba(11, 10, 9, 0.82);
-  --bg-subtle: #1d1b18;
-  --bg-subtle-hover: #272420;
-  --border-hairline: rgba(236, 226, 212, 0.12);
-  --border-strong: rgba(214, 170, 132, 0.36);
+  --bg-elevated: #121110;
+  --bg-card: #121110;
+  --bg-glass: rgba(11, 10, 9, 0.92);
+  --bg-subtle: #191816;
+  --bg-subtle-hover: #23211d;
+  --border-hairline: rgba(236, 226, 212, 0.11);
+  --border-strong: rgba(214, 170, 132, 0.42);
   --text-primary: #ffffff;
   --text-secondary: #b5afa6;
   --text-muted: #7b756d;
@@ -38,14 +39,15 @@ html[data-theme="light"] {
   color-scheme: light;
   --scroll-thumb: rgba(155, 115, 41, 0.36);
   --scroll-thumb-hover: rgba(155, 115, 41, 0.72);
+  --swiss-grid-line: rgba(11, 10, 9, 0.045);
   --bg-canvas: #f7f4ee;
   --bg-elevated: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.92);
-  --bg-glass: rgba(247, 244, 238, 0.86);
+  --bg-card: #ffffff;
+  --bg-glass: rgba(247, 244, 238, 0.94);
   --bg-subtle: #ede8de;
   --bg-subtle-hover: #e2dbcd;
   --border-hairline: rgba(20, 18, 15, 0.1);
-  --border-strong: rgba(155, 115, 41, 0.34);
+  --border-strong: rgba(155, 115, 41, 0.36);
   --text-primary: #0b0a09;
   --text-secondary: #524d45;
   --text-muted: #7c756b;
@@ -104,6 +106,43 @@ html[data-theme="light"] {
     background-color: var(--accent-soft);
     color: var(--text-primary);
   }
+}
+
+.swiss-grid-matrix {
+  background-image:
+    linear-gradient(to right, var(--swiss-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--swiss-grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+.animate-accordion-down {
+  animation: accordion-down 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-accordion-up {
+  animation: accordion-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .font-machina {

@@ -8,7 +8,7 @@ export const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-2xl border border-(--border-hairline) bg-(--bg-card) text-(--text-primary) backdrop-blur-xl",
+      "rounded-xl border border-(--border-hairline) bg-(--bg-card) text-(--text-primary)",
       className
     )}
     {...props}
