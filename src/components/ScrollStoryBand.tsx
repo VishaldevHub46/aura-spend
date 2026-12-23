@@ -15,7 +15,7 @@ const PILLARS = [
     index: "02",
     kicker: "Bespoke Ceilings",
     title: "Disciplined category caps",
-    copy: "Monitor housing, dining, subscriptions, and concierge limits through restrained gold pacing bars before overspending compounds.",
+    copy: "Monitor housing, dining, subscriptions, and concierge limits through clean Chart.js telemetry before overspending compounds.",
   },
   {
     index: "03",
@@ -26,8 +26,7 @@ const PILLARS = [
 ];
 
 /**
- * GSAP + ScrollTrigger editorial sequence inspired by Scrolltide and Awwwards
- * banking showcases: scrubbed hairline progress, count-up metrics, and staggered cards.
+ * GSAP + ScrollTrigger editorial showcase on solid #0c0c0c surfaces.
  */
 export function ScrollStoryBand() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -58,7 +57,7 @@ export function ScrollStoryBand() {
       }
 
       gsap.from(".gsap-pillar-card", {
-        y: 34,
+        y: 32,
         opacity: 0,
         duration: 0.85,
         stagger: 0.14,
@@ -74,7 +73,7 @@ export function ScrollStoryBand() {
       gsap.to(metricsState, {
         volume: 284500,
         velocity: 34.2,
-        duration: 1.5,
+        duration: 1.4,
         ease: "power2.out",
         scrollTrigger: {
           trigger: ".gsap-metrics-strip",
@@ -104,38 +103,35 @@ export function ScrollStoryBand() {
       id="architecture"
       ref={sectionRef}
       aria-labelledby="auraspend-architecture-heading"
-      className="border-t border-[var(--border-hairline)] py-20 sm:py-28"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Editorial Heading */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--accent)]">
               Private Banking Architecture
             </p>
             <h2
               id="auraspend-architecture-heading"
-              className="mt-3 text-3xl font-medium tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl"
+              className="mt-3 font-machina text-3xl font-normal tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[61px] lg:leading-[64px]"
             >
               Crafted like an{" "}
-              <span className="font-serif italic font-normal text-[var(--accent)]">
-                atelier ledger
-              </span>
-              , engineered for daily discipline.
+              <span className="text-[var(--accent)]">atelier ledger</span>,
+              built for discipline.
             </h2>
           </div>
 
-          <p className="max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
-            Every view removes visual clutter to surface two essentials: where
-            capital moved today, and how much reserve remains safely intact.
+          <p className="max-w-sm font-manrope text-sm leading-relaxed font-light text-[var(--text-secondary)]">
+            Every surface strips away decorative clutter to show where capital
+            moved today and what remains safely intact.
           </p>
         </div>
 
-        {/* GSAP Scrubbed Gold Hairline */}
+        {/* GSAP Scrubbed Hairline */}
         <div className="mt-10 h-px w-full overflow-hidden bg-[var(--border-hairline)]">
           <div
             ref={ruleRef}
-            className="h-full w-full origin-left bg-gradient-to-r from-[var(--accent-solid)] via-[var(--accent-bright)] to-[var(--accent)]"
+            className="h-full w-full origin-left bg-[var(--accent)]"
           />
         </div>
 
@@ -145,7 +141,7 @@ export function ScrollStoryBand() {
             <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Tracked Quarterly Flow
             </p>
-            <p className="mt-2 font-serif text-4xl font-medium tabular-nums text-[var(--text-primary)]">
+            <p className="mt-2 font-manrope text-4xl font-light tabular-nums text-[var(--text-primary)]">
               <span ref={balanceCounterRef}>₹2,84,500</span>
             </p>
           </div>
@@ -153,7 +149,7 @@ export function ScrollStoryBand() {
             <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Average Savings Velocity
             </p>
-            <p className="mt-2 font-serif text-4xl font-medium tabular-nums text-[var(--accent)]">
+            <p className="mt-2 font-manrope text-4xl font-light tabular-nums text-[var(--accent)]">
               <span ref={rateCounterRef}>34.2%</span>
             </p>
           </div>
@@ -161,8 +157,8 @@ export function ScrollStoryBand() {
             <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Precision Validation
             </p>
-            <p className="mt-2 font-serif text-4xl font-medium text-[var(--text-primary)]">
-              Zero <span className="italic text-[var(--text-secondary)]">drift</span>
+            <p className="mt-2 font-manrope text-4xl font-light text-[var(--text-primary)]">
+              Zero <span className="text-[var(--text-secondary)]">drift</span>
             </p>
           </div>
         </div>
@@ -175,17 +171,17 @@ export function ScrollStoryBand() {
               className="gsap-pillar-card group border-l border-[var(--border-hairline)] pl-6 transition-colors hover:border-[var(--accent)]"
             >
               <div className="flex items-baseline justify-between">
-                <span className="font-serif text-4xl italic text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]">
+                <span className="font-machina text-3xl text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]">
                   {pillar.index}
                 </span>
                 <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                   {pillar.kicker}
                 </span>
               </div>
-              <h3 className="mt-5 text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+              <h3 className="mt-5 font-machina text-xl font-normal tracking-tight text-[var(--text-primary)]">
                 {pillar.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-2.5 font-manrope text-sm leading-relaxed font-light text-[var(--text-secondary)]">
                 {pillar.copy}
               </p>
             </article>

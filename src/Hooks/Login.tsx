@@ -1,21 +1,20 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import gsap from "gsap";
 import { motion } from "motion/react";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from "lucide-react";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
 import { ScrollStoryBand } from "../components/ScrollStoryBand";
+import { SmoothKineticLine } from "../components/SmoothHeroText";
 import { useAppSession } from "../context/sessionStore";
 import { loginSchema } from "../lib/validation";
 
 /**
- * Client Vault Sign-In experience combining the editorial Hero description,
- * interactive cashflow specimen, and Zod-validated sign-in form.
+ * Client Vault Sign-In experience combining Neue Machina + Manrope 300 Hero,
+ * smooth.federic.ooo kinetic text, Chart.js specimen, and Zod-validated login.
  */
 const Login = () => {
   const navigate = useNavigate();
   const { login } = useAppSession();
-  const heroRef = useRef<HTMLElement>(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,27 +25,6 @@ const Login = () => {
     password?: string;
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    const root = heroRef.current;
-    if (!root) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-      tl.from(".gsap-login-hero", {
-        y: 22,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.1,
-      }).from(
-        ".gsap-login-vault",
-        { y: 24, opacity: 0, duration: 0.9 },
-        "-=0.65"
-      );
-    }, root);
-
-    return () => ctx.revert();
-  }, []);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -80,51 +58,53 @@ const Login = () => {
 
   return (
     <>
-      <section
-        ref={heroRef}
-        className="mx-auto max-w-7xl px-5 pt-10 pb-20 sm:px-8 sm:pt-14 lg:pt-16"
-      >
+      <section className="mx-auto max-w-7xl px-5 pt-10 pb-20 sm:px-8 sm:pt-14 lg:pt-16">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left: Hero Describing What AuraSpend Does */}
-          <div className="space-y-8 lg:col-span-7">
-            <div className="space-y-5">
-              <div className="gsap-login-hero inline-flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                <span>AuraSpend · Private Ledger</span>
-              </div>
-
-              <h1 className="gsap-login-hero text-[2.7rem] leading-[1.0] font-medium tracking-[-0.035em] text-[var(--text-primary)] sm:text-6xl lg:text-[4.15rem]">
-                Command every{" "}
-                <span className="font-serif italic font-normal text-[var(--accent)]">
-                  rupee
-                </span>{" "}
-                with private banking calm.
-              </h1>
-
-              <p className="gsap-login-hero max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-                Track daily outflow, set disciplined category ceilings, and
-                forecast monthly savings velocity from one distraction-free
-                obsidian ledger.
-              </p>
+          <div className="space-y-7 lg:col-span-7">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+              <span>AuraSpend · Private Ledger</span>
             </div>
 
-            <div className="gsap-login-hero">
-              <ProductSnapshotCard />
-            </div>
+            <h1 className="font-machina text-[40px] leading-[44px] font-normal tracking-[-1px] text-[var(--text-primary)] sm:text-[56px] sm:leading-[60px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
+              <SmoothKineticLine text="Command every" delay={0.05} />
+              <br />
+              <SmoothKineticLine
+                text="rupee with calm."
+                accentWord="rupee"
+                delay={0.2}
+              />
+            </h1>
+
+            <p className="font-manrope text-[26px] leading-[32px] font-light text-[var(--text-secondary)] sm:text-[38px] sm:leading-[42px] lg:text-[61px] lg:leading-[61px]">
+              <SmoothKineticLine
+                text="Track. Cap. Forecast."
+                accentWord="Forecast"
+                delay={0.38}
+              />
+            </p>
+
+            <ProductSnapshotCard />
           </div>
 
-          {/* Right: Frosted Client Vault */}
-          <div className="gsap-login-vault lg:col-span-5 lg:sticky lg:top-24">
-            <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 shadow-[inset_0_1px_0_rgba(212,175,106,0.16),0_32px_80px_-28px_rgba(0,0,0,0.75)] backdrop-blur-2xl sm:p-8">
+          {/* Right: Solid Client Vault Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 lg:sticky lg:top-24"
+          >
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 shadow-2xl sm:p-8">
               <div className="space-y-1.5">
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[var(--accent)]">
                   Client Vault
                 </p>
-                <h2 className="text-2xl font-medium tracking-[-0.03em] text-[var(--text-primary)]">
+                <h2 className="font-machina text-2xl font-normal tracking-tight text-[var(--text-primary)]">
                   Sign in to your ledger
                 </h2>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Authenticate to unlock your private expense workspace.
+                <p className="font-manrope text-sm font-light text-[var(--text-secondary)]">
+                  Authenticate to unlock your Shadcn executive dashboard.
                 </p>
               </div>
 
@@ -150,7 +130,7 @@ const Login = () => {
                           setFieldErrors((prev) => ({ ...prev, email: undefined }));
                         }
                       }}
-                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:bg-[var(--bg-elevated)] focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:outline-none"
                     />
                   </div>
                   {fieldErrors.email && (
@@ -192,7 +172,7 @@ const Login = () => {
                           }));
                         }
                       }}
-                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2.5 pr-10 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:bg-[var(--bg-elevated)] focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-2.5 pr-10 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -251,10 +231,10 @@ const Login = () => {
                 onClick={handleDemoAccess}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle-hover)]"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Enter private demo ledger</span>
+                <span>Enter private demo dashboard</span>
               </motion.button>
 
               <p className="mt-6 text-center text-xs text-[var(--text-secondary)]">
@@ -267,7 +247,7 @@ const Login = () => {
                 </Link>
               </p>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 

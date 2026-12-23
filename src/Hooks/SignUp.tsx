@@ -2,10 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { motion } from "motion/react";
 import { ArrowRight, Check, Lock, Mail, User } from "lucide-react";
+import { SmoothKineticLine } from "../components/SmoothHeroText";
 import { useAppSession } from "../context/sessionStore";
 import { signUpSchema } from "../lib/validation";
-
-const EASE_LUXURY: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const ONBOARDING_POINTS = [
   {
@@ -14,19 +13,19 @@ const ONBOARDING_POINTS = [
       "Begin immediately with calibrated category ceilings and integer rupee precision.",
   },
   {
-    title: "Real-time burn velocity",
+    title: "Live Chart.js telemetry",
     detail:
       "Track spending pace before month-end surprises reach your reserve.",
   },
   {
-    title: "Protected workspace",
+    title: "Protected Shadcn workspace",
     detail:
       "Private dashboard views stay hidden until your credentials unlock them.",
   },
 ];
 
 /**
- * Zod-validated account creation page matching the Champagne-Obsidian design system.
+ * Zod-validated account creation page using Neue Machina + Manrope 300 typography.
  */
 const SignUp = () => {
   const navigate = useNavigate();
@@ -72,27 +71,24 @@ const SignUp = () => {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-10 pb-24 sm:px-8 sm:pt-16">
       <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: EASE_LUXURY }}
-          className="space-y-8 lg:col-span-7"
-        >
+        <div className="space-y-8 lg:col-span-7">
           <div className="space-y-5">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               <span>Private Onboarding</span>
             </div>
 
-            <h1 className="text-[2.6rem] leading-[1.02] font-medium tracking-[-0.035em] text-[var(--text-primary)] sm:text-6xl">
-              Establish{" "}
-              <span className="font-serif italic font-normal text-[var(--accent)]">
-                disciplined
-              </span>{" "}
-              cashflow from day one.
+            <h1 className="font-machina text-[40px] leading-[44px] font-normal tracking-[-1px] text-[var(--text-primary)] sm:text-[56px] sm:leading-[60px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
+              <SmoothKineticLine text="Establish calm" delay={0.05} />
+              <br />
+              <SmoothKineticLine
+                text="cashflow today."
+                accentWord="cashflow"
+                delay={0.2}
+              />
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+            <p className="max-w-xl font-manrope text-base leading-relaxed font-light text-[var(--text-secondary)] sm:text-lg">
               Open your private AuraSpend ledger in seconds and monitor daily
               spend, retainers, and monthly reserves with complete clarity.
             </p>
@@ -108,30 +104,30 @@ const SignUp = () => {
                   <h2 className="text-sm font-medium text-[var(--text-primary)]">
                     {item.title}
                   </h2>
-                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                  <p className="mt-0.5 font-manrope text-sm font-light text-[var(--text-secondary)]">
                     {item.detail}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.08, ease: EASE_LUXURY }}
+          transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-5"
         >
-          <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 shadow-[inset_0_1px_0_rgba(212,175,106,0.16),0_32px_80px_-28px_rgba(0,0,0,0.75)] backdrop-blur-2xl sm:p-8">
+          <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 shadow-2xl sm:p-8">
             <div className="space-y-1.5">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[var(--accent)]">
                 Create Account
               </p>
-              <h2 className="text-2xl font-medium tracking-[-0.03em] text-[var(--text-primary)]">
+              <h2 className="font-machina text-2xl font-normal tracking-tight text-[var(--text-primary)]">
                 Open your ledger
               </h2>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="font-manrope text-sm font-light text-[var(--text-secondary)]">
                 Private access for personal cashflow tracking.
               </p>
             </div>
@@ -161,7 +157,7 @@ const SignUp = () => {
                         }));
                       }
                     }}
-                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:bg-[var(--bg-elevated)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 {fieldErrors.fullName && (
@@ -192,7 +188,7 @@ const SignUp = () => {
                         setFieldErrors((prev) => ({ ...prev, email: undefined }));
                       }
                     }}
-                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:bg-[var(--bg-elevated)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 {fieldErrors.email && (
@@ -226,7 +222,7 @@ const SignUp = () => {
                         }));
                       }
                     }}
-                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:bg-[var(--bg-elevated)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 {fieldErrors.password && (

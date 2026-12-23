@@ -1,68 +1,65 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Manrope", sans-serif;
+  --font-machina: "Neue Machina", "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* ColorHunt-inspired Private Banking Palette: Matte Obsidian, Champagne & Burnished Gold (zero turquoise) */
+/* Sheryians-inspired solid deep canvas with warm champagne-gold accents (zero turquoise) */
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #08080a;
-  --bg-elevated: #111115;
-  --bg-card: rgba(17, 17, 21, 0.84);
-  --bg-glass: rgba(10, 10, 13, 0.78);
-  --bg-subtle: rgba(210, 196, 164, 0.04);
-  --bg-subtle-hover: rgba(210, 196, 164, 0.08);
-  --border-hairline: rgba(210, 196, 164, 0.12);
-  --border-strong: rgba(210, 196, 164, 0.28);
-  --text-primary: #f5f2eb;
-  --text-secondary: #a29e94;
-  --text-muted: #65625b;
+  --bg-canvas: #0c0c0c;
+  --bg-elevated: #141414;
+  --bg-card: #161618;
+  --bg-glass: #0c0c0c;
+  --bg-subtle: #1d1d20;
+  --bg-subtle-hover: #26262a;
+  --border-hairline: #27272a;
+  --border-strong: #3f3f46;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
   --accent: #d4af6a;
-  --accent-bright: #e7c98f;
-  --accent-solid: #c9a15a;
-  --accent-solid-hover: #dab775;
-  --accent-ink: #0a0907;
-  --accent-soft: rgba(212, 175, 106, 0.13);
-  --danger: #d96b6b;
-  --danger-soft: rgba(217, 107, 107, 0.12);
-  --warning: #dda15e;
-  --ambient-glow: radial-gradient(62% 52% at 20% 6%, rgba(212, 175, 106, 0.10), transparent 72%),
-    radial-gradient(48% 44% at 84% 12%, rgba(210, 196, 164, 0.055), transparent 72%);
+  --accent-bright: #e5c486;
+  --accent-solid: #d4af6a;
+  --accent-solid-hover: #e5c486;
+  --accent-ink: #0c0c0c;
+  --accent-soft: rgba(212, 175, 106, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --warning: #f59e0b;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #f7f4ed;
+  --bg-canvas: #f4f4f5;
   --bg-elevated: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.88);
-  --bg-glass: rgba(247, 244, 237, 0.84);
-  --bg-subtle: rgba(20, 19, 17, 0.038);
-  --bg-subtle-hover: rgba(20, 19, 17, 0.072);
-  --border-hairline: rgba(20, 19, 17, 0.10);
-  --border-strong: rgba(20, 19, 17, 0.20);
-  --text-primary: #141311;
-  --text-secondary: #5c5952;
-  --text-muted: #8b877e;
+  --bg-card: #ffffff;
+  --bg-glass: #f4f4f5;
+  --bg-subtle: #e4e4e7;
+  --bg-subtle-hover: #d4d4d8;
+  --border-hairline: #e4e4e7;
+  --border-strong: #a1a1aa;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
   --accent: #9b7329;
   --accent-bright: #b68937;
-  --accent-solid: #8b6520;
-  --accent-solid-hover: #9f7528;
+  --accent-solid: #9b7329;
+  --accent-solid-hover: #b68937;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(155, 115, 41, 0.10);
-  --danger: #b83b3b;
-  --danger-soft: rgba(184, 59, 59, 0.09);
-  --warning: #b46924;
-  --ambient-glow: radial-gradient(58% 48% at 20% 5%, rgba(155, 115, 41, 0.08), transparent 70%),
-    radial-gradient(44% 40% at 86% 14%, rgba(20, 19, 17, 0.03), transparent 70%);
+  --accent-soft: rgba(155, 115, 41, 0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+  --warning: #d97706;
 }
 
 @layer base {
   html {
-    font-family: var(--font-sans);
+    font-family: "Manrope", sans-serif;
+    font-weight: 300;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
@@ -73,6 +70,8 @@ html[data-theme="light"] {
 
   body {
     margin: 0;
+    font-family: "Manrope", sans-serif;
+    font-weight: 300;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
   }
@@ -83,6 +82,10 @@ html[data-theme="light"] {
   }
 }
 
-.editorial-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+.font-machina {
+  font-family: "Neue Machina", "Space Grotesk", sans-serif;
+}
+
+.font-manrope {
+  font-family: "Manrope", sans-serif;
 }

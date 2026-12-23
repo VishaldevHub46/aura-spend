@@ -4,8 +4,8 @@ import { Header } from "../components/Header";
 import { useAppSession } from "../context/sessionStore";
 
 /**
- * Root shell providing ambient gold-obsidian lighting, print-grade grain,
- * luxury Header, and minimal footer.
+ * Root shell using solid Sheryians-style #0c0c0c background, sticky Header,
+ * and clean footer.
  */
 const MainLayout = () => {
   const navigate = useNavigate();
@@ -14,18 +14,7 @@ const MainLayout = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0"
-          style={{ backgroundImage: "var(--ambient-glow)" }}
-        />
-
-        <div
-          aria-hidden="true"
-          className="editorial-grain pointer-events-none fixed inset-0 z-0 opacity-[0.03]"
-        />
-
+      <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <Header
           isAuthenticated={isAuthenticated}
           userName={user.name}
@@ -36,21 +25,20 @@ const MainLayout = () => {
           onAddExpense={() => navigate("/dashboard#quick-add")}
         />
 
-        <main className="relative z-10 flex-1">
+        <main className="flex-1">
           <Outlet />
         </main>
 
-        <footer className="relative z-10 border-t border-[var(--border-hairline)]">
+        <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-5 py-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:px-8">
             <div className="flex items-center gap-2.5">
-              <span className="font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              <span className="font-machina text-sm font-normal text-[var(--text-primary)]">
                 AuraSpend
               </span>
-              <span className="font-serif italic text-[var(--accent)]">
-                Private
-              </span>
               <span aria-hidden="true">·</span>
-              <span>High-precision personal cashflow</span>
+              <span className="font-manrope font-light">
+                Private cashflow &amp; expense ledger
+              </span>
             </div>
             <div className="font-mono text-[11px] tracking-wider uppercase">
               AES-256 Local Vault · Zero Third-Party Noise
