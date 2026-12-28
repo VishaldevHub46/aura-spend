@@ -1,13 +1,42 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Connect, type Plugin } from "vite";
 import authHandler from "./api/auth/[action].ts";
 import ledgerHandler from "./api/ledger/[resource].ts";
 
-function attachApiMiddleware(middlewares: Connect.Server): void {
+const PROJECT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const SERVER_ENV_KEYS = [
+  "BREVO_API_KEY",
+  "BREVO_SENDER_EMAIL",
+  "BREVO_SENDER_NAME",
+  "DATABASE_URL",
+  "AUTH_SESSION_SECRET",
+] as const;
+
+function syncServerEnv(mode: string): void {
+  const envVars = loadEnv(mode, PROJECT_DIR, "");
+  for (const key of SERVER_ENV_KEYS) {
+    const val = envVars[key]?.trim();
+    if (val) {
+      process.env[key] = val;
+    }
+  }
+}
+
+function attachApiMiddleware(middlewares: Connect.Server, mode: string): void {
   middlewares.use((req: IncomingMessage, res: ServerResponse, next) => {
     const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+    if (!pathname.startsWith("/api/")) {
+      next();
+      return;
+    }
+
+    // Re-read .env.local on local /api/* calls so edits take effect without restarting Vite
+    syncServerEnv(mode);
+
     if (pathname.startsWith("/api/auth/")) {
       void authHandler(req, res).catch((err) => {
         if (!res.writableEnded) {
@@ -44,21 +73,18 @@ function attachApiMiddleware(middlewares: Connect.Server): void {
 }
 
 function auraspendApiPlugin(): Plugin {
+  let activeMode = "development";
   return {
     name: "auraspend-vercel-api-dev",
     config(_, { mode }) {
-      const envVars = loadEnv(mode, process.cwd(), "");
-      for (const [key, value] of Object.entries(envVars)) {
-        if (!process.env[key]) {
-          process.env[key] = value;
-        }
-      }
+      activeMode = mode;
+      syncServerEnv(mode);
     },
     configureServer(server) {
-      attachApiMiddleware(server.middlewares);
+      attachApiMiddleware(server.middlewares, activeMode);
     },
     configurePreviewServer(server) {
-      attachApiMiddleware(server.middlewares);
+      attachApiMiddleware(server.middlewares, activeMode);
     },
   };
 }
