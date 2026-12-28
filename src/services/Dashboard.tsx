@@ -93,7 +93,8 @@ const LIVE_FEED_SAMPLES: ReadonlyArray<{
   },
 ];
 
-const DOUGHNUT_COLORS = ["#d6aa84", "#b5afa6", "#ece2d4", "#7b756d"];
+const DOUGHNUT_COLORS_DARK = ["#6ea0ff", "#e4e4e7", "#71717a", "#3f3f46"];
+const DOUGHNUT_COLORS_LIGHT = ["#09090b", "#1d4ed8", "#52525b", "#cbd5e1"];
 
 const WORKSPACE_SECTIONS: ReadonlyArray<{
   id: DashboardSectionId;
@@ -262,17 +263,17 @@ const Dashboard = () => {
           label:
             chartView === "cumulative" ? "Cumulative Spend" : "Entry Amount",
           data: values.length > 0 ? values : [0],
-          borderColor: isLight ? "#9a5b13" : "#d6aa84",
+          borderColor: isLight ? "#1d4ed8" : "#6ea0ff",
           backgroundColor: isLight
-            ? "rgba(154, 91, 19, 0.09)"
-            : "rgba(214, 170, 132, 0.12)",
+            ? "rgba(29, 78, 216, 0.085)"
+            : "rgba(110, 160, 255, 0.12)",
           borderWidth: 1.8,
           tension: 0.3,
           fill: true,
           pointRadius: 3.5,
           pointHoverRadius: 5.5,
-          pointBackgroundColor: isLight ? "#111111" : "#d6aa84",
-          pointBorderColor: isLight ? "#ffffff" : "#0b0a09",
+          pointBackgroundColor: isLight ? "#09090b" : "#6ea0ff",
+          pointBorderColor: isLight ? "#ffffff" : "#09090b",
           pointBorderWidth: 1.5,
         },
       ],
@@ -286,10 +287,10 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: isLight ? "#111111" : "#121110",
-          titleColor: "#d6d3d1",
+          backgroundColor: isLight ? "#09090b" : "#111114",
+          titleColor: "#d4d4d8",
           bodyColor: "#ffffff",
-          borderColor: isLight ? "#292524" : "#272420",
+          borderColor: isLight ? "#27272a" : "#27272a",
           borderWidth: 1,
           padding: 10,
           displayColors: false,
@@ -306,19 +307,19 @@ const Dashboard = () => {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: isLight ? "#716b63" : "#7b756d",
+            color: isLight ? "#52525b" : "#8b8b96",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
           grid: {
             color: isLight
-              ? "rgba(17, 17, 17, 0.08)"
-              : "rgba(236, 226, 212, 0.06)",
+              ? "rgba(9, 9, 11, 0.08)"
+              : "rgba(255, 255, 255, 0.07)",
           },
           border: { display: false },
           ticks: {
-            color: isLight ? "#716b63" : "#7b756d",
+            color: isLight ? "#52525b" : "#8b8b96",
             maxTicksLimit: 5,
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
@@ -336,7 +337,7 @@ const Dashboard = () => {
         {
           label: "Spent",
           data: categorySummaries.map((c) => c.spent),
-          backgroundColor: isLight ? "#111111" : "#d6aa84",
+          backgroundColor: isLight ? "#09090b" : "#6ea0ff",
           borderRadius: 4,
           barPercentage: 0.48,
         },
@@ -344,8 +345,8 @@ const Dashboard = () => {
           label: "Cap",
           data: categorySummaries.map((c) => c.cap),
           backgroundColor: isLight
-            ? "rgba(17, 17, 17, 0.16)"
-            : "rgba(181, 175, 166, 0.22)",
+            ? "rgba(9, 9, 11, 0.14)"
+            : "rgba(161, 161, 170, 0.22)",
           borderRadius: 4,
           barPercentage: 0.48,
         },
@@ -361,15 +362,15 @@ const Dashboard = () => {
       plugins: {
         legend: {
           labels: {
-            color: isLight ? "#44403c" : "#b5afa6",
+            color: isLight ? "#3f3f46" : "#a1a1aa",
             font: { family: "JetBrains Mono", size: 11 },
           },
         },
         tooltip: {
-          backgroundColor: isLight ? "#111111" : "#121110",
-          titleColor: "#d6d3d1",
+          backgroundColor: isLight ? "#09090b" : "#111114",
+          titleColor: "#d4d4d8",
           bodyColor: "#ffffff",
-          borderColor: isLight ? "#292524" : "#272420",
+          borderColor: "#27272a",
           borderWidth: 1,
           callbacks: {
             label: (ctx) => {
@@ -384,19 +385,19 @@ const Dashboard = () => {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: isLight ? "#716b63" : "#7b756d",
+            color: isLight ? "#52525b" : "#8b8b96",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
           grid: {
             color: isLight
-              ? "rgba(17, 17, 17, 0.08)"
-              : "rgba(236, 226, 212, 0.06)",
+              ? "rgba(9, 9, 11, 0.08)"
+              : "rgba(255, 255, 255, 0.07)",
           },
           border: { display: false },
           ticks: {
-            color: isLight ? "#716b63" : "#7b756d",
+            color: isLight ? "#52525b" : "#8b8b96",
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
           },
@@ -413,9 +414,9 @@ const Dashboard = () => {
         {
           data: categorySummaries.map((c) => c.spent),
           backgroundColor: isLight
-            ? ["#111111", "#9a5b13", "#716b63", "#d6d3d1"]
-            : DOUGHNUT_COLORS,
-          borderColor: isLight ? "#ffffff" : "#121110",
+            ? DOUGHNUT_COLORS_LIGHT
+            : DOUGHNUT_COLORS_DARK,
+          borderColor: isLight ? "#ffffff" : "#111114",
           borderWidth: 2,
           hoverOffset: 4,
         },
@@ -432,10 +433,10 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#121110",
-          titleColor: "#b5afa6",
+          backgroundColor: isLight ? "#09090b" : "#111114",
+          titleColor: "#d4d4d8",
           bodyColor: "#ffffff",
-          borderColor: "#272420",
+          borderColor: "#27272a",
           borderWidth: 1,
           callbacks: {
             label: (ctx) => {
@@ -446,7 +447,7 @@ const Dashboard = () => {
         },
       },
     }),
-    [formatCurrency]
+    [formatCurrency, isLight]
   );
 
   const handleAddExpense = (event: FormEvent) => {
@@ -744,7 +745,7 @@ const Dashboard = () => {
               doughnutData={doughnutData}
               doughnutOptions={doughnutOptions}
               categorySummaries={categorySummaries}
-              doughnutColors={DOUGHNUT_COLORS}
+              doughnutColors={isLight ? DOUGHNUT_COLORS_LIGHT : DOUGHNUT_COLORS_DARK}
               dailyAverage={dailyAverage}
               projectedCycleSpend={projectedCycleSpend}
               monthlyBudget={monthlyBudget}

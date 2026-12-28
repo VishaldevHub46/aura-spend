@@ -82,7 +82,7 @@ export function AuraPreloader({
       initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
       exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
       transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#0b0a09] px-6 py-8 text-white sm:px-12 sm:py-10"
+      className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#09090b] px-6 py-8 text-white sm:px-12 sm:py-10"
     >
       <div
         aria-hidden="true"
@@ -95,7 +95,7 @@ export function AuraPreloader({
           <span className="font-machina text-lg tracking-tight text-white">
             AuraSpend
           </span>
-          <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#d6aa84]">
+          <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6ea0ff]">
             Private Ledger
           </span>
         </div>
@@ -114,13 +114,13 @@ export function AuraPreloader({
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-          className="mb-8 flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-[#d6aa84]/45"
+          className="mb-8 flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-[#6ea0ff]/45"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#d6aa84]/70 bg-[#141311]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#6ea0ff]/70 bg-[#111114]">
             <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
               <path
                 d="M8.5 19.5L14 7.5L19.5 19.5"
-                stroke="#d6aa84"
+                stroke="#6ea0ff"
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -137,7 +137,7 @@ export function AuraPreloader({
 
         <div className="flex items-baseline gap-1 font-machina text-6xl font-normal tracking-tight tabular-nums sm:text-8xl">
           <span ref={countRef}>00</span>
-          <span className="text-2xl text-[#d6aa84] sm:text-3xl">%</span>
+          <span className="text-2xl text-[#6ea0ff] sm:text-3xl">%</span>
         </div>
 
         <AnimatePresence mode="wait">
@@ -161,7 +161,7 @@ export function AuraPreloader({
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.96 }}
             onClick={onComplete}
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#efd9b4] px-6 py-3 font-machina text-[15px] font-bold text-[#070606] transition-colors hover:bg-[#faedd3]"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#fafafa] px-6 py-3 font-machina text-[15px] font-bold text-[#09090b] transition-colors hover:bg-[#e4e4e7]"
           >
             <span>Continue to AuraSpend</span>
             <ArrowRight className="h-4 w-4" />
@@ -174,7 +174,7 @@ export function AuraPreloader({
         <div className="h-px w-full overflow-hidden bg-white/10">
           <div
             ref={barRef}
-            className="h-full w-full origin-left bg-[#d6aa84]"
+            className="h-full w-full origin-left bg-[#6ea0ff]"
             style={{ transform: "scaleX(0)" }}
           />
         </div>
@@ -195,7 +195,7 @@ const LoaderPage = () => {
   const [replayKey, setReplayKey] = useState(0);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0b0a09]">
+    <div className="relative min-h-screen overflow-hidden bg-[#09090b]">
       <AuraPreloader
         key={replayKey}
         standalone

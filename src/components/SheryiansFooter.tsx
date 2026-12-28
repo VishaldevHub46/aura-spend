@@ -54,11 +54,11 @@ export function SheryiansFooter() {
     damping: 22,
   });
 
-  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #fff6ea 0%, #e7be96 28%, rgba(214, 170, 132, 0.58) 56%, transparent 82%)`;
-  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #111111 0%, #9a5b13 38%, rgba(154, 91, 19, 0.4) 64%, transparent 84%)`;
+  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #ffffff 0%, #93c5fd 30%, rgba(110, 160, 255, 0.56) 56%, transparent 82%)`;
+  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #09090b 0%, #1d4ed8 38%, rgba(29, 78, 216, 0.36) 64%, transparent 84%)`;
 
-  const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(214, 170, 132, 0.14) 0%, transparent 72%)`;
-  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(154, 91, 19, 0.08) 0%, transparent 72%)`;
+  const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(110, 160, 255, 0.14) 0%, transparent 72%)`;
+  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(29, 78, 216, 0.075) 0%, transparent 72%)`;
 
   useEffect(() => {
     const stageEl = nameStageRef.current;

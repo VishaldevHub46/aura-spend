@@ -135,8 +135,8 @@ export function ProductSnapshotCard() {
   const spotY = useSpring(py, { stiffness: 200, damping: 26 });
   const spotOpacity = useSpring(hoverAlpha, { stiffness: 150, damping: 24 });
 
-  const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(214, 170, 132, 0.085) 0%, transparent 75%)`;
-  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(154, 91, 19, 0.065) 0%, transparent 75%)`;
+  const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(110, 160, 255, 0.09) 0%, transparent 75%)`;
+  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(29, 78, 216, 0.065) 0%, transparent 75%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -156,17 +156,17 @@ export function ProductSnapshotCard() {
         {
           label: "Cumulative Outflow",
           data: current.points,
-          borderColor: isLight ? "#9a5b13" : "#d6aa84",
+          borderColor: isLight ? "#1d4ed8" : "#6ea0ff",
           backgroundColor: isLight
-            ? "rgba(154, 91, 19, 0.09)"
-            : "rgba(214, 170, 132, 0.1)",
+            ? "rgba(29, 78, 216, 0.085)"
+            : "rgba(110, 160, 255, 0.11)",
           borderWidth: 1.8,
           tension: 0.3,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: isLight ? "#111111" : "#d6aa84",
-          pointBorderColor: isLight ? "#ffffff" : "#0b0a09",
+          pointBackgroundColor: isLight ? "#09090b" : "#6ea0ff",
+          pointBorderColor: isLight ? "#ffffff" : "#09090b",
           pointBorderWidth: 1.5,
         },
       ],
@@ -181,10 +181,10 @@ export function ProductSnapshotCard() {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: isLight ? "#111111" : "#141311",
-          titleColor: "#d6d3d1",
+          backgroundColor: isLight ? "#09090b" : "#111114",
+          titleColor: "#d4d4d8",
           bodyColor: "#ffffff",
-          borderColor: isLight ? "#292524" : "#272420",
+          borderColor: isLight ? "#27272a" : "#27272a",
           borderWidth: 1,
           padding: 10,
           displayColors: false,
@@ -201,19 +201,19 @@ export function ProductSnapshotCard() {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: isLight ? "#716b63" : "#7b756d",
+            color: isLight ? "#52525b" : "#8b8b96",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
           grid: {
             color: isLight
-              ? "rgba(17, 17, 17, 0.07)"
-              : "rgba(236, 226, 212, 0.06)",
+              ? "rgba(9, 9, 11, 0.07)"
+              : "rgba(255, 255, 255, 0.07)",
           },
           border: { display: false },
           ticks: {
-            color: isLight ? "#716b63" : "#7b756d",
+            color: isLight ? "#52525b" : "#8b8b96",
             maxTicksLimit: 4,
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `₹${Math.round(Number(val) / 1000)}k`,
@@ -247,7 +247,7 @@ export function ProductSnapshotCard() {
           </div>
           <div>
             <p className="font-machina text-xs font-semibold tracking-tight text-(--text-primary)">
-              AuraSpend Obsidian
+              AuraSpend Reserve
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-(--text-muted)">
               Private Reserve · INR
