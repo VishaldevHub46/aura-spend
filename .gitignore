@@ -12,11 +12,12 @@ node_modules
 dist
 dist-ssr
 
-# Local env & Firebase CLI cache
+# Local env, dev SQLite database & Firebase CLI cache
 .env
 .env.*
 !.env.example
 *.local
+.data/
 .firebase/
 
 # Editor / OS

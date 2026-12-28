@@ -4,7 +4,7 @@ import { useAppSession } from "../context/sessionStore";
 
 /**
  * Prevents unauthenticated visitors from viewing internal workspace routes
- * while waiting cleanly for initial Supabase session restoration on page refresh.
+ * while waiting cleanly for initial server session restoration on page refresh.
  */
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isAuthLoading } = useAppSession();

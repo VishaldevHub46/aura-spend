@@ -113,7 +113,11 @@ export interface AppSessionContextValue {
   isQuickAddOpen: boolean;
   setQuickAddOpen: (open: boolean) => void;
   toggleColorMode: () => void;
-  signup: (email: string, password: string) => Promise<SignupActionResult>;
+  signup: (
+    email: string,
+    password: string,
+    fullName?: string
+  ) => Promise<SignupActionResult>;
   verifySignupOtp: (email: string, token: string) => Promise<AuthActionResult>;
   resendSignupOtp: (email: string) => Promise<AuthActionResult>;
   loginWithPassword: (
@@ -130,7 +134,7 @@ export const AppSessionContext = createContext<AppSessionContextValue | null>(
 );
 
 /**
- * Reads the shared AuraSpend Supabase session, confidential alias, preferences, and ledger state.
+ * Reads the shared AuraSpend server session, confidential alias, preferences, and ledger state.
  */
 export function useAppSession(): AppSessionContextValue {
   const ctx = useContext(AppSessionContext);

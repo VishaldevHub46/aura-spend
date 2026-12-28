@@ -89,7 +89,7 @@ const LENS_DATA: Record<LensKey, LensData> = {
         percent: 94,
       },
       {
-        name: "Vercel + Supabase",
+        name: "Vercel + Brevo API",
         spent: "₹4,290",
         cap: "₹6,000",
         percent: 72,

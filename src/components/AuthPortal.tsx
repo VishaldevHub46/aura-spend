@@ -64,15 +64,7 @@ function maskEmailAddress(email: string): string {
   return `${head}${"*".repeat(maskedCount)}${tail}${domain}`;
 }
 
-function formatSupabaseAuthError(rawMessage: string): string {
-  const lower = rawMessage.toLowerCase();
-  if (
-    lower.includes("rate limit") ||
-    lower.includes("over_email_send_rate_limit") ||
-    lower.includes("429")
-  ) {
-    return "Email rate limit exceeded: Supabase's default email service allows 2 emails per hour across the project. Try again after the hourly reset or configure Custom SMTP in Supabase Dashboard.";
-  }
+function formatAuthError(rawMessage: string): string {
   return rawMessage;
 }
 
@@ -89,11 +81,11 @@ function getInitialUrlAuthError(): string | undefined {
     hashParams.get("error") ||
     searchParams.get("error");
   if (!desc) return undefined;
-  return formatSupabaseAuthError(desc.replace(/\+/g, " "));
+  return formatAuthError(desc.replace(/\+/g, " "));
 }
 
 /**
- * Supabase-backed dual Login / Create Account + Email OTP Verification portal.
+ * Brevo Email OTP + Postgres-backed dual Login / Create Account portal.
  * - Shows masked recipient email during verification so typos are spotted immediately.
  * - Clean minimal labels with zero noisy technical hints.
  */
@@ -193,7 +185,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: formatSupabaseAuthError(result.error) });
+      setErrors({ form: formatAuthError(result.error) });
       if (result.unconfirmed) {
         setShowVerifyActionForEmail(parsed.data.email);
       }
@@ -244,11 +236,15 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setNotice(null);
     setTypoFixEmail(null);
     setIsSubmitting(true);
-    const result = await signup(parsed.data.email, parsed.data.password);
+    const result = await signup(
+      parsed.data.email,
+      parsed.data.password,
+      parsed.data.fullName
+    );
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: formatSupabaseAuthError(result.error) });
+      setErrors({ form: formatAuthError(result.error) });
       return;
     }
 
@@ -257,7 +253,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
       setOtpPendingEmail(cleanEmail);
       setOtpToken("");
       setResendCooldownSec(60);
-      setNotice("Verification email sent.");
+      setNotice("6-digit verification code sent via Brevo.");
       return;
     }
 
@@ -272,9 +268,9 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     if (isSubmitting || !otpPendingEmail) return;
 
     const trimmed = otpToken.trim();
-    if (!/^[0-9]{6,8}$/.test(trimmed)) {
+    if (!/^[0-9]{6}$/.test(trimmed)) {
       setErrors({
-        otp: "Enter the 6 to 8-digit verification code from your email.",
+        otp: "Enter the 6-digit verification code from your email.",
       });
       return;
     }
@@ -285,7 +281,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: formatSupabaseAuthError(result.error) });
+      setErrors({ form: formatAuthError(result.error) });
       return;
     }
 
@@ -306,7 +302,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!res.ok) {
-      setErrors({ form: formatSupabaseAuthError(res.error) });
+      setErrors({ form: formatAuthError(res.error) });
       return;
     }
     setOtpPendingEmail(targetEmail);
@@ -408,7 +404,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   </span>
                 </p>
                 <p className="text-(--text-secondary)">
-                  Check this inbox (including spam) for your 6 to 8-digit OTP code or confirmation link.
+                  Check this inbox (including spam) for your 6-digit verification code.
                 </p>
                 <button
                   type="button"
@@ -436,8 +432,8 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={8}
-                  placeholder="6 to 8-digit code"
+                  maxLength={6}
+                  placeholder="Enter 6-digit code"
                   value={otpToken}
                   onChange={(e) => {
                     setOtpToken(e.target.value);
@@ -497,13 +493,13 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   setLoginEmail(verifiedEmail);
                   setOtpPendingEmail(null);
                   setNotice(
-                    "If you confirmed via email link, enter your password below to Login."
+                    "Enter your verified credentials below to Login."
                   );
                   navigate("/login", { replace: true });
                 }}
                 className="font-semibold text-(--text-secondary) hover:text-(--text-primary)"
               >
-                Confirmed via link? Login
+                Already verified? Login
               </button>
             </div>
           </form>

@@ -2,13 +2,11 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { z } from "zod";
 import { EXPENSE_CATEGORIES } from "../lib/validation";
-import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import {
   deriveConfidentialAlias,
   fallbackAliasFromUid,
@@ -36,37 +34,6 @@ const LEGACY_KEYS = [
 ];
 
 const THEME_KEY = "auraspend_theme_v1";
-
-const INITIAL_EXPENSES_SEED: Array<Omit<ExpenseEntry, "id">> = [
-  {
-    title: "Residence Lease & Fiber",
-    merchant: "Oberoi Residency",
-    category: "Housing & Retainers",
-    amount: 24500,
-    dateLabel: "Today, 09:30",
-  },
-  {
-    title: "Cloud Infrastructure",
-    merchant: "Vercel + Supabase",
-    category: "Cloud & Subscriptions",
-    amount: 4290,
-    dateLabel: "Yesterday",
-  },
-  {
-    title: "Chef's Table & Lounge",
-    merchant: "Bombay Canteen",
-    category: "Private Dining & Travel",
-    amount: 6450,
-    dateLabel: "2 days ago",
-  },
-  {
-    title: "Concierge Dry Cleaning",
-    merchant: "Atelier Care",
-    category: "Lifestyle & Concierge",
-    amount: 2180,
-    dateLabel: "4 days ago",
-  },
-];
 
 const GUEST_PROFILE: UserProfile = {
   vaultId: "vlt_guest",
@@ -97,6 +64,59 @@ const storedPreferencesSchema = z.object({
   showLiveSimulator: z.boolean(),
 });
 
+interface ApiResponse<T> {
+  ok: boolean;
+  status: number;
+  data: T | null;
+  error?: string;
+  code?: string;
+}
+
+async function apiRequest<T>(
+  url: string,
+  init: RequestInit = {}
+): Promise<ApiResponse<T>> {
+  try {
+    const headers = new Headers(init.headers);
+    if (init.body && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+
+    const res = await fetch(url, {
+      ...init,
+      credentials: "same-origin",
+      headers,
+    });
+
+    const payload = (await res.json().catch(() => null)) as
+      | (T & { error?: string; code?: string })
+      | null;
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        data: null,
+        error: payload?.error || `Request failed (${res.status}).`,
+        code: payload?.code,
+      };
+    }
+
+    return {
+      ok: true,
+      status: res.status,
+      data: payload,
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      error: "Unable to reach AuraSpend server. Check network and try again.",
+    };
+  }
+}
+
 function readStoredTheme(): "light" | "dark" {
   try {
     const raw = window.localStorage.getItem(THEME_KEY);
@@ -117,24 +137,37 @@ function clearLegacyLocalStorage(): void {
   }
 }
 
-interface SupabaseExpenseRow {
+interface RawLedgerExpense {
   id: string;
   title: string;
   merchant: string;
   category: string;
   amount: number;
-  date_label: string;
+  dateLabel: string;
+}
+
+function normalizeExpense(row: RawLedgerExpense): ExpenseEntry {
+  return {
+    id: row.id,
+    title: row.title,
+    merchant: row.merchant,
+    category: EXPENSE_CATEGORIES.includes(row.category as ExpenseCategory)
+      ? (row.category as ExpenseCategory)
+      : "Private Dining & Travel",
+    amount: Math.round(Number(row.amount) || 0),
+    dateLabel: row.dateLabel,
+  };
 }
 
 /**
- * Serverless Supabase Auth & RLS-backed Ledger Provider.
- * - Uses Supabase Auth for registration, Email OTP verification, and Login sessions.
- * - Persists expenses and user preferences per user_id in Supabase Postgres via RLS.
- * - Never leaks user email, Gmail, or display name in state or UI.
+ * Serverless Brevo Email OTP + Postgres-backed Ledger Provider.
+ * - Authenticates via server-issued HttpOnly session cookies (/api/auth/*).
+ * - Dispatches transactional 6-digit OTPs per request via Brevo API v3 (/api/auth/signup, resend-otp).
+ * - Persists user-scoped expenses and dashboard preferences in external Postgres/SQLite (/api/ledger/*).
  */
 export function AppSessionProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAuthLoading, setIsAuthLoading] = useState(() => Boolean(supabase));
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [user, setUser] = useState<UserProfile>(GUEST_PROFILE);
   const [colorMode, setColorMode] = useState<"light" | "dark">(() =>
     readStoredTheme()
@@ -144,7 +177,6 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     DEFAULT_DASHBOARD_PREFERENCES
   );
   const [isQuickAddOpen, setQuickAddOpen] = useState(false);
-  const suppressSessionSyncRef = useRef(false);
 
   useEffect(() => {
     clearLegacyLocalStorage();
@@ -160,76 +192,24 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   }, [colorMode]);
 
   const hydrateUserWorkspace = useCallback(async (uid: string) => {
-    if (!supabase) return;
-
     const alias = await deriveConfidentialAlias(uid).catch(() =>
       fallbackAliasFromUid(uid)
     );
     setUser({ vaultId: uid, alias });
     setIsAuthenticated(true);
 
-    // Load RLS-scoped expenses
-    const { data: rows, error: expError } = await supabase
-      .from("expenses")
-      .select("id,title,merchant,category,amount,date_label")
-      .eq("user_id", uid)
-      .order("created_at", { ascending: false });
+    const ledgerRes = await apiRequest<{
+      expenses: RawLedgerExpense[];
+      preferences: unknown;
+    }>("/api/ledger/state", { method: "GET" });
 
-    if (!expError && Array.isArray(rows)) {
-      if (rows.length === 0) {
-        const seedPayload = INITIAL_EXPENSES_SEED.map((item) => ({
-          user_id: uid,
-          title: item.title,
-          merchant: item.merchant,
-          category: item.category,
-          amount: item.amount,
-          date_label: item.dateLabel,
-        }));
-        const { data: inserted } = await supabase
-          .from("expenses")
-          .insert(seedPayload)
-          .select("id,title,merchant,category,amount,date_label");
-
-        const finalRows = (inserted ?? []) as SupabaseExpenseRow[];
-        setExpenses(
-          finalRows.map((r) => ({
-            id: r.id,
-            title: r.title,
-            merchant: r.merchant,
-            category: EXPENSE_CATEGORIES.includes(r.category as ExpenseCategory)
-              ? (r.category as ExpenseCategory)
-              : "Private Dining & Travel",
-            amount: r.amount,
-            dateLabel: r.date_label,
-          }))
-        );
-      } else {
-        setExpenses(
-          (rows as SupabaseExpenseRow[]).map((r) => ({
-            id: r.id,
-            title: r.title,
-            merchant: r.merchant,
-            category: EXPENSE_CATEGORIES.includes(r.category as ExpenseCategory)
-              ? (r.category as ExpenseCategory)
-              : "Private Dining & Travel",
-            amount: r.amount,
-            dateLabel: r.date_label,
-          }))
-        );
-      }
-    }
-
-    // Load RLS-scoped preferences
-    const { data: prefRow } = await supabase
-      .from("user_preferences")
-      .select("preferences")
-      .eq("user_id", uid)
-      .maybeSingle();
-
-    if (prefRow?.preferences) {
-      const parsed = storedPreferencesSchema.safeParse(prefRow.preferences);
-      if (parsed.success) {
-        setPreferences(parsed.data);
+    if (ledgerRes.ok && ledgerRes.data) {
+      setExpenses((ledgerRes.data.expenses ?? []).map(normalizeExpense));
+      const parsedPref = storedPreferencesSchema.safeParse(
+        ledgerRes.data.preferences
+      );
+      if (parsedPref.success) {
+        setPreferences(parsedPref.data);
         return;
       }
     }
@@ -237,20 +217,18 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const client = supabase;
-    if (!client) {
-      return;
-    }
-
     let active = true;
 
-    const bootstrapSession = async () => {
+    const restoreSession = async () => {
       try {
-        const { data } = await client.auth.getSession();
+        const res = await apiRequest<{
+          authenticated: boolean;
+          user: { vaultId: string } | null;
+        }>("/api/auth/session", { method: "GET" });
+
         if (!active) return;
-        const sessionUser = data.session?.user;
-        if (sessionUser && !suppressSessionSyncRef.current) {
-          await hydrateUserWorkspace(sessionUser.id);
+        if (res.ok && res.data?.authenticated && res.data.user?.vaultId) {
+          await hydrateUserWorkspace(res.data.user.vaultId);
         } else {
           setIsAuthenticated(false);
           setUser(GUEST_PROFILE);
@@ -261,23 +239,9 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    void bootstrapSession();
-
-    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
-      if (!active || suppressSessionSyncRef.current) return;
-      if (session?.user) {
-        void hydrateUserWorkspace(session.user.id);
-      } else {
-        setIsAuthenticated(false);
-        setUser(GUEST_PROFILE);
-        setExpenses([]);
-        setQuickAddOpen(false);
-      }
-    });
-
+    void restoreSession();
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
     };
   }, [hydrateUserWorkspace]);
 
@@ -285,17 +249,13 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     setColorMode((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 
-  const persistPreferencesToSupabase = useCallback(
+  const persistPreferencesToServer = useCallback(
     (nextPrefs: DashboardPreferences) => {
-      if (!supabase || !isAuthenticated || user.vaultId === "vlt_guest") return;
-      void supabase.from("user_preferences").upsert(
-        {
-          user_id: user.vaultId,
-          preferences: nextPrefs,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" }
-      );
+      if (!isAuthenticated || user.vaultId === "vlt_guest") return;
+      void apiRequest("/api/ledger/preferences", {
+        method: "PUT",
+        body: JSON.stringify(nextPrefs),
+      });
     },
     [isAuthenticated, user.vaultId]
   );
@@ -304,11 +264,11 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     (patch: Partial<DashboardPreferences>) => {
       setPreferences((prev) => {
         const next = { ...prev, ...patch };
-        persistPreferencesToSupabase(next);
+        persistPreferencesToServer(next);
         return next;
       });
     },
-    [persistPreferencesToSupabase]
+    [persistPreferencesToServer]
   );
 
   const updateCategoryCap = useCallback(
@@ -321,11 +281,11 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
             [category]: Math.max(1000, Math.round(cap)),
           },
         };
-        persistPreferencesToSupabase(next);
+        persistPreferencesToServer(next);
         return next;
       });
     },
-    [persistPreferencesToSupabase]
+    [persistPreferencesToServer]
   );
 
   const resetPreferences = useCallback(() => {
@@ -334,136 +294,77 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       categoryCaps: { ...DEFAULT_CATEGORY_CAPS },
     };
     setPreferences(next);
-    persistPreferencesToSupabase(next);
-  }, [persistPreferencesToSupabase]);
+    persistPreferencesToServer(next);
+  }, [persistPreferencesToServer]);
 
   const signup = useCallback(
-    async (email: string, password: string): Promise<SignupActionResult> => {
-      if (!isSupabaseConfigured || !supabase) {
+    async (
+      email: string,
+      password: string,
+      fullName = "Private Ledger"
+    ): Promise<SignupActionResult> => {
+      const res = await apiRequest<{ ok: boolean; requiresOtp: boolean }>(
+        "/api/auth/signup",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            fullName: fullName.trim() || "Private Ledger",
+            email: email.trim().toLowerCase(),
+            password,
+          }),
+        }
+      );
+
+      if (!res.ok) {
         return {
           ok: false,
-          error:
-            "Authentication environment variables are missing in .env.local.",
+          error: res.error || "Unable to create account.",
         };
       }
 
-      const cleanEmail = email.trim().toLowerCase();
-      suppressSessionSyncRef.current = true;
-      try {
-        const { data, error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/login`,
-          },
-        });
-
-        if (error) {
-          return { ok: false, error: error.message };
-        }
-
-        // Supabase returns empty identities when email already exists under enumeration protection
-        if (
-          data.user &&
-          Array.isArray(data.user.identities) &&
-          data.user.identities.length === 0
-        ) {
-          return {
-            ok: false,
-            error: "An account already exists for this email. Please Login.",
-          };
-        }
-
-        // Force explicit Login afterwards even if Supabase issued an immediate session
-        if (data.session) {
-          await supabase.auth.signOut();
-          setIsAuthenticated(false);
-          setUser(GUEST_PROFILE);
-          return { ok: true, requiresOtp: false };
-        }
-
-        return { ok: true, requiresOtp: true };
-      } catch {
-        return {
-          ok: false,
-          error: "Unable to create account. Check connection and try again.",
-        };
-      } finally {
-        suppressSessionSyncRef.current = false;
-      }
+      return { ok: true, requiresOtp: Boolean(res.data?.requiresOtp ?? true) };
     },
     []
   );
 
   const verifySignupOtp = useCallback(
     async (email: string, token: string): Promise<AuthActionResult> => {
-      if (!supabase) {
+      const res = await apiRequest<{ ok: boolean }>("/api/auth/verify-otp", {
+        method: "POST",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          token: token.trim(),
+        }),
+      });
+
+      if (!res.ok) {
         return {
           ok: false,
-          error: "Authentication service is not configured.",
+          error: res.error || "OTP verification failed.",
         };
       }
 
-      const cleanEmail = email.trim().toLowerCase();
-      const cleanToken = token.trim();
-      suppressSessionSyncRef.current = true;
-      try {
-        let { error } = await supabase.auth.verifyOtp({
-          email: cleanEmail,
-          token: cleanToken,
-          type: "signup",
-        });
-
-        // Fallback to "email" OTP type when Supabase template issues unified email tokens
-        if (error) {
-          const fallback = await supabase.auth.verifyOtp({
-            email: cleanEmail,
-            token: cleanToken,
-            type: "email",
-          });
-          if (!fallback.error) {
-            error = null;
-          }
-        }
-
-        if (error) {
-          return { ok: false, error: error.message };
-        }
-
-        // Redirect cleanly to the Login credential screen after signup verification
-        await supabase.auth.signOut();
-        setIsAuthenticated(false);
-        setUser(GUEST_PROFILE);
-        return { ok: true };
-      } catch {
-        return { ok: false, error: "OTP verification failed. Try again." };
-      } finally {
-        suppressSessionSyncRef.current = false;
-      }
+      return { ok: true };
     },
     []
   );
 
   const resendSignupOtp = useCallback(
     async (email: string): Promise<AuthActionResult> => {
-      if (!supabase) {
+      const res = await apiRequest<{ ok: boolean }>("/api/auth/resend-otp", {
+        method: "POST",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+        }),
+      });
+
+      if (!res.ok) {
         return {
           ok: false,
-          error: "Authentication service is not configured.",
+          error: res.error || "Failed to resend OTP email.",
         };
       }
 
-      const { error } = await supabase.auth.resend({
-        type: "signup",
-        email: email.trim().toLowerCase(),
-        options: {
-          emailRedirectTo: `${window.location.origin}/login`,
-        },
-      });
-
-      if (error) {
-        return { ok: false, error: error.message };
-      }
       return { ok: true };
     },
     []
@@ -471,34 +372,27 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
 
   const loginWithPassword = useCallback(
     async (email: string, password: string): Promise<AuthActionResult> => {
-      if (!isSupabaseConfigured || !supabase) {
-        return {
-          ok: false,
-          error:
-            "Authentication environment variables are missing in .env.local.",
-        };
-      }
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
-        password,
+      const res = await apiRequest<{
+        ok: boolean;
+        user: { vaultId: string };
+      }>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
 
-      if (error) {
-        const unconfirmed = error.message
-          .toLowerCase()
-          .includes("email not confirmed");
+      if (!res.ok) {
         return {
           ok: false,
-          error: unconfirmed
-            ? "Account email is not verified yet. Enter the OTP sent to your email."
-            : error.message,
-          unconfirmed,
+          error: res.error || "Invalid login credentials.",
+          unconfirmed: res.code === "email_not_confirmed",
         };
       }
 
-      if (data.user) {
-        await hydrateUserWorkspace(data.user.id);
+      if (res.data?.user?.vaultId) {
+        await hydrateUserWorkspace(res.data.user.vaultId);
       }
       return { ok: true };
     },
@@ -510,9 +404,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     setQuickAddOpen(false);
     setUser(GUEST_PROFILE);
     setExpenses([]);
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
+    await apiRequest("/api/auth/logout", { method: "POST" });
   }, []);
 
   const formatCurrency = useCallback(
@@ -543,28 +435,27 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       };
       setExpenses((prev) => [newEntry, ...prev]);
 
-      if (supabase && isAuthenticated && user.vaultId !== "vlt_guest") {
-        void supabase
-          .from("expenses")
-          .insert({
-            user_id: user.vaultId,
-            title: newEntry.title,
-            merchant: newEntry.merchant,
-            category: newEntry.category,
-            amount: newEntry.amount,
-            date_label: newEntry.dateLabel,
-          })
-          .select("id")
-          .single()
-          .then(({ data }) => {
-            if (data?.id) {
-              setExpenses((prev) =>
-                prev.map((item) =>
-                  item.id === tempId ? { ...item, id: data.id } : item
-                )
-              );
-            }
-          });
+      if (isAuthenticated && user.vaultId !== "vlt_guest") {
+        void apiRequest<{ expense: RawLedgerExpense }>(
+          "/api/ledger/expenses",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              title: newEntry.title,
+              merchant: newEntry.merchant,
+              category: newEntry.category,
+              amount: newEntry.amount,
+              dateLabel: newEntry.dateLabel,
+            }),
+          }
+        ).then((res) => {
+          if (res.ok && res.data?.expense) {
+            const saved = normalizeExpense(res.data.expense);
+            setExpenses((prev) =>
+              prev.map((item) => (item.id === tempId ? saved : item))
+            );
+          }
+        });
       }
     },
     [isAuthenticated, user.vaultId]
@@ -573,17 +464,10 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   const removeExpense = useCallback(
     (id: string) => {
       setExpenses((prev) => prev.filter((item) => item.id !== id));
-      if (
-        supabase &&
-        isAuthenticated &&
-        user.vaultId !== "vlt_guest" &&
-        !id.startsWith("exp-")
-      ) {
-        void supabase
-          .from("expenses")
-          .delete()
-          .eq("id", id)
-          .eq("user_id", user.vaultId);
+      if (isAuthenticated && user.vaultId !== "vlt_guest" && !id.startsWith("exp-")) {
+        void apiRequest(`/api/ledger/expenses?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
       }
     },
     [isAuthenticated, user.vaultId]
