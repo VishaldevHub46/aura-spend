@@ -1,14 +1,23 @@
+import { Navigate } from "react-router";
 import { AuthPortal } from "../components/AuthPortal";
 import { ContinuousMarquee } from "../components/ContinuousMarquee";
 import { ProductSnapshotCard } from "../components/ProductSnapshotCard";
 import { ProductStorySlider } from "../components/ProductStorySlider";
 import { SheryiansShowcase } from "../components/SheryiansShowcase";
 import { SmoothKineticLine } from "../components/SmoothHeroText";
+import { useAppSession } from "../context/sessionStore";
 
 /**
  * Confidential Sign-In page featuring a dual Sign In / Create Account portal.
+ * Redirects verified sessions (for example after clicking an email confirmation link) straight to the dashboard.
  */
 const Login = () => {
+  const { isAuthenticated, isAuthLoading } = useAppSession();
+
+  if (!isAuthLoading && isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   return (
     <>
       <section className="mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-8 sm:pt-14 lg:pt-16">

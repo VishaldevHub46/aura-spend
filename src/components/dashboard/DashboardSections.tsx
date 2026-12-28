@@ -298,26 +298,38 @@ export function OverviewSection({
           </Button>
         </CardHeader>
         <CardContent className="pt-4">
-          <div className="divide-y divide-(--border-hairline)">
-            {expenses.slice(0, 5).map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-4 py-3 text-sm"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-(--text-primary)">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Entry</TableHead>
+                <TableHead>Merchant</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Recorded</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {expenses.slice(0, 5).map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium text-(--text-primary)">
                     {item.title}
-                  </p>
-                  <p className="truncate font-mono text-[11px] text-(--text-muted)">
-                    {item.merchant} · {item.category} · {item.dateLabel}
-                  </p>
-                </div>
-                <span className="shrink-0 font-mono text-sm font-medium tabular-nums text-(--text-primary)">
-                  {formatCurrency(item.amount)}
-                </span>
-              </div>
-            ))}
-          </div>
+                  </TableCell>
+                  <TableCell className="text-(--text-secondary)">
+                    {item.merchant}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary">{item.category}</Badge>
+                  </TableCell>
+                  <TableCell className="font-mono text-xs text-(--text-muted)">
+                    {item.dateLabel}
+                  </TableCell>
+                  <TableCell className="text-right font-mono font-medium tabular-nums text-(--text-primary)">
+                    {formatCurrency(item.amount)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

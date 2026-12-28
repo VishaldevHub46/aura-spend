@@ -94,7 +94,7 @@ const LIVE_FEED_SAMPLES: ReadonlyArray<{
 ];
 
 const DOUGHNUT_COLORS_DARK = ["#6ea0ff", "#e4e4e7", "#71717a", "#3f3f46"];
-const DOUGHNUT_COLORS_LIGHT = ["#09090b", "#1d4ed8", "#52525b", "#cbd5e1"];
+const DOUGHNUT_COLORS_LIGHT = ["#0f172a", "#1d4ed8", "#475569", "#94a3b8"];
 
 const WORKSPACE_SECTIONS: ReadonlyArray<{
   id: DashboardSectionId;
@@ -272,8 +272,8 @@ const Dashboard = () => {
           fill: true,
           pointRadius: 3.5,
           pointHoverRadius: 5.5,
-          pointBackgroundColor: isLight ? "#09090b" : "#6ea0ff",
-          pointBorderColor: isLight ? "#ffffff" : "#09090b",
+          pointBackgroundColor: isLight ? "#0f172a" : "#6ea0ff",
+          pointBorderColor: isLight ? "#f2f5f9" : "#09090b",
           pointBorderWidth: 1.5,
         },
       ],
@@ -287,9 +287,9 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: isLight ? "#09090b" : "#111114",
+          backgroundColor: isLight ? "#0f172a" : "#111114",
           titleColor: "#d4d4d8",
-          bodyColor: "#ffffff",
+          bodyColor: "#f8fafc",
           borderColor: isLight ? "#27272a" : "#27272a",
           borderWidth: 1,
           padding: 10,
@@ -337,7 +337,7 @@ const Dashboard = () => {
         {
           label: "Spent",
           data: categorySummaries.map((c) => c.spent),
-          backgroundColor: isLight ? "#09090b" : "#6ea0ff",
+          backgroundColor: isLight ? "#0f172a" : "#6ea0ff",
           borderRadius: 4,
           barPercentage: 0.48,
         },
@@ -367,9 +367,9 @@ const Dashboard = () => {
           },
         },
         tooltip: {
-          backgroundColor: isLight ? "#09090b" : "#111114",
+          backgroundColor: isLight ? "#0f172a" : "#111114",
           titleColor: "#d4d4d8",
-          bodyColor: "#ffffff",
+          bodyColor: "#f8fafc",
           borderColor: "#27272a",
           borderWidth: 1,
           callbacks: {
@@ -416,7 +416,7 @@ const Dashboard = () => {
           backgroundColor: isLight
             ? DOUGHNUT_COLORS_LIGHT
             : DOUGHNUT_COLORS_DARK,
-          borderColor: isLight ? "#ffffff" : "#111114",
+          borderColor: isLight ? "#f2f5f9" : "#111114",
           borderWidth: 2,
           hoverOffset: 4,
         },
@@ -433,9 +433,9 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: isLight ? "#09090b" : "#111114",
+          backgroundColor: isLight ? "#0f172a" : "#111114",
           titleColor: "#d4d4d8",
-          bodyColor: "#ffffff",
+          bodyColor: "#f8fafc",
           borderColor: "#27272a",
           borderWidth: 1,
           callbacks: {

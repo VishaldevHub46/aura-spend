@@ -408,17 +408,29 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       const cleanToken = token.trim();
       suppressSessionSyncRef.current = true;
       try {
-        const { error } = await supabase.auth.verifyOtp({
+        let { error } = await supabase.auth.verifyOtp({
           email: cleanEmail,
           token: cleanToken,
           type: "signup",
         });
 
+        // Fallback to "email" OTP type when Supabase template issues unified email tokens
+        if (error) {
+          const fallback = await supabase.auth.verifyOtp({
+            email: cleanEmail,
+            token: cleanToken,
+            type: "email",
+          });
+          if (!fallback.error) {
+            error = null;
+          }
+        }
+
         if (error) {
           return { ok: false, error: error.message };
         }
 
-        // User asked to redirect to the Login credential screen after signup verification
+        // Redirect cleanly to the Login credential screen after signup verification
         await supabase.auth.signOut();
         setIsAuthenticated(false);
         setUser(GUEST_PROFILE);

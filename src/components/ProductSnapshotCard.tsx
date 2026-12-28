@@ -165,8 +165,8 @@ export function ProductSnapshotCard() {
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: isLight ? "#09090b" : "#6ea0ff",
-          pointBorderColor: isLight ? "#ffffff" : "#09090b",
+          pointBackgroundColor: isLight ? "#0f172a" : "#6ea0ff",
+          pointBorderColor: isLight ? "#f2f5f9" : "#09090b",
           pointBorderWidth: 1.5,
         },
       ],
@@ -181,9 +181,9 @@ export function ProductSnapshotCard() {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: isLight ? "#09090b" : "#111114",
+          backgroundColor: isLight ? "#0f172a" : "#111114",
           titleColor: "#d4d4d8",
-          bodyColor: "#ffffff",
+          bodyColor: "#f8fafc",
           borderColor: isLight ? "#27272a" : "#27272a",
           borderWidth: 1,
           padding: 10,

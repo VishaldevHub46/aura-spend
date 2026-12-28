@@ -5,10 +5,10 @@ export const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
+  <div className="relative w-full overflow-x-auto rounded-lg border border-(--border-hairline) bg-(--bg-elevated)">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
+      className={cn("w-full caption-bottom border-collapse text-sm", className)}
       {...props}
     />
   </div>
@@ -21,7 +21,10 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("[&_tr]:border-b [&_tr]:border-(--border-hairline)", className)}
+    className={cn(
+      "bg-(--bg-subtle) [&_tr]:border-b [&_tr]:border-(--border-hairline) [&_tr]:hover:bg-transparent",
+      className
+    )}
     {...props}
   />
 ));
@@ -33,7 +36,10 @@ export const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn("[&_tr:last-child]:border-0", className)}
+    className={cn(
+      "[&_tr]:even:bg-(--bg-card) [&_tr:last-child]:border-b-0",
+      className
+    )}
     {...props}
   />
 ));
@@ -46,7 +52,7 @@ export const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-(--border-hairline) transition-colors hover:bg-(--bg-subtle)",
+      "border-b border-(--border-hairline) transition-colors hover:bg-(--bg-subtle-hover)",
       className
     )}
     {...props}
@@ -61,7 +67,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-3 text-left align-middle font-mono text-[11px] font-medium uppercase tracking-wider text-(--text-muted)",
+      "h-10 border-r border-(--border-hairline)/75 px-3 text-left align-middle font-mono text-[11px] font-semibold uppercase tracking-wider text-(--text-secondary) last:border-r-0",
       className
     )}
     {...props}
@@ -75,7 +81,10 @@ export const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("px-3 py-3.5 align-middle text-sm", className)}
+    className={cn(
+      "border-r border-(--border-hairline)/55 px-3 py-3.5 align-middle text-sm last:border-r-0",
+      className
+    )}
     {...props}
   />
 ));

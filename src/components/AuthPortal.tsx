@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
   AlertTriangle,
@@ -71,9 +71,25 @@ function formatSupabaseAuthError(rawMessage: string): string {
     lower.includes("over_email_send_rate_limit") ||
     lower.includes("429")
   ) {
-    return "Email dispatch limit reached briefly on the free tier. Wait a couple of minutes before requesting another verification email.";
+    return "Email rate limit exceeded: Supabase's default email service allows 2 emails per hour across the project. Try again after the hourly reset or configure Custom SMTP in Supabase Dashboard.";
   }
   return rawMessage;
+}
+
+function getInitialUrlAuthError(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  const searchParams = new URLSearchParams(window.location.search);
+  const hashRaw = window.location.hash.startsWith("#")
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const hashParams = new URLSearchParams(hashRaw);
+  const desc =
+    hashParams.get("error_description") ||
+    searchParams.get("error_description") ||
+    hashParams.get("error") ||
+    searchParams.get("error");
+  if (!desc) return undefined;
+  return formatSupabaseAuthError(desc.replace(/\+/g, " "));
 }
 
 /**
@@ -110,6 +126,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [resendCooldownSec, setResendCooldownSec] = useState(0);
   const [typoFixEmail, setTypoFixEmail] = useState<string | null>(null);
   const [showVerifyActionForEmail, setShowVerifyActionForEmail] = useState<
     string | null
@@ -120,7 +137,18 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     password?: string;
     otp?: string;
     form?: string;
-  }>({});
+  }>(() => {
+    const urlError = getInitialUrlAuthError();
+    return urlError ? { form: urlError } : {};
+  });
+
+  useEffect(() => {
+    if (resendCooldownSec <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldownSec((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldownSec]);
 
   const switchMode = (nextMode: "login" | "signup") => {
     setOtpPendingEmail(null);
@@ -228,6 +256,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     if (result.requiresOtp) {
       setOtpPendingEmail(cleanEmail);
       setOtpToken("");
+      setResendCooldownSec(60);
       setNotice("Verification email sent.");
       return;
     }
@@ -244,7 +273,9 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
 
     const trimmed = otpToken.trim();
     if (!/^[0-9]{6,8}$/.test(trimmed)) {
-      setErrors({ otp: "Enter the 6-digit verification code from your email." });
+      setErrors({
+        otp: "Enter the 6 to 8-digit verification code from your email.",
+      });
       return;
     }
 
@@ -268,7 +299,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
 
   const handleResendOtp = async () => {
     const targetEmail = otpPendingEmail ?? showVerifyActionForEmail;
-    if (!targetEmail || isSubmitting) return;
+    if (!targetEmail || isSubmitting || resendCooldownSec > 0) return;
 
     setIsSubmitting(true);
     const res = await resendSignupOtp(targetEmail);
@@ -280,8 +311,18 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     }
     setOtpPendingEmail(targetEmail);
     setShowVerifyActionForEmail(null);
+    setResendCooldownSec(60);
     setErrors({});
     setNotice("Fresh verification email sent.");
+  };
+
+  const handleOpenPendingOtpEntry = () => {
+    if (!showVerifyActionForEmail) return;
+    setOtpPendingEmail(showVerifyActionForEmail);
+    setShowVerifyActionForEmail(null);
+    setOtpToken("");
+    setErrors({});
+    setNotice(null);
   };
 
   const handleChangePendingEmail = () => {
@@ -367,7 +408,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   </span>
                 </p>
                 <p className="text-(--text-secondary)">
-                  Check this inbox for your 6-digit OTP code (or confirmation link).
+                  Check this inbox (including spam) for your 6 to 8-digit OTP code or confirmation link.
                 </p>
                 <button
                   type="button"
@@ -396,7 +437,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   maxLength={8}
-                  placeholder="Enter 6-digit code"
+                  placeholder="6 to 8-digit code"
                   value={otpToken}
                   onChange={(e) => {
                     setOtpToken(e.target.value);
@@ -438,11 +479,15 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
               <button
                 type="button"
                 onClick={() => void handleResendOtp()}
-                disabled={isSubmitting}
-                className="inline-flex items-center gap-1.5 font-semibold text-(--accent) hover:underline"
+                disabled={isSubmitting || resendCooldownSec > 0}
+                className="inline-flex items-center gap-1.5 font-semibold text-(--accent) hover:underline disabled:cursor-not-allowed disabled:opacity-55"
               >
                 <RotateCw className="h-3.5 w-3.5" />
-                <span>Resend email</span>
+                <span>
+                  {resendCooldownSec > 0
+                    ? `Resend in ${resendCooldownSec}s`
+                    : "Resend email"}
+                </span>
               </button>
 
               <button
@@ -573,7 +618,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 {showVerifyActionForEmail && (
                   <button
                     type="button"
-                    onClick={() => void handleResendOtp()}
+                    onClick={handleOpenPendingOtpEntry}
                     className="mt-1.5 font-semibold text-(--text-primary) underline underline-offset-4"
                   >
                     Enter OTP or Resend ({maskEmailAddress(showVerifyActionForEmail)})
