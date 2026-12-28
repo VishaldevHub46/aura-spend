@@ -40,6 +40,14 @@ export async function sendOtpEmail(params: {
       ? process.env.SMTP_SECURE === "true"
       : smtpPort === 465;
 
+  if (smtpHost === "smtp.gmail.com" && gmailAppPassword.length !== 16) {
+    throw new HttpError(
+      502,
+      `GMAIL_APP_PASSWORD must be a 16-character Google App Password (currently ${gmailAppPassword.length} chars — regular Gmail account passwords are rejected by smtp.gmail.com). Enable 2-Step Verification and generate one at https://myaccount.google.com/apppasswords.`,
+      "gmail_app_password_invalid"
+    );
+  }
+
   const transporter = nodemailer.createTransport({
     host: smtpHost,
     port: smtpPort,
