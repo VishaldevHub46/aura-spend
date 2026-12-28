@@ -1,6 +1,5 @@
+import nodemailer from "nodemailer";
 import { HttpError } from "./http.ts";
-
-const BREVO_EMAIL_API = "https://api.brevo.com/v3/smtp/email";
 
 function escapeHtml(value: string): string {
   return value
@@ -12,27 +11,44 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Dispatches a transactional 6-digit OTP email via Brevo v3 API using server-only secrets.
- * Never reads or exposes VITE_* client environment variables.
+ * Dispatches a transactional 6-digit OTP email through Gmail SMTP (smtp.gmail.com)
+ * using server-only GMAIL_USER and GMAIL_APP_PASSWORD environment variables.
  */
-export async function sendBrevoOtpEmail(params: {
+export async function sendOtpEmail(params: {
   recipientEmail: string;
   recipientName: string;
   otpCode: string;
   kind: "signup" | "resend";
 }): Promise<void> {
-  const apiKey = process.env.BREVO_API_KEY?.trim();
-  const senderEmail = process.env.BREVO_SENDER_EMAIL?.trim();
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
   const senderName =
-    process.env.BREVO_SENDER_NAME?.trim() || "AuraSpend Vault";
+    process.env.EMAIL_SENDER_NAME?.trim() || "AuraSpend Vault";
 
-  if (!apiKey || !senderEmail) {
+  if (!gmailUser || !gmailAppPassword) {
     throw new HttpError(
       503,
-      "Brevo email credentials are missing. Set server-only BREVO_API_KEY and BREVO_SENDER_EMAIL in .env.local (or Vercel Environment Variables).",
-      "brevo_not_configured"
+      "Gmail SMTP credentials are missing. Set server-only GMAIL_USER and GMAIL_APP_PASSWORD in .env.local (or Vercel Environment Variables).",
+      "gmail_smtp_not_configured"
     );
   }
+
+  const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+  const smtpPort = Number(process.env.SMTP_PORT || 465);
+  const smtpSecure =
+    process.env.SMTP_SECURE !== undefined
+      ? process.env.SMTP_SECURE === "true"
+      : smtpPort === 465;
+
+  const transporter = nodemailer.createTransport({
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpSecure,
+    auth: {
+      user: gmailUser,
+      pass: gmailAppPassword,
+    },
+  });
 
   const subject =
     params.kind === "resend"
@@ -42,7 +58,7 @@ export async function sendBrevoOtpEmail(params: {
   const intro =
     "Enter this 6-digit one-time code in AuraSpend within 10 minutes to finish creating your account, then log in with your password.";
 
-  const htmlContent = `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="en">
   <body style="margin:0;padding:32px 16px;background-color:#e8ecf2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background-color:#f2f5f9;border:1px solid #c4cddb;border-radius:12px;overflow:hidden;">
@@ -66,37 +82,29 @@ export async function sendBrevoOtpEmail(params: {
   </body>
 </html>`;
 
-  const textContent = `${headline}\n\n${intro}\n\nVerification OTP: ${params.otpCode}\n\nValid for 10 minutes.\n`;
+  const text = `${headline}\n\n${intro}\n\nVerification OTP: ${params.otpCode}\n\nValid for 10 minutes.\n`;
 
-  const response = await fetch(BREVO_EMAIL_API, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      "api-key": apiKey,
-    },
-    body: JSON.stringify({
-      sender: { name: senderName, email: senderEmail },
-      to: [{ email: params.recipientEmail, name: params.recipientName }],
+  try {
+    await transporter.sendMail({
+      from: `"${senderName.replace(/"/g, "")}" <${gmailUser}>`,
+      to: params.recipientEmail,
       subject,
-      htmlContent,
-      textContent,
-    }),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => "");
-    if (response.status === 401 || response.status === 403) {
+      text,
+      html,
+    });
+  } catch (err) {
+    const raw = err instanceof Error ? err.message : "SMTP delivery failed.";
+    if (raw.includes("535") || /invalid login|eauth|badcredentials/i.test(raw)) {
       throw new HttpError(
         502,
-        "Brevo rejected the API key or sender address. Verify BREVO_API_KEY and BREVO_SENDER_EMAIL in your Brevo dashboard.",
-        "brevo_auth_error"
+        "Gmail SMTP authentication failed. Verify GMAIL_USER and a valid 16-character Google App Password (with 2-Step Verification enabled).",
+        "gmail_smtp_auth_failed"
       );
     }
     throw new HttpError(
       502,
-      `Brevo email dispatch failed (HTTP ${response.status})${errText ? `: ${errText.slice(0, 140)}` : "."}`,
-      "brevo_delivery_failed"
+      `Email delivery failed: ${raw.slice(0, 140)}`,
+      "smtp_delivery_failed"
     );
   }
 }

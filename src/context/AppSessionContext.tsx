@@ -160,9 +160,9 @@ function normalizeExpense(row: RawLedgerExpense): ExpenseEntry {
 }
 
 /**
- * Serverless Brevo Email OTP + Postgres-backed Ledger Provider.
+ * Serverless Gmail SMTP Email OTP + Postgres-backed Ledger Provider.
  * - Authenticates via server-issued HttpOnly session cookies (/api/auth/*).
- * - Dispatches transactional 6-digit OTPs per request via Brevo API v3 (/api/auth/signup, resend-otp).
+ * - Dispatches transactional 6-digit OTPs per request via Gmail SMTP (/api/auth/signup, resend-otp).
  * - Persists user-scoped expenses and dashboard preferences in external Postgres/SQLite (/api/ledger/*).
  */
 export function AppSessionProvider({ children }: { children: ReactNode }) {

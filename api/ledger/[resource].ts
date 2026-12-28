@@ -96,7 +96,7 @@ const INITIAL_EXPENSES_SEED = [
   },
   {
     title: "Production Hosting",
-    merchant: "Vercel + Brevo API",
+    merchant: "Vercel + Neon",
     category: "Cloud & Subscriptions",
     amount: 2450,
     dateLabel: "3 days ago",

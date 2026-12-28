@@ -85,7 +85,7 @@ function getInitialUrlAuthError(): string | undefined {
 }
 
 /**
- * Brevo Email OTP + Postgres-backed dual Login / Create Account portal.
+ * Gmail SMTP Email OTP + Postgres-backed dual Login / Create Account portal.
  * - Shows masked recipient email during verification so typos are spotted immediately.
  * - Clean minimal labels with zero noisy technical hints.
  */
@@ -253,7 +253,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
       setOtpPendingEmail(cleanEmail);
       setOtpToken("");
       setResendCooldownSec(60);
-      setNotice("6-digit verification code sent via Brevo.");
+      setNotice("6-digit verification code sent to your email.");
       return;
     }
 

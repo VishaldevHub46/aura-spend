@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
-import { sendBrevoOtpEmail } from "../_lib/brevo.ts";
+import { sendOtpEmail } from "../_lib/mailer.ts";
 import {
   assertSameOrigin,
   buildSessionCookie,
@@ -96,7 +96,7 @@ async function issueAndSendOtp(params: {
   });
 
   try {
-    await sendBrevoOtpEmail({
+    await sendOtpEmail({
       recipientEmail: params.email,
       recipientName: params.fullName,
       otpCode,

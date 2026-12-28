@@ -9,9 +9,12 @@ import ledgerHandler from "./api/ledger/[resource].ts";
 
 const PROJECT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SERVER_ENV_KEYS = [
-  "BREVO_API_KEY",
-  "BREVO_SENDER_EMAIL",
-  "BREVO_SENDER_NAME",
+  "GMAIL_USER",
+  "GMAIL_APP_PASSWORD",
+  "EMAIL_SENDER_NAME",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_SECURE",
   "DATABASE_URL",
   "AUTH_SESSION_SECRET",
 ] as const;
