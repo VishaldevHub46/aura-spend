@@ -6,7 +6,7 @@ const ONBOARDING_POINTS = [
   {
     title: "Strict account-first access",
     detail:
-      "Only registered ledger accounts can sign in and unlock private workspace telemetry.",
+      "Only verified accounts can log in and unlock private workspace telemetry.",
   },
   {
     title: "Confidential session masking",

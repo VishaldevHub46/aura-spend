@@ -92,7 +92,7 @@ const Home = () => {
                   to="/login"
                   className="group inline-flex items-center gap-2.5 rounded-lg bg-(--accent-solid) px-7 py-3.5 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover)"
                 >
-                  <span>Sign In to Vault</span>
+                  <span>Login to Vault</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </motion.div>

@@ -213,7 +213,7 @@ export function Header({
                   className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
                 />
               )}
-              <span className="relative z-10">Sign In</span>
+              <span className="relative z-10">Login</span>
             </Link>
             <Link
               to="/signup"
@@ -282,7 +282,7 @@ export function Header({
                 to="/login"
                 className="rounded-lg border border-(--border-hairline) bg-(--bg-elevated) px-4 py-1.5 font-machina text-[13.5px] font-bold text-(--text-primary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle)"
               >
-                Sign In
+                Login
               </Link>
               <motion.div
                 whileHover={{ y: -1.5 }}
@@ -435,7 +435,7 @@ export function Header({
                       onClick={() => setMobileOpenPath(null)}
                       className="flex items-center justify-center rounded-lg border border-(--border-strong) px-4 py-2 font-machina text-sm font-bold text-(--text-primary)"
                     >
-                      Sign In
+                      Login
                     </Link>
                     <Link
                       to="/signup"

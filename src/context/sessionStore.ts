@@ -90,10 +90,15 @@ export const CATEGORY_BUDGETS: readonly CategoryBudget[] = [
 
 export type AuthActionResult =
   | { ok: true }
+  | { ok: false; error: string; unconfirmed?: boolean };
+
+export type SignupActionResult =
+  | { ok: true; requiresOtp: boolean }
   | { ok: false; error: string };
 
 export interface AppSessionContextValue {
   isAuthenticated: boolean;
+  isAuthLoading: boolean;
   user: UserProfile;
   colorMode: "light" | "dark";
   monthlyBudget: number;
@@ -108,13 +113,14 @@ export interface AppSessionContextValue {
   isQuickAddOpen: boolean;
   setQuickAddOpen: (open: boolean) => void;
   toggleColorMode: () => void;
-  signup: (email: string, password: string) => Promise<AuthActionResult>;
-  authenticateWithRegistered: (
+  signup: (email: string, password: string) => Promise<SignupActionResult>;
+  verifySignupOtp: (email: string, token: string) => Promise<AuthActionResult>;
+  resendSignupOtp: (email: string) => Promise<AuthActionResult>;
+  loginWithPassword: (
     email: string,
-    password: string,
-    rememberMe?: boolean
+    password: string
   ) => Promise<AuthActionResult>;
-  logout: () => void;
+  logout: () => Promise<void>;
   addExpense: (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => void;
   removeExpense: (id: string) => void;
 }
@@ -124,7 +130,7 @@ export const AppSessionContext = createContext<AppSessionContextValue | null>(
 );
 
 /**
- * Reads the shared AuraSpend session, confidential alias, preferences, and ledger state.
+ * Reads the shared AuraSpend Supabase session, confidential alias, preferences, and ledger state.
  */
 export function useAppSession(): AppSessionContextValue {
   const ctx = useContext(AppSessionContext);

@@ -1,6 +1,16 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { useLocation, useNavigate } from "react-router";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
+  RotateCw,
+  User,
+} from "lucide-react";
 import { useAppSession } from "../context/sessionStore";
 import { loginSchema, signUpSchema } from "../lib/validation";
 
@@ -9,37 +19,55 @@ interface AuthPortalProps {
 }
 
 /**
- * Self-contained dual Sign In / Create Account card.
- * Authentication logic is strictly deterministic and never delayed or modified by UI animations.
+ * Supabase-backed dual Login / Create Account + Email OTP Verification portal.
+ * - New signups send an OTP email via Supabase Auth and verify before returning to Login.
+ * - All Sign In wording is standardized to "Login".
  */
 export function AuthPortal({ initialMode }: AuthPortalProps) {
   const navigate = useNavigate();
-  const { authenticateWithRegistered, signup } = useAppSession();
+  const { pathname } = useLocation();
+  const { loginWithPassword, signup, verifySignupOtp, resendSignupOtp } =
+    useAppSession();
 
-  const [mode, setMode] = useState<"login" | "signup">(initialMode);
+  const mode: "login" | "signup" =
+    pathname === "/signup"
+      ? "signup"
+      : pathname === "/login"
+        ? "login"
+        : initialMode;
+  const [otpPendingEmail, setOtpPendingEmail] = useState<string | null>(null);
 
-  // Sign-In Fields
+  // Login Fields
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
 
   // Create-Account Fields
   const [fullName, setFullName] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
 
+  // OTP Verification Field
+  const [otpToken, setOtpToken] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [showVerifyActionForEmail, setShowVerifyActionForEmail] = useState<
+    string | null
+  >(null);
   const [errors, setErrors] = useState<{
     fullName?: string;
     email?: string;
     password?: string;
+    otp?: string;
     form?: string;
   }>({});
 
   const switchMode = (nextMode: "login" | "signup") => {
-    setMode(nextMode);
+    setOtpPendingEmail(null);
     setErrors({});
+    setNotice(null);
+    setShowVerifyActionForEmail(null);
     setShowPassword(false);
     navigate(nextMode === "login" ? "/login" : "/signup", { replace: true });
   };
@@ -66,16 +94,20 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     }
 
     setErrors({});
+    setNotice(null);
+    setShowVerifyActionForEmail(null);
     setIsSubmitting(true);
-    const result = await authenticateWithRegistered(
+    const result = await loginWithPassword(
       parsed.data.email,
-      parsed.data.password,
-      rememberMe
+      parsed.data.password
     );
     setIsSubmitting(false);
 
     if (!result.ok) {
       setErrors({ form: result.error });
+      if (result.unconfirmed) {
+        setShowVerifyActionForEmail(parsed.data.email);
+      }
       return;
     }
     navigate("/dashboard");
@@ -111,6 +143,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     }
 
     setErrors({});
+    setNotice(null);
     setIsSubmitting(true);
     const result = await signup(parsed.data.email, parsed.data.password);
     setIsSubmitting(false);
@@ -119,12 +152,73 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
       setErrors({ form: result.error });
       return;
     }
-    navigate("/dashboard");
+
+    const cleanEmail = parsed.data.email.trim().toLowerCase();
+    if (result.requiresOtp) {
+      setOtpPendingEmail(cleanEmail);
+      setOtpToken("");
+      setNotice(
+        "A verification OTP has been dispatched to your email. Enter the code below to complete account setup."
+      );
+      return;
+    }
+
+    // Redirect back cleanly to the Login credentials form for explicit Login
+    setLoginEmail(cleanEmail);
+    setLoginPassword("");
+    setNotice("Account created. Enter your credentials to Login.");
+    navigate("/login", { replace: true });
+  };
+
+  const handleOtpSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (isSubmitting || !otpPendingEmail) return;
+
+    const trimmed = otpToken.trim();
+    if (!/^[0-9]{6,8}$/.test(trimmed)) {
+      setErrors({ otp: "Enter the 6-digit verification code from your email." });
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+    const result = await verifySignupOtp(otpPendingEmail, trimmed);
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setErrors({ form: result.error });
+      return;
+    }
+
+    setLoginEmail(otpPendingEmail);
+    setLoginPassword("");
+    setOtpPendingEmail(null);
+    setOtpToken("");
+    setNotice("Email verified via OTP. Enter your password to Login.");
+    navigate("/login", { replace: true });
+  };
+
+  const handleResendOtp = async () => {
+    const targetEmail = otpPendingEmail ?? showVerifyActionForEmail;
+    if (!targetEmail || isSubmitting) return;
+
+    setIsSubmitting(true);
+    const res = await resendSignupOtp(targetEmail);
+    setIsSubmitting(false);
+
+    if (!res.ok) {
+      setErrors({ form: res.error });
+      return;
+    }
+    setOtpPendingEmail(targetEmail);
+    setShowVerifyActionForEmail(null);
+    setErrors({});
+    setNotice("Fresh verification OTP sent to your inbox.");
   };
 
   return (
     <div className="rounded-xl border border-(--border-hairline) bg-(--bg-card) p-6 sm:p-8">
-      {/* Explicit Two-Option Access Switcher: Sign In OR Create Account */}
+      {/* Explicit Two-Option Access Switcher: Login OR Create Account */}
       <div
         role="tablist"
         aria-label="Account access mode"
@@ -133,23 +227,23 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "login"}
+          aria-selected={mode === "login" && !otpPendingEmail}
           onClick={() => switchMode("login")}
           className={`rounded-md px-3 py-2 font-machina text-sm font-bold tracking-tight transition-colors ${
-            mode === "login"
+            mode === "login" && !otpPendingEmail
               ? "bg-(--accent-solid) text-(--accent-ink)"
               : "text-(--text-primary) hover:bg-(--bg-subtle)"
           }`}
         >
-          Sign In
+          Login
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "signup"}
+          aria-selected={mode === "signup" || Boolean(otpPendingEmail)}
           onClick={() => switchMode("signup")}
           className={`rounded-md px-3 py-2 font-machina text-sm font-bold tracking-tight transition-colors ${
-            mode === "signup"
+            mode === "signup" || Boolean(otpPendingEmail)
               ? "bg-(--accent-solid) text-(--accent-ink)"
               : "text-(--text-primary) hover:bg-(--bg-subtle)"
           }`}
@@ -158,17 +252,116 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         </button>
       </div>
 
-      {mode === "login" ? (
+      {notice && (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-2.5 rounded-lg border border-(--border-strong) bg-(--accent-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--text-primary)"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-(--accent)" />
+          <span>{notice}</span>
+        </div>
+      )}
+
+      {otpPendingEmail ? (
+        <>
+          <div className="space-y-1.5">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
+              Email OTP Verification
+            </p>
+            <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
+              Confirm your email code
+            </h2>
+            <p className="font-manrope text-sm font-light text-(--text-secondary)">
+              Once verified, you will be redirected cleanly to the Login screen.
+            </p>
+          </div>
+
+          <form onSubmit={handleOtpSubmit} noValidate className="mt-6 space-y-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="vault-otp-code"
+                className="block text-xs font-medium text-(--text-secondary)"
+              >
+                Email verification OTP code
+              </label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
+                <input
+                  id="vault-otp-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={8}
+                  placeholder="Enter 6-digit OTP"
+                  value={otpToken}
+                  onChange={(e) => {
+                    setOtpToken(e.target.value);
+                    if (errors.otp || errors.form) {
+                      setErrors({});
+                    }
+                  }}
+                  className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 font-mono text-sm tracking-[0.22em] text-(--text-primary) placeholder:tracking-normal placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
+                />
+              </div>
+              {errors.otp && (
+                <p role="alert" className="text-xs text-(--danger)">
+                  {errors.otp}
+                </p>
+              )}
+            </div>
+
+            {errors.form && (
+              <p
+                role="alert"
+                className="rounded-lg border border-(--danger)/35 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
+              >
+                {errors.form}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
+            >
+              <span>
+                {isSubmitting ? "Verifying OTP…" : "Verify OTP & Proceed to Login"}
+              </span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+
+            <div className="flex items-center justify-between pt-2 text-xs">
+              <button
+                type="button"
+                onClick={() => void handleResendOtp()}
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-1.5 font-medium text-(--accent) hover:underline"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+                <span>Resend OTP Email</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchMode("login")}
+                className="font-medium text-(--text-secondary) hover:text-(--text-primary)"
+              >
+                Go to Login
+              </button>
+            </div>
+          </form>
+        </>
+      ) : mode === "login" ? (
         <>
           <div className="space-y-1.5">
             <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
               Client Access
             </p>
             <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
-              Sign in to ledger
+              Login to ledger
             </h2>
             <p className="font-manrope text-sm font-light text-(--text-secondary)">
-              Access requires an existing registered account.
+              Access requires a verified registered account.
             </p>
           </div>
 
@@ -265,34 +458,24 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 className="rounded-lg border border-(--danger)/35 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
               >
                 <p>{errors.form}</p>
-                {errors.form.toLowerCase().includes("create an account") && (
+                {showVerifyActionForEmail && (
                   <button
                     type="button"
-                    onClick={() => switchMode("signup")}
+                    onClick={() => void handleResendOtp()}
                     className="mt-1.5 font-semibold text-(--text-primary) underline underline-offset-4"
                   >
-                    Switch to Create Account
+                    Resend & Verify Email OTP
                   </button>
                 )}
               </div>
             )}
-
-            <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-xs text-(--text-secondary) select-none">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-(--accent-solid)"
-              />
-              <span>Keep session active across restarts</span>
-            </label>
 
             <button
               type="submit"
               disabled={isSubmitting}
               className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
             >
-              <span>{isSubmitting ? "Verifying…" : "Sign In"}</span>
+              <span>{isSubmitting ? "Authenticating…" : "Login"}</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </form>
@@ -352,7 +535,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 htmlFor="vault-signup-email"
                 className="block text-xs font-medium text-(--text-secondary)"
               >
-                Email address
+                Email address (OTP sent for verification)
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -441,7 +624,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                     onClick={() => switchMode("login")}
                     className="mt-1.5 font-semibold text-(--text-primary) underline underline-offset-4"
                   >
-                    Switch to Sign In
+                    Switch to Login
                   </button>
                 )}
               </div>

@@ -267,7 +267,7 @@ export function SheryiansFooter() {
             <ul className="space-y-3 text-sm font-light text-(--text-secondary)">
               {[
                 { label: "Home", to: "/" },
-                { label: "Sign In", to: "/login" },
+                { label: "Login", to: "/login" },
                 { label: "Create Account", to: "/signup" },
                 { label: "Vault Loader", to: "/loader" },
               ].map((item) => (

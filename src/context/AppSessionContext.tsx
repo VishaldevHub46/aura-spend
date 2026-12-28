@@ -2,19 +2,16 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { z } from "zod";
 import { EXPENSE_CATEGORIES } from "../lib/validation";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import {
-  computeSessionSignature,
-  derivePasswordHash,
-  generateShortVaultAlias,
-  generateVaultId,
-  hashAccountIdentifier,
-  timingSafeEqualHex,
-  verifyPasswordHash,
+  deriveConfidentialAlias,
+  fallbackAliasFromUid,
 } from "../lib/vaultCrypto";
 import {
   AppSessionContext,
@@ -25,74 +22,56 @@ import {
   type DashboardPreferences,
   type ExpenseCategory,
   type ExpenseEntry,
+  type SignupActionResult,
   type UserProfile,
 } from "./sessionStore";
 
-const LEGACY_SESSION_KEY = "auraspend_session_v1";
-const LEGACY_ACCOUNTS_KEY = "auraspend_accounts_v1";
-const LEGACY_V2_SESSION_KEY = "auraspend_session_v2";
-const LEGACY_V2_ACCOUNTS_KEY = "auraspend_accounts_v2";
-const SESSION_KEY = "auraspend_vault_session_v3";
-const ACCOUNTS_KEY = "auraspend_vault_accounts_v3";
-const EXPENSES_KEY = "auraspend_expenses_v1";
+const LEGACY_KEYS = [
+  "auraspend_session_v1",
+  "auraspend_accounts_v1",
+  "auraspend_session_v2",
+  "auraspend_accounts_v2",
+  "auraspend_vault_session_v3",
+  "auraspend_vault_accounts_v3",
+];
+
 const THEME_KEY = "auraspend_theme_v1";
-const PREFS_KEY = "auraspend_prefs_v1";
 
-const MAX_FAILED_ATTEMPTS = 5;
-const LOCKOUT_MS = 30_000;
-const SESSION_TTL_REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
-const SESSION_TTL_SHORT_MS = 12 * 60 * 60 * 1000;
+const INITIAL_EXPENSES_SEED: Array<Omit<ExpenseEntry, "id">> = [
+  {
+    title: "Residence Lease & Fiber",
+    merchant: "Oberoi Residency",
+    category: "Housing & Retainers",
+    amount: 24500,
+    dateLabel: "Today, 09:30",
+  },
+  {
+    title: "Cloud Infrastructure",
+    merchant: "Vercel + Supabase",
+    category: "Cloud & Subscriptions",
+    amount: 4290,
+    dateLabel: "Yesterday",
+  },
+  {
+    title: "Chef's Table & Lounge",
+    merchant: "Bombay Canteen",
+    category: "Private Dining & Travel",
+    amount: 6450,
+    dateLabel: "2 days ago",
+  },
+  {
+    title: "Concierge Dry Cleaning",
+    merchant: "Atelier Care",
+    category: "Lifestyle & Concierge",
+    amount: 2180,
+    dateLabel: "4 days ago",
+  },
+];
 
-interface StoredSessionEnvelope {
-  vaultId: string;
-  alias: string;
-  issuedAt: number;
-  expiresAt: number;
-  signature: string;
-}
-
-interface StoredVaultAccount {
-  vaultId: string;
-  alias: string;
-  emailHash: string;
-  saltHex: string;
-  passwordHashHex: string;
-  failedAttempts: number;
-  lockedUntil: number;
-  createdAt: number;
-}
-
-const storedSessionEnvelopeSchema = z.object({
-  vaultId: z.string().min(4),
-  alias: z.string().min(2).max(8),
-  issuedAt: z.number(),
-  expiresAt: z.number(),
-  signature: z.string().min(32),
-});
-
-const storedAccountsV3Schema = z.array(
-  z.object({
-    vaultId: z.string(),
-    alias: z.string().min(2).max(8),
-    emailHash: z.string().min(32),
-    saltHex: z.string().min(16),
-    passwordHashHex: z.string().min(32),
-    failedAttempts: z.number().default(0),
-    lockedUntil: z.number().default(0),
-    createdAt: z.number(),
-  })
-);
-
-const storedExpenseSchema = z.array(
-  z.object({
-    id: z.string(),
-    title: z.string(),
-    merchant: z.string(),
-    category: z.enum(EXPENSE_CATEGORIES),
-    amount: z.number(),
-    dateLabel: z.string(),
-  })
-);
+const GUEST_PROFILE: UserProfile = {
+  vaultId: "vlt_guest",
+  alias: "V-00",
+};
 
 const storedPreferencesSchema = z.object({
   currency: z.enum(["INR", "USD", "EUR", "GBP"]),
@@ -118,127 +97,6 @@ const storedPreferencesSchema = z.object({
   showLiveSimulator: z.boolean(),
 });
 
-const INITIAL_EXPENSES: ExpenseEntry[] = [
-  {
-    id: "exp-1",
-    title: "Residence Lease & Fiber",
-    merchant: "Oberoi Residency",
-    category: "Housing & Retainers",
-    amount: 24500,
-    dateLabel: "Today, 09:30",
-  },
-  {
-    id: "exp-2",
-    title: "Cloud Infrastructure",
-    merchant: "Vercel + Supabase",
-    category: "Cloud & Subscriptions",
-    amount: 4290,
-    dateLabel: "Yesterday",
-  },
-  {
-    id: "exp-3",
-    title: "Chef's Table & Lounge",
-    merchant: "Bombay Canteen",
-    category: "Private Dining & Travel",
-    amount: 6450,
-    dateLabel: "2 days ago",
-  },
-  {
-    id: "exp-4",
-    title: "Concierge Dry Cleaning",
-    merchant: "Atelier Care",
-    category: "Lifestyle & Concierge",
-    amount: 2180,
-    dateLabel: "4 days ago",
-  },
-];
-
-const GUEST_PROFILE: UserProfile = {
-  vaultId: "vlt_guest",
-  alias: "V-00",
-};
-
-function clearPriorStorageVersions(): void {
-  try {
-    [
-      LEGACY_SESSION_KEY,
-      LEGACY_ACCOUNTS_KEY,
-      LEGACY_V2_SESSION_KEY,
-      LEGACY_V2_ACCOUNTS_KEY,
-    ].forEach((k) => {
-      window.localStorage.removeItem(k);
-      window.sessionStorage.removeItem(k);
-    });
-  } catch {
-    // Ignore storage access errors cleanly
-  }
-}
-
-function readStoredSessionSync(): {
-  isAuthenticated: boolean;
-  user: UserProfile;
-  envelope: StoredSessionEnvelope | null;
-} {
-  clearPriorStorageVersions();
-
-  try {
-    const raw =
-      window.localStorage.getItem(SESSION_KEY) ??
-      window.sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return { isAuthenticated: false, user: GUEST_PROFILE, envelope: null };
-    }
-
-    const parsed = storedSessionEnvelopeSchema.safeParse(JSON.parse(raw));
-    if (!parsed.success || parsed.data.expiresAt <= Date.now()) {
-      window.localStorage.removeItem(SESSION_KEY);
-      window.sessionStorage.removeItem(SESSION_KEY);
-      return { isAuthenticated: false, user: GUEST_PROFILE, envelope: null };
-    }
-
-    return {
-      isAuthenticated: true,
-      user: {
-        vaultId: parsed.data.vaultId,
-        alias: parsed.data.alias,
-      },
-      envelope: parsed.data,
-    };
-  } catch {
-    return { isAuthenticated: false, user: GUEST_PROFILE, envelope: null };
-  }
-}
-
-function readStoredAccounts(): StoredVaultAccount[] {
-  try {
-    const raw = window.localStorage.getItem(ACCOUNTS_KEY);
-    if (!raw) return [];
-    const parsed = storedAccountsV3Schema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeStoredAccounts(accounts: StoredVaultAccount[]): void {
-  try {
-    window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-  } catch {
-    // Ignore storage quota errors cleanly
-  }
-}
-
-function readStoredExpenses(): ExpenseEntry[] {
-  try {
-    const raw = window.localStorage.getItem(EXPENSES_KEY);
-    if (!raw) return INITIAL_EXPENSES;
-    const parsed = storedExpenseSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : INITIAL_EXPENSES;
-  } catch {
-    return INITIAL_EXPENSES;
-  }
-}
-
 function readStoredTheme(): "light" | "dark" {
   try {
     const raw = window.localStorage.getItem(THEME_KEY);
@@ -248,314 +106,400 @@ function readStoredTheme(): "light" | "dark" {
   }
 }
 
-function readStoredPreferences(): DashboardPreferences {
+function clearLegacyLocalStorage(): void {
   try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
-    if (!raw) return DEFAULT_DASHBOARD_PREFERENCES;
-    const parsed = storedPreferencesSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : DEFAULT_DASHBOARD_PREFERENCES;
+    LEGACY_KEYS.forEach((key) => {
+      window.localStorage.removeItem(key);
+      window.sessionStorage.removeItem(key);
+    });
   } catch {
-    return DEFAULT_DASHBOARD_PREFERENCES;
+    // Ignore storage access errors cleanly
   }
 }
 
+interface SupabaseExpenseRow {
+  id: string;
+  title: string;
+  merchant: string;
+  category: string;
+  amount: number;
+  date_label: string;
+}
+
 /**
- * Self-contained strict Vault authentication provider:
- * - No external Google Auth widgets
- * - Mandatory Create Account step before Sign In succeeds
- * - PBKDF2-SHA256 salted credential storage + short confidential post-login aliases
+ * Serverless Supabase Auth & RLS-backed Ledger Provider.
+ * - Uses Supabase Auth for registration, Email OTP verification, and Login sessions.
+ * - Persists expenses and user preferences per user_id in Supabase Postgres via RLS.
+ * - Never leaks user email, Gmail, or display name in state or UI.
  */
 export function AppSessionProvider({ children }: { children: ReactNode }) {
-  const initial = useMemo(() => readStoredSessionSync(), []);
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    initial.isAuthenticated
-  );
-  const [user, setUser] = useState<UserProfile>(initial.user);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthLoading, setIsAuthLoading] = useState(() => Boolean(supabase));
+  const [user, setUser] = useState<UserProfile>(GUEST_PROFILE);
   const [colorMode, setColorMode] = useState<"light" | "dark">(() =>
     readStoredTheme()
   );
-  const [expenses, setExpenses] = useState<ExpenseEntry[]>(() =>
-    readStoredExpenses()
-  );
-  const [preferences, setPreferences] = useState<DashboardPreferences>(() =>
-    readStoredPreferences()
+  const [expenses, setExpenses] = useState<ExpenseEntry[]>([]);
+  const [preferences, setPreferences] = useState<DashboardPreferences>(
+    DEFAULT_DASHBOARD_PREFERENCES
   );
   const [isQuickAddOpen, setQuickAddOpen] = useState(false);
+  const suppressSessionSyncRef = useRef(false);
 
   useEffect(() => {
-    const env = initial.envelope;
-    if (!env) return;
-
-    let cancelled = false;
-    const verify = async () => {
-      try {
-        const expected = await computeSessionSignature({
-          vaultId: env.vaultId,
-          alias: env.alias,
-          issuedAt: env.issuedAt,
-          expiresAt: env.expiresAt,
-        });
-        const accounts = readStoredAccounts();
-        const accountExists = accounts.some(
-          (acc) => acc.vaultId === env.vaultId
-        );
-        if (
-          !cancelled &&
-          (!timingSafeEqualHex(env.signature, expected) || !accountExists)
-        ) {
-          window.localStorage.removeItem(SESSION_KEY);
-          window.sessionStorage.removeItem(SESSION_KEY);
-          setIsAuthenticated(false);
-          setUser(GUEST_PROFILE);
-        }
-      } catch {
-        if (!cancelled) {
-          setIsAuthenticated(false);
-          setUser(GUEST_PROFILE);
-        }
-      }
-    };
-
-    void verify();
-    return () => {
-      cancelled = true;
-    };
-  }, [initial.envelope]);
+    clearLegacyLocalStorage();
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", colorMode);
     try {
       window.localStorage.setItem(THEME_KEY, colorMode);
     } catch {
-      // Ignore storage quota errors cleanly
+      // Ignore storage errors cleanly
     }
   }, [colorMode]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses));
-    } catch {
-      // Ignore storage quota errors cleanly
-    }
-  }, [expenses]);
+  const hydrateUserWorkspace = useCallback(async (uid: string) => {
+    if (!supabase) return;
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(PREFS_KEY, JSON.stringify(preferences));
-    } catch {
-      // Ignore storage quota errors cleanly
-    }
-  }, [preferences]);
+    const alias = await deriveConfidentialAlias(uid).catch(() =>
+      fallbackAliasFromUid(uid)
+    );
+    setUser({ vaultId: uid, alias });
+    setIsAuthenticated(true);
 
-  const establishOpaqueSession = useCallback(
-    async (account: StoredVaultAccount, rememberMe = true) => {
-      const issuedAt = Date.now();
-      const expiresAt =
-        issuedAt +
-        (rememberMe ? SESSION_TTL_REMEMBER_MS : SESSION_TTL_SHORT_MS);
-      const signature = await computeSessionSignature({
-        vaultId: account.vaultId,
-        alias: account.alias,
-        issuedAt,
-        expiresAt,
-      });
+    // Load RLS-scoped expenses
+    const { data: rows, error: expError } = await supabase
+      .from("expenses")
+      .select("id,title,merchant,category,amount,date_label")
+      .eq("user_id", uid)
+      .order("created_at", { ascending: false });
 
-      const envelope: StoredSessionEnvelope = {
-        vaultId: account.vaultId,
-        alias: account.alias,
-        issuedAt,
-        expiresAt,
-        signature,
-      };
+    if (!expError && Array.isArray(rows)) {
+      if (rows.length === 0) {
+        const seedPayload = INITIAL_EXPENSES_SEED.map((item) => ({
+          user_id: uid,
+          title: item.title,
+          merchant: item.merchant,
+          category: item.category,
+          amount: item.amount,
+          date_label: item.dateLabel,
+        }));
+        const { data: inserted } = await supabase
+          .from("expenses")
+          .insert(seedPayload)
+          .select("id,title,merchant,category,amount,date_label");
 
-      const serialized = JSON.stringify(envelope);
-      try {
-        if (rememberMe) {
-          window.localStorage.setItem(SESSION_KEY, serialized);
-          window.sessionStorage.removeItem(SESSION_KEY);
-        } else {
-          window.sessionStorage.setItem(SESSION_KEY, serialized);
-          window.localStorage.removeItem(SESSION_KEY);
-        }
-      } catch {
-        // Ignore storage quota errors cleanly
+        const finalRows = (inserted ?? []) as SupabaseExpenseRow[];
+        setExpenses(
+          finalRows.map((r) => ({
+            id: r.id,
+            title: r.title,
+            merchant: r.merchant,
+            category: EXPENSE_CATEGORIES.includes(r.category as ExpenseCategory)
+              ? (r.category as ExpenseCategory)
+              : "Private Dining & Travel",
+            amount: r.amount,
+            dateLabel: r.date_label,
+          }))
+        );
+      } else {
+        setExpenses(
+          (rows as SupabaseExpenseRow[]).map((r) => ({
+            id: r.id,
+            title: r.title,
+            merchant: r.merchant,
+            category: EXPENSE_CATEGORIES.includes(r.category as ExpenseCategory)
+              ? (r.category as ExpenseCategory)
+              : "Private Dining & Travel",
+            amount: r.amount,
+            dateLabel: r.date_label,
+          }))
+        );
       }
+    }
 
-      setUser({
-        vaultId: account.vaultId,
-        alias: account.alias,
-      });
-      setIsAuthenticated(true);
-    },
-    []
-  );
+    // Load RLS-scoped preferences
+    const { data: prefRow } = await supabase
+      .from("user_preferences")
+      .select("preferences")
+      .eq("user_id", uid)
+      .maybeSingle();
+
+    if (prefRow?.preferences) {
+      const parsed = storedPreferencesSchema.safeParse(prefRow.preferences);
+      if (parsed.success) {
+        setPreferences(parsed.data);
+        return;
+      }
+    }
+    setPreferences(DEFAULT_DASHBOARD_PREFERENCES);
+  }, []);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) {
+      return;
+    }
+
+    let active = true;
+
+    const bootstrapSession = async () => {
+      try {
+        const { data } = await client.auth.getSession();
+        if (!active) return;
+        const sessionUser = data.session?.user;
+        if (sessionUser && !suppressSessionSyncRef.current) {
+          await hydrateUserWorkspace(sessionUser.id);
+        } else {
+          setIsAuthenticated(false);
+          setUser(GUEST_PROFILE);
+          setExpenses([]);
+        }
+      } finally {
+        if (active) setIsAuthLoading(false);
+      }
+    };
+
+    void bootstrapSession();
+
+    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+      if (!active || suppressSessionSyncRef.current) return;
+      if (session?.user) {
+        void hydrateUserWorkspace(session.user.id);
+      } else {
+        setIsAuthenticated(false);
+        setUser(GUEST_PROFILE);
+        setExpenses([]);
+        setQuickAddOpen(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [hydrateUserWorkspace]);
 
   const toggleColorMode = useCallback(() => {
     setColorMode((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 
+  const persistPreferencesToSupabase = useCallback(
+    (nextPrefs: DashboardPreferences) => {
+      if (!supabase || !isAuthenticated || user.vaultId === "vlt_guest") return;
+      void supabase.from("user_preferences").upsert(
+        {
+          user_id: user.vaultId,
+          preferences: nextPrefs,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      );
+    },
+    [isAuthenticated, user.vaultId]
+  );
+
   const updatePreferences = useCallback(
     (patch: Partial<DashboardPreferences>) => {
-      setPreferences((prev) => ({
-        ...prev,
-        ...patch,
-      }));
+      setPreferences((prev) => {
+        const next = { ...prev, ...patch };
+        persistPreferencesToSupabase(next);
+        return next;
+      });
     },
-    []
+    [persistPreferencesToSupabase]
   );
 
   const updateCategoryCap = useCallback(
     (category: ExpenseCategory, cap: number) => {
-      setPreferences((prev) => ({
-        ...prev,
-        categoryCaps: {
-          ...prev.categoryCaps,
-          [category]: Math.max(1000, Math.round(cap)),
-        },
-      }));
+      setPreferences((prev) => {
+        const next: DashboardPreferences = {
+          ...prev,
+          categoryCaps: {
+            ...prev.categoryCaps,
+            [category]: Math.max(1000, Math.round(cap)),
+          },
+        };
+        persistPreferencesToSupabase(next);
+        return next;
+      });
+    },
+    [persistPreferencesToSupabase]
+  );
+
+  const resetPreferences = useCallback(() => {
+    const next: DashboardPreferences = {
+      ...DEFAULT_DASHBOARD_PREFERENCES,
+      categoryCaps: { ...DEFAULT_CATEGORY_CAPS },
+    };
+    setPreferences(next);
+    persistPreferencesToSupabase(next);
+  }, [persistPreferencesToSupabase]);
+
+  const signup = useCallback(
+    async (email: string, password: string): Promise<SignupActionResult> => {
+      if (!isSupabaseConfigured || !supabase) {
+        return {
+          ok: false,
+          error:
+            "Authentication environment variables are missing in .env.local.",
+        };
+      }
+
+      const cleanEmail = email.trim().toLowerCase();
+      suppressSessionSyncRef.current = true;
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/login`,
+          },
+        });
+
+        if (error) {
+          return { ok: false, error: error.message };
+        }
+
+        // Supabase returns empty identities when email already exists under enumeration protection
+        if (
+          data.user &&
+          Array.isArray(data.user.identities) &&
+          data.user.identities.length === 0
+        ) {
+          return {
+            ok: false,
+            error: "An account already exists for this email. Please Login.",
+          };
+        }
+
+        // Force explicit Login afterwards even if Supabase issued an immediate session
+        if (data.session) {
+          await supabase.auth.signOut();
+          setIsAuthenticated(false);
+          setUser(GUEST_PROFILE);
+          return { ok: true, requiresOtp: false };
+        }
+
+        return { ok: true, requiresOtp: true };
+      } catch {
+        return {
+          ok: false,
+          error: "Unable to create account. Check connection and try again.",
+        };
+      } finally {
+        suppressSessionSyncRef.current = false;
+      }
     },
     []
   );
 
-  const resetPreferences = useCallback(() => {
-    setPreferences({
-      ...DEFAULT_DASHBOARD_PREFERENCES,
-      categoryCaps: { ...DEFAULT_CATEGORY_CAPS },
-    });
-  }, []);
+  const verifySignupOtp = useCallback(
+    async (email: string, token: string): Promise<AuthActionResult> => {
+      if (!supabase) {
+        return {
+          ok: false,
+          error: "Authentication service is not configured.",
+        };
+      }
 
-  const signup = useCallback(
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanToken = token.trim();
+      suppressSessionSyncRef.current = true;
+      try {
+        const { error } = await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token: cleanToken,
+          type: "signup",
+        });
+
+        if (error) {
+          return { ok: false, error: error.message };
+        }
+
+        // User asked to redirect to the Login credential screen after signup verification
+        await supabase.auth.signOut();
+        setIsAuthenticated(false);
+        setUser(GUEST_PROFILE);
+        return { ok: true };
+      } catch {
+        return { ok: false, error: "OTP verification failed. Try again." };
+      } finally {
+        suppressSessionSyncRef.current = false;
+      }
+    },
+    []
+  );
+
+  const resendSignupOtp = useCallback(
+    async (email: string): Promise<AuthActionResult> => {
+      if (!supabase) {
+        return {
+          ok: false,
+          error: "Authentication service is not configured.",
+        };
+      }
+
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim().toLowerCase(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/login`,
+        },
+      });
+
+      if (error) {
+        return { ok: false, error: error.message };
+      }
+      return { ok: true };
+    },
+    []
+  );
+
+  const loginWithPassword = useCallback(
     async (email: string, password: string): Promise<AuthActionResult> => {
-      try {
-        const emailHash = await hashAccountIdentifier(email);
-        const accounts = readStoredAccounts();
-
-        const alreadyExists = accounts.some((acc) =>
-          timingSafeEqualHex(acc.emailHash, emailHash)
-        );
-        if (alreadyExists) {
-          return {
-            ok: false,
-            error: "An account already exists for this email. Use Sign In.",
-          };
-        }
-
-        const { saltHex, hashHex } = await derivePasswordHash(password);
-        const newAccount: StoredVaultAccount = {
-          vaultId: generateVaultId(),
-          alias: generateShortVaultAlias(),
-          emailHash,
-          saltHex,
-          passwordHashHex: hashHex,
-          failedAttempts: 0,
-          lockedUntil: 0,
-          createdAt: Date.now(),
-        };
-
-        writeStoredAccounts([...accounts, newAccount]);
-        await establishOpaqueSession(newAccount, true);
-        return { ok: true };
-      } catch {
+      if (!isSupabaseConfigured || !supabase) {
         return {
           ok: false,
-          error: "Unable to complete registration.",
+          error:
+            "Authentication environment variables are missing in .env.local.",
         };
       }
-    },
-    [establishOpaqueSession]
-  );
 
-  const authenticateWithRegistered = useCallback(
-    async (
-      email: string,
-      password: string,
-      rememberMe = true
-    ): Promise<AuthActionResult> => {
-      try {
-        const emailHash = await hashAccountIdentifier(email);
-        const accounts = readStoredAccounts();
-        const idx = accounts.findIndex((acc) =>
-          timingSafeEqualHex(acc.emailHash, emailHash)
-        );
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-        // Strict guarantee: unregistered accounts cannot log in
-        if (idx === -1) {
-          return {
-            ok: false,
-            error: "Account not registered. Create an account first.",
-          };
-        }
-
-        const match = accounts[idx]!;
-        if (match.lockedUntil > Date.now()) {
-          const secondsLeft = Math.ceil((match.lockedUntil - Date.now()) / 1000);
-          return {
-            ok: false,
-            error: `Too many invalid attempts. Retry in ${secondsLeft}s.`,
-          };
-        }
-
-        const valid = await verifyPasswordHash(
-          password,
-          match.saltHex,
-          match.passwordHashHex
-        );
-
-        if (!valid) {
-          const nextAttempts = (match.failedAttempts ?? 0) + 1;
-          const nextLockedUntil =
-            nextAttempts >= MAX_FAILED_ATTEMPTS ? Date.now() + LOCKOUT_MS : 0;
-          const updated = [...accounts];
-          updated[idx] = {
-            ...match,
-            failedAttempts:
-              nextAttempts >= MAX_FAILED_ATTEMPTS ? 0 : nextAttempts,
-            lockedUntil: nextLockedUntil,
-          };
-          writeStoredAccounts(updated);
-
-          if (nextLockedUntil > 0) {
-            return {
-              ok: false,
-              error: "Too many invalid password attempts. Locked for 30s.",
-            };
-          }
-          return {
-            ok: false,
-            error: "Invalid credentials. Check your email and password.",
-          };
-        }
-
-        const updated = [...accounts];
-        const refreshed: StoredVaultAccount = {
-          ...match,
-          failedAttempts: 0,
-          lockedUntil: 0,
-        };
-        updated[idx] = refreshed;
-        writeStoredAccounts(updated);
-
-        await establishOpaqueSession(refreshed, rememberMe);
-        return { ok: true };
-      } catch {
+      if (error) {
+        const unconfirmed = error.message
+          .toLowerCase()
+          .includes("email not confirmed");
         return {
           ok: false,
-          error: "Authentication verification failed. Try again.",
+          error: unconfirmed
+            ? "Account email is not verified yet. Enter the OTP sent to your email."
+            : error.message,
+          unconfirmed,
         };
       }
+
+      if (data.user) {
+        await hydrateUserWorkspace(data.user.id);
+      }
+      return { ok: true };
     },
-    [establishOpaqueSession]
+    [hydrateUserWorkspace]
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
     setIsAuthenticated(false);
     setQuickAddOpen(false);
     setUser(GUEST_PROFILE);
-    try {
-      window.localStorage.removeItem(SESSION_KEY);
-      window.sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      // Ignore storage quota errors cleanly
+    setExpenses([]);
+    if (supabase) {
+      await supabase.auth.signOut();
     }
   }, []);
 
@@ -579,19 +523,59 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
 
   const addExpense = useCallback(
     (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => {
-      const next: ExpenseEntry = {
+      const tempId = `exp-${Date.now()}`;
+      const newEntry: ExpenseEntry = {
         ...entry,
-        id: `exp-${Date.now()}`,
+        id: tempId,
         dateLabel: "Just now",
       };
-      setExpenses((prev) => [next, ...prev]);
+      setExpenses((prev) => [newEntry, ...prev]);
+
+      if (supabase && isAuthenticated && user.vaultId !== "vlt_guest") {
+        void supabase
+          .from("expenses")
+          .insert({
+            user_id: user.vaultId,
+            title: newEntry.title,
+            merchant: newEntry.merchant,
+            category: newEntry.category,
+            amount: newEntry.amount,
+            date_label: newEntry.dateLabel,
+          })
+          .select("id")
+          .single()
+          .then(({ data }) => {
+            if (data?.id) {
+              setExpenses((prev) =>
+                prev.map((item) =>
+                  item.id === tempId ? { ...item, id: data.id } : item
+                )
+              );
+            }
+          });
+      }
     },
-    []
+    [isAuthenticated, user.vaultId]
   );
 
-  const removeExpense = useCallback((id: string) => {
-    setExpenses((prev) => prev.filter((item) => item.id !== id));
-  }, []);
+  const removeExpense = useCallback(
+    (id: string) => {
+      setExpenses((prev) => prev.filter((item) => item.id !== id));
+      if (
+        supabase &&
+        isAuthenticated &&
+        user.vaultId !== "vlt_guest" &&
+        !id.startsWith("exp-")
+      ) {
+        void supabase
+          .from("expenses")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", user.vaultId);
+      }
+    },
+    [isAuthenticated, user.vaultId]
+  );
 
   const totalSpent = useMemo(
     () => expenses.reduce((sum, item) => sum + item.amount, 0),
@@ -604,6 +588,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppSessionContextValue>(
     () => ({
       isAuthenticated,
+      isAuthLoading,
       user,
       colorMode,
       monthlyBudget,
@@ -619,13 +604,16 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       setQuickAddOpen,
       toggleColorMode,
       signup,
-      authenticateWithRegistered,
+      verifySignupOtp,
+      resendSignupOtp,
+      loginWithPassword,
       logout,
       addExpense,
       removeExpense,
     }),
     [
       isAuthenticated,
+      isAuthLoading,
       user,
       colorMode,
       monthlyBudget,
@@ -640,7 +628,9 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       isQuickAddOpen,
       toggleColorMode,
       signup,
-      authenticateWithRegistered,
+      verifySignupOtp,
+      resendSignupOtp,
+      loginWithPassword,
       logout,
       addExpense,
       removeExpense,

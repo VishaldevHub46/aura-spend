@@ -3,12 +3,16 @@ import { Navigate } from "react-router";
 import { useAppSession } from "../context/sessionStore";
 
 /**
- * Prevents unauthenticated visitors from viewing internal workspace routes.
+ * Prevents unauthenticated visitors from viewing internal workspace routes
+ * while waiting cleanly for initial Supabase session restoration on page refresh.
  */
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAppSession();
+  const { isAuthenticated, isAuthLoading } = useAppSession();
+  if (isAuthLoading) {
+    return null;
+  }
   if (!isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
   return <>{children}</>;
 }
