@@ -433,14 +433,14 @@ export function Header({
                     <Link
                       to="/login"
                       onClick={() => setMobileOpenPath(null)}
-                      className="flex items-center justify-center rounded-lg border border-(--border-strong) px-4 py-2 font-machina text-sm font-bold text-(--text-primary)"
+                      className="flex items-center justify-center rounded-lg border border-(--border-strong) px-2.5 py-2 font-machina text-[13px] font-bold whitespace-nowrap text-(--text-primary)"
                     >
                       Login
                     </Link>
                     <Link
                       to="/signup"
                       onClick={() => setMobileOpenPath(null)}
-                      className="flex items-center justify-center rounded-lg bg-(--accent-solid) px-4 py-2 font-machina text-sm font-bold text-(--accent-ink)"
+                      className="flex items-center justify-center rounded-lg bg-(--accent-solid) px-2.5 py-2 font-machina text-[13px] font-bold whitespace-nowrap text-(--accent-ink)"
                     >
                       Create Account
                     </Link>

@@ -19,7 +19,7 @@ const Login = () => {
               <span>AuraSpend · Private Ledger</span>
             </div>
 
-            <h1 className="font-machina text-[40px] leading-[44px] font-normal tracking-[-1px] text-(--text-primary) sm:text-[56px] sm:leading-[60px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
+            <h1 className="font-machina text-[40px] leading-11 font-normal tracking-[-1px] text-(--text-primary) sm:text-[56px] sm:leading-15 lg:text-[77px] lg:leading-20.5 lg:tracking-[-1.92px]">
               <SmoothKineticLine text="Command every" delay={0.05} />
               <br />
               <SmoothKineticLine
@@ -29,7 +29,7 @@ const Login = () => {
               />
             </h1>
 
-            <p className="font-manrope text-[26px] leading-[32px] font-light text-(--text-secondary) sm:text-[38px] sm:leading-[42px] lg:text-[61px] lg:leading-[61px]">
+            <p className="font-manrope text-[26px] leading-8 font-light text-(--text-secondary) sm:text-[38px] sm:leading-10 lg:text-[61px] lg:leading-15.25">
               <SmoothKineticLine
                 text="Track. Cap. Forecast."
                 accentWord="Forecast"

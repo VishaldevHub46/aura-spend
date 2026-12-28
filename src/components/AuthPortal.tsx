@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
+  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Eye,
@@ -18,10 +19,67 @@ interface AuthPortalProps {
   initialMode: "login" | "signup";
 }
 
+const DOMAIN_TYPO_SUGGESTIONS: Record<string, string> = {
+  "gmai.com": "gmail.com",
+  "gmial.com": "gmail.com",
+  "gmal.com": "gmail.com",
+  "gnail.com": "gmail.com",
+  "gmail.co": "gmail.com",
+  "yaho.com": "yahoo.com",
+  "yahooo.com": "yahoo.com",
+  "outlok.com": "outlook.com",
+  "hotmal.com": "hotmail.com",
+};
+
+function getSuggestedEmail(rawEmail: string): string | null {
+  const trimmed = rawEmail.trim().toLowerCase();
+  const atIndex = trimmed.lastIndexOf("@");
+  if (atIndex <= 0) return null;
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  const fix = DOMAIN_TYPO_SUGGESTIONS[domain];
+  return fix ? `${local}@${fix}` : null;
+}
+
+/**
+ * Masks the middle of an email address with asterisks while keeping the initial
+ * characters and trailing characters/domain recognizable (e.g. "vi******03@gmail.com").
+ */
+function maskEmailAddress(email: string): string {
+  const clean = email.trim();
+  const atIdx = clean.indexOf("@");
+  if (atIdx <= 0) return clean;
+  const local = clean.slice(0, atIdx);
+  const domain = clean.slice(atIdx);
+
+  if (local.length <= 2) {
+    return `${local.charAt(0)}*${domain}`;
+  }
+  if (local.length <= 4) {
+    return `${local.charAt(0)}${"*".repeat(local.length - 2)}${local.slice(-1)}${domain}`;
+  }
+  const head = local.slice(0, 2);
+  const tail = local.slice(-2);
+  const maskedCount = Math.min(10, Math.max(3, local.length - 4));
+  return `${head}${"*".repeat(maskedCount)}${tail}${domain}`;
+}
+
+function formatSupabaseAuthError(rawMessage: string): string {
+  const lower = rawMessage.toLowerCase();
+  if (
+    lower.includes("rate limit") ||
+    lower.includes("over_email_send_rate_limit") ||
+    lower.includes("429")
+  ) {
+    return "Email dispatch limit reached briefly on the free tier. Wait a couple of minutes before requesting another verification email.";
+  }
+  return rawMessage;
+}
+
 /**
  * Supabase-backed dual Login / Create Account + Email OTP Verification portal.
- * - New signups send an OTP email via Supabase Auth and verify before returning to Login.
- * - All Sign In wording is standardized to "Login".
+ * - Shows masked recipient email during verification so typos are spotted immediately.
+ * - Clean minimal labels with zero noisy technical hints.
  */
 export function AuthPortal({ initialMode }: AuthPortalProps) {
   const navigate = useNavigate();
@@ -52,6 +110,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [typoFixEmail, setTypoFixEmail] = useState<string | null>(null);
   const [showVerifyActionForEmail, setShowVerifyActionForEmail] = useState<
     string | null
   >(null);
@@ -67,6 +126,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setOtpPendingEmail(null);
     setErrors({});
     setNotice(null);
+    setTypoFixEmail(null);
     setShowVerifyActionForEmail(null);
     setShowPassword(false);
     navigate(nextMode === "login" ? "/login" : "/signup", { replace: true });
@@ -95,6 +155,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
 
     setErrors({});
     setNotice(null);
+    setTypoFixEmail(null);
     setShowVerifyActionForEmail(null);
     setIsSubmitting(true);
     const result = await loginWithPassword(
@@ -104,7 +165,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: result.error });
+      setErrors({ form: formatSupabaseAuthError(result.error) });
       if (result.unconfirmed) {
         setShowVerifyActionForEmail(parsed.data.email);
       }
@@ -142,14 +203,24 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
       return;
     }
 
+    const suggested = getSuggestedEmail(parsed.data.email);
+    if (suggested && typoFixEmail !== parsed.data.email) {
+      setTypoFixEmail(suggested);
+      setErrors({
+        email: `Possible typo detected. Did you mean ${suggested}? Click "Use suggested" or submit again if intentional.`,
+      });
+      return;
+    }
+
     setErrors({});
     setNotice(null);
+    setTypoFixEmail(null);
     setIsSubmitting(true);
     const result = await signup(parsed.data.email, parsed.data.password);
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: result.error });
+      setErrors({ form: formatSupabaseAuthError(result.error) });
       return;
     }
 
@@ -157,13 +228,10 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     if (result.requiresOtp) {
       setOtpPendingEmail(cleanEmail);
       setOtpToken("");
-      setNotice(
-        "A verification OTP has been dispatched to your email. Enter the code below to complete account setup."
-      );
+      setNotice("Verification email sent.");
       return;
     }
 
-    // Redirect back cleanly to the Login credentials form for explicit Login
     setLoginEmail(cleanEmail);
     setLoginPassword("");
     setNotice("Account created. Enter your credentials to Login.");
@@ -186,7 +254,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: result.error });
+      setErrors({ form: formatSupabaseAuthError(result.error) });
       return;
     }
 
@@ -207,13 +275,24 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!res.ok) {
-      setErrors({ form: res.error });
+      setErrors({ form: formatSupabaseAuthError(res.error) });
       return;
     }
     setOtpPendingEmail(targetEmail);
     setShowVerifyActionForEmail(null);
     setErrors({});
-    setNotice("Fresh verification OTP sent to your inbox.");
+    setNotice("Fresh verification email sent.");
+  };
+
+  const handleChangePendingEmail = () => {
+    if (otpPendingEmail) {
+      setSignupEmail(otpPendingEmail);
+    }
+    setOtpPendingEmail(null);
+    setOtpToken("");
+    setErrors({});
+    setNotice(null);
+    navigate("/signup", { replace: true });
   };
 
   return (
@@ -252,7 +331,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         </button>
       </div>
 
-      {notice && (
+      {notice && !otpPendingEmail && (
         <div
           role="status"
           className="mb-5 flex items-start gap-2.5 rounded-lg border border-(--border-strong) bg-(--accent-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--text-primary)"
@@ -266,23 +345,48 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         <>
           <div className="space-y-1.5">
             <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
-              Email OTP Verification
+              Email Verification
             </p>
             <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
-              Confirm your email code
+              Confirm verification code
             </h2>
-            <p className="font-manrope text-sm font-light text-(--text-secondary)">
-              Once verified, you will be redirected cleanly to the Login screen.
-            </p>
           </div>
 
-          <form onSubmit={handleOtpSubmit} noValidate className="mt-6 space-y-4">
+          {/* Masked Email Caution Banner */}
+          <div
+            role="status"
+            className="mt-4 rounded-lg border border-(--border-strong) bg-(--accent-soft) px-3.5 py-3 text-xs leading-relaxed text-(--text-primary)"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-(--accent)" />
+              <div className="space-y-1">
+                <p>
+                  Verification sent to{" "}
+                  <span className="font-mono font-semibold text-(--text-primary)">
+                    {maskEmailAddress(otpPendingEmail)}
+                  </span>
+                </p>
+                <p className="text-(--text-secondary)">
+                  Check this inbox for your 6-digit OTP code (or confirmation link).
+                </p>
+                <button
+                  type="button"
+                  onClick={handleChangePendingEmail}
+                  className="font-semibold text-(--accent) underline underline-offset-4 hover:text-(--text-primary)"
+                >
+                  Wrong email? Edit address
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleOtpSubmit} noValidate className="mt-5 space-y-4">
             <div className="space-y-1.5">
               <label
                 htmlFor="vault-otp-code"
                 className="block text-xs font-medium text-(--text-secondary)"
               >
-                Email verification OTP code
+                Verification OTP
               </label>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -292,7 +396,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   maxLength={8}
-                  placeholder="Enter 6-digit OTP"
+                  placeholder="Enter 6-digit code"
                   value={otpToken}
                   onChange={(e) => {
                     setOtpToken(e.target.value);
@@ -325,28 +429,36 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
               className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
             >
               <span>
-                {isSubmitting ? "Verifying OTP…" : "Verify OTP & Proceed to Login"}
+                {isSubmitting ? "Verifying…" : "Verify & Continue to Login"}
               </span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
 
-            <div className="flex items-center justify-between pt-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
               <button
                 type="button"
                 onClick={() => void handleResendOtp()}
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-1.5 font-medium text-(--accent) hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-(--accent) hover:underline"
               >
                 <RotateCw className="h-3.5 w-3.5" />
-                <span>Resend OTP Email</span>
+                <span>Resend email</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => switchMode("login")}
-                className="font-medium text-(--text-secondary) hover:text-(--text-primary)"
+                onClick={() => {
+                  const verifiedEmail = otpPendingEmail;
+                  setLoginEmail(verifiedEmail);
+                  setOtpPendingEmail(null);
+                  setNotice(
+                    "If you confirmed via email link, enter your password below to Login."
+                  );
+                  navigate("/login", { replace: true });
+                }}
+                className="font-semibold text-(--text-secondary) hover:text-(--text-primary)"
               >
-                Go to Login
+                Confirmed via link? Login
               </button>
             </div>
           </form>
@@ -375,7 +487,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 htmlFor="vault-login-email"
                 className="block text-xs font-medium text-(--text-secondary)"
               >
-                Email address
+                Email
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -418,7 +530,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   id="vault-login-password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  placeholder="Minimum 8 characters"
+                  placeholder="Enter password"
                   value={loginPassword}
                   onChange={(e) => {
                     setLoginPassword(e.target.value);
@@ -464,7 +576,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                     onClick={() => void handleResendOtp()}
                     className="mt-1.5 font-semibold text-(--text-primary) underline underline-offset-4"
                   >
-                    Resend & Verify Email OTP
+                    Enter OTP or Resend ({maskEmailAddress(showVerifyActionForEmail)})
                   </button>
                 )}
               </div>
@@ -490,7 +602,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
               Create private ledger
             </h2>
             <p className="font-manrope text-sm font-light text-(--text-secondary)">
-              Your account details stay strictly confidential.
+              Your details remain private after registration.
             </p>
           </div>
 
@@ -504,7 +616,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 htmlFor="vault-signup-label"
                 className="block text-xs font-medium text-(--text-secondary)"
               >
-                Account reference label
+                Reference label
               </label>
               <div className="relative">
                 <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -535,7 +647,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 htmlFor="vault-signup-email"
                 className="block text-xs font-medium text-(--text-secondary)"
               >
-                Email address (OTP sent for verification)
+                Email
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -547,6 +659,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   value={signupEmail}
                   onChange={(e) => {
                     setSignupEmail(e.target.value);
+                    setTypoFixEmail(null);
                     if (errors.email || errors.form) {
                       setErrors((prev) => ({
                         ...prev,
@@ -559,9 +672,22 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 />
               </div>
               {errors.email && (
-                <p role="alert" className="text-xs text-(--danger)">
-                  {errors.email}
-                </p>
+                <div role="alert" className="space-y-1 text-xs text-(--danger)">
+                  <p>{errors.email}</p>
+                  {typoFixEmail && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSignupEmail(typoFixEmail);
+                        setTypoFixEmail(null);
+                        setErrors((prev) => ({ ...prev, email: undefined }));
+                      }}
+                      className="font-semibold text-(--accent) underline underline-offset-4"
+                    >
+                      Use suggested: {typoFixEmail}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
@@ -570,7 +696,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 htmlFor="vault-signup-password"
                 className="block text-xs font-medium text-(--text-secondary)"
               >
-                Password (8+ chars, uppercase, lowercase, number)
+                Password
               </label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
@@ -578,7 +704,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                   id="vault-signup-password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="Create strong password"
+                  placeholder="8+ chars, uppercase, lowercase & number"
                   value={signupPassword}
                   onChange={(e) => {
                     setSignupPassword(e.target.value);

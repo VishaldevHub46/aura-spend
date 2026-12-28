@@ -305,7 +305,7 @@ export function SheryiansShowcase() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-3 border border-(--border-hairline) bg-(--bg-elevated) lg:col-span-5">
+          <div className="grid grid-cols-1 divide-y divide-(--border-hairline) border border-(--border-hairline) bg-(--bg-elevated) sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-5">
             <div className="p-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
                 Latency
@@ -314,7 +314,7 @@ export function SheryiansShowcase() {
                 &lt; 16ms
               </p>
             </div>
-            <div className="border-l border-(--border-hairline) p-4">
+            <div className="p-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
                 Accuracy
               </p>
@@ -322,7 +322,7 @@ export function SheryiansShowcase() {
                 Integer
               </p>
             </div>
-            <div className="border-l border-(--border-hairline) p-4">
+            <div className="p-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
                 Guard
               </p>
@@ -415,7 +415,7 @@ export function SheryiansShowcase() {
               </div>
 
               <div className="flex flex-wrap items-center gap-5">
-                <TabsList className="h-10">
+                <TabsList className="h-auto flex-wrap">
                   <TabsTrigger value="capture">Capture</TabsTrigger>
                   <TabsTrigger value="ceilings">Budget Guard</TabsTrigger>
                   <TabsTrigger value="audit">Vault Storage</TabsTrigger>
@@ -544,7 +544,7 @@ export function SheryiansShowcase() {
                 key={item.title}
                 hoverLift={-5}
                 spotRadius={320}
-                className="shery-bucket-card min-h-[340px] w-[86vw] shrink-0 rounded-xl border border-(--border-hairline) bg-(--bg-card) p-8 transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle) sm:w-[490px] sm:p-10 lg:w-[540px]"
+                className="shery-bucket-card min-h-[320px] w-[calc(100vw-2.5rem)] max-w-[540px] shrink-0 rounded-xl border border-(--border-hairline) bg-(--bg-card) p-6 transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle) sm:min-h-[340px] sm:w-[490px] sm:p-10 lg:w-[540px]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">

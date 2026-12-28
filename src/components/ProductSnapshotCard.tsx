@@ -18,6 +18,7 @@ import {
   useSpring,
 } from "motion/react";
 import { ArrowDownRight } from "lucide-react";
+import { useAppSession } from "../context/sessionStore";
 import { Progress } from "./ui/progress";
 
 ChartJS.register(
@@ -118,13 +119,14 @@ const LENS_DATA: Record<LensKey, LensData> = {
 };
 
 /**
- * Pixel-locked Swiss cashflow specimen: uses GPU-only radial highlight
- * with zero container 3D tilt or translation so fonts never jitter on cursor movement.
+ * Pixel-locked Swiss cashflow specimen adapting colors cleanly across Dark and Light themes.
  */
 export function ProductSnapshotCard() {
+  const { colorMode } = useAppSession();
   const [activeLens, setActiveLens] = useState<LensKey>("overview");
   const current = LENS_DATA[activeLens];
 
+  const isLight = colorMode === "light";
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const hoverAlpha = useMotionValue(0);
@@ -132,7 +134,9 @@ export function ProductSnapshotCard() {
   const spotX = useSpring(px, { stiffness: 200, damping: 26 });
   const spotY = useSpring(py, { stiffness: 200, damping: 26 });
   const spotOpacity = useSpring(hoverAlpha, { stiffness: 150, damping: 24 });
-  const cardSheen = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(214, 170, 132, 0.085) 0%, transparent 75%)`;
+
+  const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(214, 170, 132, 0.085) 0%, transparent 75%)`;
+  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(154, 91, 19, 0.065) 0%, transparent 75%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -152,20 +156,22 @@ export function ProductSnapshotCard() {
         {
           label: "Cumulative Outflow",
           data: current.points,
-          borderColor: "#d6aa84",
-          backgroundColor: "rgba(214, 170, 132, 0.1)",
+          borderColor: isLight ? "#9a5b13" : "#d6aa84",
+          backgroundColor: isLight
+            ? "rgba(154, 91, 19, 0.09)"
+            : "rgba(214, 170, 132, 0.1)",
           borderWidth: 1.8,
           tension: 0.3,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: "#d6aa84",
-          pointBorderColor: "#0b0a09",
+          pointBackgroundColor: isLight ? "#111111" : "#d6aa84",
+          pointBorderColor: isLight ? "#ffffff" : "#0b0a09",
           pointBorderWidth: 1.5,
         },
       ],
     }),
-    [current]
+    [current, isLight]
   );
 
   const chartOptions = useMemo<ChartOptions<"line">>(
@@ -175,10 +181,10 @@ export function ProductSnapshotCard() {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#141311",
-          titleColor: "#b5afa6",
+          backgroundColor: isLight ? "#111111" : "#141311",
+          titleColor: "#d6d3d1",
           bodyColor: "#ffffff",
-          borderColor: "#272420",
+          borderColor: isLight ? "#292524" : "#272420",
           borderWidth: 1,
           padding: 10,
           displayColors: false,
@@ -195,15 +201,19 @@ export function ProductSnapshotCard() {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: "#7b756d",
+            color: isLight ? "#716b63" : "#7b756d",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
-          grid: { color: "rgba(236,226,212,0.06)" },
+          grid: {
+            color: isLight
+              ? "rgba(17, 17, 17, 0.07)"
+              : "rgba(236, 226, 212, 0.06)",
+          },
           border: { display: false },
           ticks: {
-            color: "#7b756d",
+            color: isLight ? "#716b63" : "#7b756d",
             maxTicksLimit: 4,
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `₹${Math.round(Number(val) / 1000)}k`,
@@ -211,7 +221,7 @@ export function ProductSnapshotCard() {
         },
       },
     }),
-    []
+    [isLight]
   );
 
   return (
@@ -222,18 +232,21 @@ export function ProductSnapshotCard() {
     >
       <motion.div
         aria-hidden="true"
-        style={{ backgroundImage: cardSheen, opacity: spotOpacity }}
+        style={{
+          backgroundImage: isLight ? sheenLight : sheenDark,
+          opacity: spotOpacity,
+        }}
         className="pointer-events-none absolute inset-0"
       />
 
       {/* Top Specimen Header */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) bg-(--bg-subtle)/50 px-5 py-3.5">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) bg-(--bg-subtle) px-4 py-3.5 sm:px-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-7 w-10 items-center justify-center rounded border border-(--border-strong) bg-(--bg-canvas) font-mono text-[10px] tracking-[0.16em] text-(--accent)">
+          <div className="flex h-7 w-10 items-center justify-center rounded border border-(--border-strong) bg-(--bg-canvas) font-mono text-[10px] font-semibold tracking-[0.16em] text-(--accent)">
             0482
           </div>
           <div>
-            <p className="font-machina text-xs font-normal tracking-tight text-(--text-primary)">
+            <p className="font-machina text-xs font-semibold tracking-tight text-(--text-primary)">
               AuraSpend Obsidian
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-(--text-muted)">
@@ -256,9 +269,9 @@ export function ProductSnapshotCard() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveLens(key)}
-                className={`relative rounded-md px-3.5 py-1.5 font-machina text-xs font-bold transition-colors ${
+                className={`relative rounded-md px-3 py-1.5 font-machina text-xs font-bold transition-colors sm:px-3.5 ${
                   isSelected
-                    ? "bg-(--bg-subtle-hover) text-(--text-primary)"
+                    ? "bg-(--accent-solid) text-(--accent-ink)"
                     : "text-(--text-secondary) hover:text-(--text-primary)"
                 }`}
               >
@@ -270,15 +283,15 @@ export function ProductSnapshotCard() {
       </div>
 
       {/* Body Grid */}
-      <div className="relative z-10 space-y-5 p-6">
+      <div className="relative z-10 space-y-5 p-5 sm:p-6">
         <div>
           <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
             {current.subtitle}
           </p>
           <div className="mt-2 flex flex-wrap items-baseline gap-3">
-            <span className="font-manrope text-4xl font-light tracking-tight tabular-nums text-(--text-primary) sm:text-5xl">
+            <span className="font-manrope text-3xl font-normal tracking-tight tabular-nums text-(--text-primary) sm:text-5xl">
               {current.figure}
-              <span className="font-mono text-lg font-normal text-(--text-muted)">
+              <span className="font-mono text-base font-normal text-(--text-muted) sm:text-lg">
                 {current.decimal}
               </span>
             </span>

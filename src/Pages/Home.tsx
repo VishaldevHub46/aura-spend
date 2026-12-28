@@ -40,7 +40,7 @@ const Home = () => {
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left: Neue Machina + Manrope 300 Hero */}
           <div className="min-w-0 space-y-8 lg:col-span-7">
-            <h1 className="font-machina text-[44px] leading-[48px] font-normal tracking-[-1px] text-(--text-primary) sm:text-[60px] sm:leading-[64px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
+            <h1 className="font-machina text-[34px] leading-[38px] font-normal tracking-[-1px] text-(--text-primary) sm:text-[58px] sm:leading-[62px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
               <SmoothKineticLine text="Private wealth clarity," delay={0.05} />
               <br />
               <SmoothKineticLine
@@ -50,7 +50,7 @@ const Home = () => {
               />
             </h1>
 
-            <p className="font-manrope text-[26px] leading-[32px] font-light text-(--text-primary) sm:text-[40px] sm:leading-[44px] lg:text-[61px] lg:leading-[61px]">
+            <p className="font-manrope text-[22px] leading-[28px] font-light text-(--text-primary) sm:text-[38px] sm:leading-[44px] lg:text-[61px] lg:leading-[61px]">
               <SmoothKineticLine
                 text="Zero clutter. Live cashflow."
                 accentWord="cashflow"
@@ -113,13 +113,13 @@ const Home = () => {
             </motion.div>
 
             {/* Interactive Swiss 3-Column Index Strip */}
-            <div className="grid grid-cols-3 border-t border-(--border-hairline) pt-5">
+            <div className="grid grid-cols-1 gap-4 border-t border-(--border-hairline) pt-5 sm:grid-cols-3 sm:gap-0">
               {HERO_INDEX_CELLS.map((cell, idx) => (
                 <div
                   key={cell.code}
                   className={`${
                     idx > 0
-                      ? "border-l border-(--border-hairline) pl-4"
+                      ? "border-t border-(--border-hairline) pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4"
                       : ""
                   } pr-3`}
                 >

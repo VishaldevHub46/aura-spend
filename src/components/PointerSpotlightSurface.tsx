@@ -1,10 +1,5 @@
-import type { MouseEvent, ReactNode } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
+import { useState, type PointerEvent, type ReactNode } from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { cn } from "../lib/utils";
 
 interface PointerSpotlightSurfaceProps {
@@ -15,8 +10,8 @@ interface PointerSpotlightSurfaceProps {
 }
 
 /**
- * Reusable cursor-reactive Swiss surface that softly illuminates under mouse hover
- * and responds with smooth Framer Motion spring motion without boundary clipping.
+ * Reusable cursor-reactive Swiss surface using pure GPU transform springs
+ * and pointer capability gating so touch viewports experience zero animation lag.
  */
 export function PointerSpotlightSurface({
   children,
@@ -24,6 +19,12 @@ export function PointerSpotlightSurface({
   hoverLift = 0,
   spotRadius = 260,
 }: PointerSpotlightSurfaceProps) {
+  const [finePointer] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  );
+
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const rawAlpha = useMotionValue(0);
@@ -32,32 +33,41 @@ export function PointerSpotlightSurface({
   const springY = useSpring(rawY, { stiffness: 200, damping: 26 });
   const opacity = useSpring(rawAlpha, { stiffness: 150, damping: 24 });
 
-  const surfaceGlow = useMotionTemplate`radial-gradient(${spotRadius}px circle at ${springX}px ${springY}px, rgba(214, 170, 132, 0.085) 0%, transparent 76%)`;
-
-  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!finePointer || event.pointerType === "touch") return;
     const rect = event.currentTarget.getBoundingClientRect();
     rawX.set(event.clientX - rect.left);
     rawY.set(event.clientY - rect.top);
     rawAlpha.set(1);
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerLeave = () => {
     rawAlpha.set(0);
   };
 
   return (
     <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      whileHover={hoverLift !== 0 ? { y: hoverLift } : undefined}
+      onPointerMove={finePointer ? handlePointerMove : undefined}
+      onPointerLeave={finePointer ? handlePointerLeave : undefined}
+      whileHover={finePointer && hoverLift !== 0 ? { y: hoverLift } : undefined}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
       className={cn("relative overflow-hidden", className)}
     >
-      <motion.div
-        aria-hidden="true"
-        style={{ backgroundImage: surfaceGlow, opacity }}
-        className="pointer-events-none absolute inset-0"
-      />
+      {finePointer && (
+        <motion.div
+          aria-hidden="true"
+          style={{
+            x: springX,
+            y: springY,
+            opacity,
+            width: spotRadius * 2,
+            height: spotRadius * 2,
+            background:
+              "radial-gradient(circle, var(--pointer-spot) 0%, transparent 72%)",
+          }}
+          className="pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        />
+      )}
       <div className="relative z-10 flex h-full flex-col justify-between">
         {children}
       </div>

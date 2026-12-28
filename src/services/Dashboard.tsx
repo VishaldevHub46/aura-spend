@@ -107,12 +107,20 @@ const WORKSPACE_SECTIONS: ReadonlyArray<{
   { id: "preferences", label: "Preferences", icon: Settings2 },
 ];
 
+const CSV_FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+function sanitizeCsvField(value: string): string {
+  const escaped = value.replace(/"/g, '""');
+  return CSV_FORMULA_PREFIX.test(escaped) ? `"'${escaped}"` : `"${escaped}"`;
+}
+
 /**
  * Linear / Vercel Minimalist multi-section executive dashboard with user preference studio.
  */
 const Dashboard = () => {
   const {
     user,
+    colorMode,
     monthlyBudget,
     expenses,
     totalSpent,
@@ -165,6 +173,7 @@ const Dashboard = () => {
     return () => window.clearInterval(interval);
   }, [liveFeedEnabled, addExpense]);
 
+  const isLight = colorMode === "light";
   const currencySymbol = CURRENCY_META[preferences.currency].symbol;
   const usedPercent = Math.min(
     100,
@@ -253,20 +262,22 @@ const Dashboard = () => {
           label:
             chartView === "cumulative" ? "Cumulative Spend" : "Entry Amount",
           data: values.length > 0 ? values : [0],
-          borderColor: "#d6aa84",
-          backgroundColor: "rgba(214, 170, 132, 0.12)",
+          borderColor: isLight ? "#9a5b13" : "#d6aa84",
+          backgroundColor: isLight
+            ? "rgba(154, 91, 19, 0.09)"
+            : "rgba(214, 170, 132, 0.12)",
           borderWidth: 1.8,
           tension: 0.3,
           fill: true,
           pointRadius: 3.5,
           pointHoverRadius: 5.5,
-          pointBackgroundColor: "#d6aa84",
-          pointBorderColor: "#0b0a09",
+          pointBackgroundColor: isLight ? "#111111" : "#d6aa84",
+          pointBorderColor: isLight ? "#ffffff" : "#0b0a09",
           pointBorderWidth: 1.5,
         },
       ],
     };
-  }, [expenses, chartView]);
+  }, [expenses, chartView, isLight]);
 
   const lineChartOptions = useMemo<ChartOptions<"line">>(
     () => ({
@@ -275,10 +286,10 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#121110",
-          titleColor: "#b5afa6",
+          backgroundColor: isLight ? "#111111" : "#121110",
+          titleColor: "#d6d3d1",
           bodyColor: "#ffffff",
-          borderColor: "#272420",
+          borderColor: isLight ? "#292524" : "#272420",
           borderWidth: 1,
           padding: 10,
           displayColors: false,
@@ -295,15 +306,19 @@ const Dashboard = () => {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: "#7b756d",
+            color: isLight ? "#716b63" : "#7b756d",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
-          grid: { color: "rgba(236,226,212,0.06)" },
+          grid: {
+            color: isLight
+              ? "rgba(17, 17, 17, 0.08)"
+              : "rgba(236, 226, 212, 0.06)",
+          },
           border: { display: false },
           ticks: {
-            color: "#7b756d",
+            color: isLight ? "#716b63" : "#7b756d",
             maxTicksLimit: 5,
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
@@ -311,7 +326,7 @@ const Dashboard = () => {
         },
       },
     }),
-    [formatCurrency, currencySymbol]
+    [formatCurrency, currencySymbol, isLight]
   );
 
   const barChartData = useMemo<ChartData<"bar">>(
@@ -321,20 +336,22 @@ const Dashboard = () => {
         {
           label: "Spent",
           data: categorySummaries.map((c) => c.spent),
-          backgroundColor: "#d6aa84",
+          backgroundColor: isLight ? "#111111" : "#d6aa84",
           borderRadius: 4,
           barPercentage: 0.48,
         },
         {
           label: "Cap",
           data: categorySummaries.map((c) => c.cap),
-          backgroundColor: "rgba(181, 175, 166, 0.22)",
+          backgroundColor: isLight
+            ? "rgba(17, 17, 17, 0.16)"
+            : "rgba(181, 175, 166, 0.22)",
           borderRadius: 4,
           barPercentage: 0.48,
         },
       ],
     }),
-    [categorySummaries]
+    [categorySummaries, isLight]
   );
 
   const barChartOptions = useMemo<ChartOptions<"bar">>(
@@ -344,15 +361,15 @@ const Dashboard = () => {
       plugins: {
         legend: {
           labels: {
-            color: "#b5afa6",
+            color: isLight ? "#44403c" : "#b5afa6",
             font: { family: "JetBrains Mono", size: 11 },
           },
         },
         tooltip: {
-          backgroundColor: "#121110",
-          titleColor: "#b5afa6",
+          backgroundColor: isLight ? "#111111" : "#121110",
+          titleColor: "#d6d3d1",
           bodyColor: "#ffffff",
-          borderColor: "#272420",
+          borderColor: isLight ? "#292524" : "#272420",
           borderWidth: 1,
           callbacks: {
             label: (ctx) => {
@@ -367,22 +384,26 @@ const Dashboard = () => {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: "#7b756d",
+            color: isLight ? "#716b63" : "#7b756d",
             font: { family: "JetBrains Mono", size: 10 },
           },
         },
         y: {
-          grid: { color: "rgba(236,226,212,0.06)" },
+          grid: {
+            color: isLight
+              ? "rgba(17, 17, 17, 0.08)"
+              : "rgba(236, 226, 212, 0.06)",
+          },
           border: { display: false },
           ticks: {
-            color: "#7b756d",
+            color: isLight ? "#716b63" : "#7b756d",
             font: { family: "JetBrains Mono", size: 10 },
             callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
           },
         },
       },
     }),
-    [formatCurrency, currencySymbol]
+    [formatCurrency, currencySymbol, isLight]
   );
 
   const doughnutData = useMemo<ChartData<"doughnut">>(
@@ -391,14 +412,16 @@ const Dashboard = () => {
       datasets: [
         {
           data: categorySummaries.map((c) => c.spent),
-          backgroundColor: DOUGHNUT_COLORS,
-          borderColor: "#121110",
+          backgroundColor: isLight
+            ? ["#111111", "#9a5b13", "#716b63", "#d6d3d1"]
+            : DOUGHNUT_COLORS,
+          borderColor: isLight ? "#ffffff" : "#121110",
           borderWidth: 2,
           hoverOffset: 4,
         },
       ],
     }),
-    [categorySummaries]
+    [categorySummaries, isLight]
   );
 
   const doughnutOptions = useMemo<ChartOptions<"doughnut">>(
@@ -461,7 +484,7 @@ const Dashboard = () => {
     const rows = filteredExpenses
       .map(
         (e) =>
-          `"${e.title.replace(/"/g, '""')}","${e.merchant.replace(/"/g, '""')}","${e.category}","${e.dateLabel}",${e.amount}`
+          `${sanitizeCsvField(e.title)},${sanitizeCsvField(e.merchant)},${sanitizeCsvField(e.category)},${sanitizeCsvField(e.dateLabel)},${e.amount}`
       )
       .join("\n");
     const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });

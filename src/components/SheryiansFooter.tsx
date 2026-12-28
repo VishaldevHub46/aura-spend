@@ -9,6 +9,7 @@ import {
   useSpring,
 } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
+import { useAppSession } from "../context/sessionStore";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,29 +34,31 @@ function GithubMark() {
 const DEVELOPER_ROWS = ["VISHAL", "HUB"] as const;
 
 /**
- * Large architectural Footer: directory columns stay permanently visible with rich
- * interactive micro-animations, while ONLY the full-100vh padded Developer Name
- * showcase hides initially and reveals on scroll via 3D staggered GSAP motion
- * plus a dual-layer cursor spotlight.
+ * Large architectural Footer: directory columns remain visible while ONLY the
+ * 100vh Developer Name showcase reveals smoothly on scroll using pure GPU transforms.
+ * Theme-aware cursor spotlight works in both Dark Mode and ResourceBoy Light Mode.
  */
 export function SheryiansFooter() {
+  const { colorMode } = useAppSession();
   const nameStageRef = useRef<HTMLDivElement>(null);
   const nameRevealRef = useRef<HTMLDivElement>(null);
 
-  // Smooth spring coordinates for the mouse-follow color gradient + halo on VISHAL HUB
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const rawOpacity = useMotionValue(0);
 
-  const springX = useSpring(rawX, { stiffness: 150, damping: 24 });
-  const springY = useSpring(rawY, { stiffness: 150, damping: 24 });
+  const springX = useSpring(rawX, { stiffness: 160, damping: 24 });
+  const springY = useSpring(rawY, { stiffness: 160, damping: 24 });
   const spotlightOpacity = useSpring(rawOpacity, {
     stiffness: 110,
     damping: 22,
   });
 
-  const spotlightGradient = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #fff6ea 0%, #e7be96 28%, rgba(214, 170, 132, 0.58) 56%, transparent 82%)`;
-  const stageHaloGradient = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(214, 170, 132, 0.14) 0%, rgba(214, 170, 132, 0.04) 45%, transparent 75%)`;
+  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #fff6ea 0%, #e7be96 28%, rgba(214, 170, 132, 0.58) 56%, transparent 82%)`;
+  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #111111 0%, #9a5b13 38%, rgba(154, 91, 19, 0.4) 64%, transparent 84%)`;
+
+  const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(214, 170, 132, 0.14) 0%, transparent 72%)`;
+  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(154, 91, 19, 0.08) 0%, transparent 72%)`;
 
   useEffect(() => {
     const stageEl = nameStageRef.current;
@@ -63,29 +66,23 @@ export function SheryiansFooter() {
     if (!stageEl || !revealEl) return;
 
     const ctx = gsap.context(() => {
-      // Reveal container curtain smoothly tied to downward scroll
+      // Pure GPU opacity + transform scroll reveal (no heavy clipPath repaints)
       gsap.fromTo(
         revealEl,
-        {
-          opacity: 0,
-          y: 120,
-          clipPath: "inset(28% 0% 0% 0%)",
-        },
+        { opacity: 0, y: 90 },
         {
           opacity: 1,
           y: 0,
-          clipPath: "inset(0% 0% 0% 0%)",
           ease: "power3.out",
           scrollTrigger: {
             trigger: stageEl,
             start: "top 92%",
             end: "top 24%",
-            scrub: 0.7,
+            scrub: 0.55,
           },
         }
       );
 
-      // Draw architectural top & bottom divider lines horizontally on scroll
       gsap.fromTo(
         [".shery-stage-rule-top", ".shery-stage-rule-bottom"],
         { scaleX: 0 },
@@ -95,16 +92,15 @@ export function SheryiansFooter() {
           scrollTrigger: {
             trigger: stageEl,
             start: "top 86%",
-            end: "top 20%",
-            scrub: 0.75,
+            end: "top 22%",
+            scrub: 0.55,
           },
         }
       );
 
-      // Corner metadata slide convergence
       gsap.fromTo(
         ".shery-meta-left",
-        { x: -32, opacity: 0 },
+        { x: -28, opacity: 0 },
         {
           x: 0,
           opacity: 1,
@@ -113,14 +109,14 @@ export function SheryiansFooter() {
             trigger: stageEl,
             start: "top 82%",
             end: "top 22%",
-            scrub: 0.7,
+            scrub: 0.55,
           },
         }
       );
 
       gsap.fromTo(
         ".shery-meta-right",
-        { x: 32, opacity: 0 },
+        { x: 28, opacity: 0 },
         {
           x: 0,
           opacity: 1,
@@ -129,66 +125,62 @@ export function SheryiansFooter() {
             trigger: stageEl,
             start: "top 82%",
             end: "top 22%",
-            scrub: 0.7,
+            scrub: 0.55,
           },
         }
       );
 
-      // Row horizontal drift convergence (synced identically for base & spotlight layers)
       gsap.fromTo(
         ".shery-stage-row-0",
-        { x: -36 },
+        { x: -28 },
         {
           x: 0,
           ease: "power2.out",
           scrollTrigger: {
             trigger: stageEl,
             start: "top 88%",
-            end: "top 18%",
-            scrub: 0.8,
+            end: "top 20%",
+            scrub: 0.6,
           },
         }
       );
 
       gsap.fromTo(
         ".shery-stage-row-1",
-        { x: 36 },
+        { x: 28 },
         {
           x: 0,
           ease: "power2.out",
           scrollTrigger: {
             trigger: stageEl,
             start: "top 88%",
-            end: "top 18%",
-            scrub: 0.8,
+            end: "top 20%",
+            scrub: 0.6,
           },
         }
       );
 
-      // 3D character rise & perspective unfold (identical timing for base & glow layers)
       [".shery-footer-base-letter", ".shery-footer-glow-letter"].forEach(
         (selector) => {
           gsap.fromTo(
             selector,
             {
-              y: 140,
-              rotateX: -52,
-              scale: 0.9,
+              y: 110,
+              rotateX: -45,
               opacity: 0,
               transformOrigin: "50% 100%",
             },
             {
               y: 0,
               rotateX: 0,
-              scale: 1,
               opacity: 1,
-              stagger: 0.04,
-              ease: "power4.out",
+              stagger: 0.035,
+              ease: "power3.out",
               scrollTrigger: {
                 trigger: stageEl,
                 start: "top 86%",
                 end: "top 18%",
-                scrub: 0.75,
+                scrub: 0.55,
               },
             }
           );
@@ -212,10 +204,9 @@ export function SheryiansFooter() {
 
   return (
     <footer className="relative z-10 border-t border-(--border-hairline) bg-(--bg-elevated)">
-      {/* Always-Visible Large Swiss Footer Directory Columns with Tactile Motion */}
-      <div className="mx-auto max-w-7xl px-5 pt-20 pb-20 sm:px-8 sm:pt-28 sm:pb-24">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
-          {/* Column 1: Brand & Interactive GitHub Pill */}
+      {/* Always-Visible Large Directory Columns */}
+      <div className="mx-auto max-w-7xl px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="flex items-center gap-3">
               <span className="font-machina text-2xl font-normal text-(--text-primary)">
@@ -234,9 +225,9 @@ export function SheryiansFooter() {
                 <span>Private Ledger</span>
               </span>
             </div>
-            <p className="max-w-md font-manrope text-base leading-relaxed font-light text-(--text-secondary)">
-              Swiss-grid public ledger discipline paired with a Linear/Vercel
-              minimalist financial workspace built for private cashflow clarity.
+            <p className="max-w-md font-manrope text-base leading-relaxed font-normal text-(--text-secondary)">
+              Structured expense telemetry and real-time cap discipline built
+              for calm personal finance control.
             </p>
 
             <div className="flex items-center gap-3 pt-1">
@@ -259,12 +250,11 @@ export function SheryiansFooter() {
             </div>
           </div>
 
-          {/* Column 2: Platform Links */}
-          <div className="space-y-5 lg:col-span-2">
+          <div className="space-y-4 lg:col-span-2">
             <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
               Company
             </h3>
-            <ul className="space-y-3 text-sm font-light text-(--text-secondary)">
+            <ul className="space-y-3 text-sm font-medium text-(--text-secondary)">
               {[
                 { label: "Home", to: "/" },
                 { label: "Login", to: "/login" },
@@ -284,12 +274,11 @@ export function SheryiansFooter() {
             </ul>
           </div>
 
-          {/* Column 3: Community */}
-          <div className="space-y-5 lg:col-span-2">
+          <div className="space-y-4 lg:col-span-2">
             <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
               Community
             </h3>
-            <ul className="space-y-3 text-sm font-light text-(--text-secondary)">
+            <ul className="space-y-3 text-sm font-medium text-(--text-secondary)">
               <li>
                 <a
                   href={GITHUB_URL}
@@ -324,15 +313,14 @@ export function SheryiansFooter() {
             </ul>
           </div>
 
-          {/* Column 4: Developed By */}
-          <div className="space-y-4 lg:col-span-3">
+          <div className="space-y-3 lg:col-span-3">
             <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
               Developed By
             </h3>
             <motion.p
               whileHover={{ x: 3 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
-              className="inline-block font-machina text-xl font-normal text-(--accent)"
+              className="inline-block font-machina text-xl font-bold text-(--accent)"
             >
               VishaldevHUB
             </motion.p>
@@ -346,7 +334,7 @@ export function SheryiansFooter() {
         </div>
       </div>
 
-      {/* Dedicated Full-100vh Padded Developer Name Reveal Stage (Hidden Until Scrolled Down) */}
+      {/* Dedicated Full-100vh Padded Developer Name Reveal Stage */}
       <div
         ref={nameStageRef}
         className="relative overflow-hidden border-t border-(--border-hairline) bg-(--bg-canvas)"
@@ -355,19 +343,18 @@ export function SheryiansFooter() {
           ref={nameRevealRef}
           onMouseMove={handleNameMove}
           onMouseLeave={handleNameLeave}
-          className="relative mx-auto flex min-h-screen max-w-[1440px] cursor-default flex-col justify-between px-6 py-16 opacity-0 sm:px-14 sm:py-24 lg:px-24 lg:py-28"
+          className="relative mx-auto flex min-h-screen max-w-[1440px] cursor-default flex-col justify-between px-5 py-16 opacity-0 sm:px-14 sm:py-24 lg:px-24 lg:py-28"
         >
-          {/* Subtle Ambient Radial Hover Halo Strictly Inside Stage Bounds */}
           <motion.div
             aria-hidden="true"
             style={{
-              backgroundImage: stageHaloGradient,
+              backgroundImage:
+                colorMode === "dark" ? stageHaloDark : stageHaloLight,
               opacity: spotlightOpacity,
             }}
             className="pointer-events-none absolute inset-0"
           />
 
-          {/* Top Stage Coordinate Line & Scroll-Drawn Rule */}
           <div className="relative z-10">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-(--text-muted)">
               <span className="shery-meta-left">
@@ -378,13 +365,11 @@ export function SheryiansFooter() {
             <div className="shery-stage-rule-top h-px w-full origin-left bg-(--border-hairline)" />
           </div>
 
-          {/* Monumental Stacked Display Name (VISHAL + HUB, 3D Scroll Unfold + Mouse Spotlight) */}
-          <div className="relative z-10 my-auto py-12 text-center [perspective:1200px] sm:py-16">
+          <div className="relative z-10 my-auto py-10 text-center [perspective:1200px] sm:py-16">
             <div className="relative mx-auto w-full">
-              {/* Base Muted Typography Layer */}
               <h2
                 aria-label="VISHAL HUB"
-                className="flex flex-col items-center justify-center gap-y-2 font-machina text-[clamp(4.2rem,15.5vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-(--text-primary)/22 uppercase select-none"
+                className="flex flex-col items-center justify-center gap-y-2 font-machina text-[clamp(3.3rem,15vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-(--text-primary)/22 uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
@@ -403,14 +388,16 @@ export function SheryiansFooter() {
                 ))}
               </h2>
 
-              {/* Smooth Mouse-Follow Color Gradient Spotlight Layer */}
               <motion.h2
                 aria-hidden="true"
                 style={{
-                  backgroundImage: spotlightGradient,
+                  backgroundImage:
+                    colorMode === "dark"
+                      ? spotlightGradientDark
+                      : spotlightGradientLight,
                   opacity: spotlightOpacity,
                 }}
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-2 bg-clip-text font-machina text-[clamp(4.2rem,15.5vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-transparent uppercase select-none"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-2 bg-clip-text font-machina text-[clamp(3.3rem,15vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-transparent uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
@@ -431,7 +418,6 @@ export function SheryiansFooter() {
             </div>
           </div>
 
-          {/* Bottom Scroll-Drawn Rule & Animated GitHub Colophon Link */}
           <div className="relative z-10">
             <div className="shery-stage-rule-bottom h-px w-full origin-right bg-(--border-hairline)" />
             <div className="flex flex-wrap items-center justify-between gap-4 pt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-(--text-muted)">
@@ -445,7 +431,7 @@ export function SheryiansFooter() {
                 whileHover={{ x: -3 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                className="shery-meta-right group inline-flex items-center gap-2 text-(--accent) transition-colors hover:text-(--text-primary)"
+                className="shery-meta-right group inline-flex items-center gap-2 font-semibold text-(--accent) transition-colors hover:text-(--text-primary)"
               >
                 <span className="transition-transform duration-300 group-hover:rotate-12">
                   <GithubMark />

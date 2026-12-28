@@ -1,17 +1,17 @@
-import { useEffect } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
+import { useEffect, useState } from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 
 /**
  * Full-page Swiss architectural mouse-hover layer:
- * illuminates structural grid lines and subtle 1px coordinate axes around the pointer
- * cleanly without blurry background clutter.
+ * uses GPU-composited transforms (no viewport mask repaints) and skips tracking on touch devices.
  */
 export function LandingPointerLayer() {
+  const [finePointer] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  );
+
   const rawX = useMotionValue(-1000);
   const rawY = useMotionValue(-1000);
   const rawVisible = useMotionValue(0);
@@ -20,10 +20,9 @@ export function LandingPointerLayer() {
   const springY = useSpring(rawY, { stiffness: 210, damping: 28 });
   const opacity = useSpring(rawVisible, { stiffness: 120, damping: 24 });
 
-  const gridMask = useMotionTemplate`radial-gradient(280px circle at ${springX}px ${springY}px, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 48%, transparent 80%)`;
-  const auraGlow = useMotionTemplate`radial-gradient(420px circle at ${springX}px ${springY}px, rgba(214, 170, 132, 0.08) 0%, transparent 72%)`;
-
   useEffect(() => {
+    if (!finePointer) return;
+
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       rawX.set(event.clientX);
@@ -44,7 +43,7 @@ export function LandingPointerLayer() {
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mouseleave", handlePointerLeave);
     };
-  }, [rawX, rawY, rawVisible]);
+  }, [finePointer, rawX, rawY, rawVisible]);
 
   return (
     <div
@@ -54,40 +53,43 @@ export function LandingPointerLayer() {
       {/* Base Swiss International Grid */}
       <div className="swiss-grid-matrix absolute inset-0" />
 
-      {/* Pointer-Illuminated Active Swiss Grid Intersections */}
-      <motion.div
-        style={{
-          opacity,
-          WebkitMaskImage: gridMask,
-          maskImage: gridMask,
-        }}
-        className="swiss-grid-matrix-active absolute inset-0"
-      />
+      {finePointer && (
+        <>
+          {/* GPU-Composited Surface Wash Tracking Cursor (theme-aware via --pointer-spot) */}
+          <motion.div
+            style={{
+              x: springX,
+              y: springY,
+              opacity,
+            }}
+            className="pointer-events-none fixed top-0 left-0 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform"
+          >
+            <div
+              className="h-full w-full rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, var(--pointer-spot) 0%, transparent 72%)",
+              }}
+            />
+          </motion.div>
 
-      {/* Crisp Subtle Surface Wash Tracking Cursor */}
-      <motion.div
-        style={{
-          opacity,
-          backgroundImage: auraGlow,
-        }}
-        className="absolute inset-0"
-      />
-
-      {/* Architectural 1px Coordinate Hairlines Following Pointer */}
-      <motion.div
-        style={{
-          x: springX,
-          opacity,
-        }}
-        className="absolute top-0 bottom-0 left-0 w-px bg-(--accent)/10"
-      />
-      <motion.div
-        style={{
-          y: springY,
-          opacity,
-        }}
-        className="absolute right-0 left-0 top-0 h-px bg-(--accent)/10"
-      />
+          {/* Architectural 1px Coordinate Hairlines Following Pointer */}
+          <motion.div
+            style={{
+              x: springX,
+              opacity,
+            }}
+            className="fixed top-0 bottom-0 left-0 w-px bg-(--accent)/12"
+          />
+          <motion.div
+            style={{
+              y: springY,
+              opacity,
+            }}
+            className="fixed right-0 left-0 top-0 h-px bg-(--accent)/12"
+          />
+        </>
+      )}
     </div>
   );
 }
