@@ -2,10 +2,36 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  orderBy,
+  query,
+  setDoc,
+} from "firebase/firestore";
 import { z } from "zod";
+import {
+  firebaseAuth,
+  firestoreDb,
+  googleAuthProvider,
+  isFirebaseConfigured,
+} from "../lib/firebase";
 import { EXPENSE_CATEGORIES } from "../lib/validation";
 import {
   deriveConfidentialAlias,
@@ -35,6 +61,37 @@ const LEGACY_KEYS = [
 
 const THEME_KEY = "auraspend_theme_v1";
 
+const INITIAL_EXPENSES_SEED: Array<Omit<ExpenseEntry, "id">> = [
+  {
+    title: "Residence Retainer",
+    merchant: "Oberoi Residency",
+    category: "Housing & Retainers",
+    amount: 24500,
+    dateLabel: "Today, 09:30",
+  },
+  {
+    title: "Tasting Dinner",
+    merchant: "Indian Accent",
+    category: "Private Dining & Travel",
+    amount: 6450,
+    dateLabel: "Yesterday",
+  },
+  {
+    title: "Production Hosting",
+    merchant: "Firebase + Google Auth",
+    category: "Cloud & Subscriptions",
+    amount: 2450,
+    dateLabel: "3 days ago",
+  },
+  {
+    title: "Chauffeur Transfer",
+    merchant: "Blacklane Private",
+    category: "Lifestyle & Concierge",
+    amount: 2180,
+    dateLabel: "5 days ago",
+  },
+];
+
 const GUEST_PROFILE: UserProfile = {
   vaultId: "vlt_guest",
   alias: "V-00",
@@ -44,10 +101,10 @@ const storedPreferencesSchema = z.object({
   currency: z.enum(["INR", "USD", "EUR", "GBP"]),
   monthlyBudget: z.number().min(5000).max(500000),
   categoryCaps: z.object({
-    "Housing & Retainers": z.number().min(1000),
-    "Private Dining & Travel": z.number().min(1000),
-    "Cloud & Subscriptions": z.number().min(1000),
-    "Lifestyle & Concierge": z.number().min(1000),
+    "Housing & Retainers": z.number().min(1000).max(500000),
+    "Private Dining & Travel": z.number().min(1000).max(500000),
+    "Cloud & Subscriptions": z.number().min(1000).max(500000),
+    "Lifestyle & Concierge": z.number().min(1000).max(500000),
   }),
   alertThresholdPct: z.number().min(50).max(95),
   defaultSection: z.enum([
@@ -63,59 +120,6 @@ const storedPreferencesSchema = z.object({
   showCategoryPanel: z.boolean(),
   showLiveSimulator: z.boolean(),
 });
-
-interface ApiResponse<T> {
-  ok: boolean;
-  status: number;
-  data: T | null;
-  error?: string;
-  code?: string;
-}
-
-async function apiRequest<T>(
-  url: string,
-  init: RequestInit = {}
-): Promise<ApiResponse<T>> {
-  try {
-    const headers = new Headers(init.headers);
-    if (init.body && !headers.has("Content-Type")) {
-      headers.set("Content-Type", "application/json");
-    }
-
-    const res = await fetch(url, {
-      ...init,
-      credentials: "same-origin",
-      headers,
-    });
-
-    const payload = (await res.json().catch(() => null)) as
-      | (T & { error?: string; code?: string })
-      | null;
-
-    if (!res.ok) {
-      return {
-        ok: false,
-        status: res.status,
-        data: null,
-        error: payload?.error || `Request failed (${res.status}).`,
-        code: payload?.code,
-      };
-    }
-
-    return {
-      ok: true,
-      status: res.status,
-      data: payload,
-    };
-  } catch {
-    return {
-      ok: false,
-      status: 0,
-      data: null,
-      error: "Unable to reach AuraSpend server. Check network and try again.",
-    };
-  }
-}
 
 function readStoredTheme(): "light" | "dark" {
   try {
@@ -133,41 +137,68 @@ function clearLegacyLocalStorage(): void {
       window.sessionStorage.removeItem(key);
     });
   } catch {
-    // Ignore storage access errors cleanly
+    // Ignore storage errors cleanly
   }
 }
 
-interface RawLedgerExpense {
-  id: string;
-  title: string;
-  merchant: string;
-  category: string;
-  amount: number;
-  dateLabel: string;
-}
-
-function normalizeExpense(row: RawLedgerExpense): ExpenseEntry {
+function normalizeExpense(
+  id: string,
+  data: Record<string, unknown>
+): ExpenseEntry {
+  const category = String(data.category ?? "");
   return {
-    id: row.id,
-    title: row.title,
-    merchant: row.merchant,
-    category: EXPENSE_CATEGORIES.includes(row.category as ExpenseCategory)
-      ? (row.category as ExpenseCategory)
+    id,
+    title: String(data.title ?? "Entry"),
+    merchant: String(data.merchant ?? "Private Merchant"),
+    category: EXPENSE_CATEGORIES.includes(category as ExpenseCategory)
+      ? (category as ExpenseCategory)
       : "Private Dining & Travel",
-    amount: Math.round(Number(row.amount) || 0),
-    dateLabel: row.dateLabel,
+    amount: Math.max(1, Math.round(Number(data.amount) || 0)),
+    dateLabel: String(data.dateLabel ?? "Recorded"),
   };
 }
 
+function mapFirebaseAuthError(err: unknown): string {
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code?: unknown }).code ?? "")
+      : "";
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "Invalid email or password.";
+    case "auth/email-already-in-use":
+      return "An account already exists for this email. Please Login or Continue with Google.";
+    case "auth/weak-password":
+      return "Password is too weak. Use at least 8 characters with uppercase, lowercase, and a number.";
+    case "auth/popup-closed-by-user":
+      return "Google sign-in window was closed before completing authentication.";
+    case "auth/popup-blocked":
+      return "Popup was blocked by the browser. Allow popups for localhost and try again.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized in Firebase Auth settings.";
+    case "auth/operation-not-allowed":
+      return "Enable Email/Password and Google Sign-In in Firebase Authentication.";
+    case "auth/too-many-requests":
+      return "Too many login attempts. Wait briefly before trying again.";
+    default:
+      return err instanceof Error
+        ? err.message
+        : "Authentication failed. Please try again.";
+  }
+}
+
 /**
- * Serverless Gmail SMTP Email OTP + Postgres-backed Ledger Provider.
- * - Authenticates via server-issued HttpOnly session cookies (/api/auth/*).
- * - Dispatches transactional 6-digit OTPs per request via Gmail SMTP (/api/auth/signup, resend-otp).
- * - Persists user-scoped expenses and dashboard preferences in external Postgres/SQLite (/api/ledger/*).
+ * Serverless Firebase Auth (Google Sign-In + Email/Password) + Cloud Firestore Ledger Provider.
+ * - Never stores raw email, Gmail, or name in DOM state (derives opaque 4-char alias from Firebase UID).
+ * - Persists user-scoped expenses and preferences strictly under /users/{uid}/ in Cloud Firestore.
  */
 export function AppSessionProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [isAuthLoading, setIsAuthLoading] = useState(() =>
+    Boolean(isFirebaseConfigured && firebaseAuth)
+  );
   const [user, setUser] = useState<UserProfile>(GUEST_PROFILE);
   const [colorMode, setColorMode] = useState<"light" | "dark">(() =>
     readStoredTheme()
@@ -177,6 +208,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     DEFAULT_DASHBOARD_PREFERENCES
   );
   const [isQuickAddOpen, setQuickAddOpen] = useState(false);
+  const suppressAuthSyncRef = useRef(false);
 
   useEffect(() => {
     clearLegacyLocalStorage();
@@ -198,50 +230,88 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     setUser({ vaultId: uid, alias });
     setIsAuthenticated(true);
 
-    const ledgerRes = await apiRequest<{
-      expenses: RawLedgerExpense[];
-      preferences: unknown;
-    }>("/api/ledger/state", { method: "GET" });
-
-    if (ledgerRes.ok && ledgerRes.data) {
-      setExpenses((ledgerRes.data.expenses ?? []).map(normalizeExpense));
-      const parsedPref = storedPreferencesSchema.safeParse(
-        ledgerRes.data.preferences
+    if (!firestoreDb) {
+      setExpenses(
+        INITIAL_EXPENSES_SEED.map((item, idx) => ({
+          id: `local-${idx + 1}`,
+          ...item,
+        }))
       );
-      if (parsedPref.success) {
-        setPreferences(parsedPref.data);
-        return;
-      }
+      setPreferences(DEFAULT_DASHBOARD_PREFERENCES);
+      return;
     }
-    setPreferences(DEFAULT_DASHBOARD_PREFERENCES);
+
+    try {
+      const prefsRef = doc(firestoreDb, "users", uid, "meta", "preferences");
+      const expensesCol = collection(firestoreDb, "users", uid, "expenses");
+      const prefSnap = await getDoc(prefsRef);
+
+      if (!prefSnap.exists()) {
+        await setDoc(prefsRef, {
+          ...DEFAULT_DASHBOARD_PREFERENCES,
+          updatedAt: Date.now(),
+        });
+        const existingSnap = await getDocs(expensesCol);
+        if (existingSnap.empty) {
+          const baseTime = Date.now();
+          for (let i = 0; i < INITIAL_EXPENSES_SEED.length; i += 1) {
+            const seed = INITIAL_EXPENSES_SEED[i]!;
+            await addDoc(expensesCol, {
+              ...seed,
+              createdAt: baseTime - i * 1000,
+            });
+          }
+        }
+        setPreferences(DEFAULT_DASHBOARD_PREFERENCES);
+      } else {
+        const parsedPref = storedPreferencesSchema.safeParse(prefSnap.data());
+        setPreferences(
+          parsedPref.success ? parsedPref.data : DEFAULT_DASHBOARD_PREFERENCES
+        );
+      }
+
+      const expQuery = query(expensesCol, orderBy("createdAt", "desc"));
+      const expSnap = await getDocs(expQuery);
+      setExpenses(
+        expSnap.docs.map((d) =>
+          normalizeExpense(d.id, d.data() as Record<string, unknown>)
+        )
+      );
+    } catch {
+      setExpenses(
+        INITIAL_EXPENSES_SEED.map((item, idx) => ({
+          id: `seed-${idx + 1}`,
+          ...item,
+        }))
+      );
+      setPreferences(DEFAULT_DASHBOARD_PREFERENCES);
+    }
   }, []);
 
   useEffect(() => {
+    if (!firebaseAuth) {
+      return;
+    }
     let active = true;
 
-    const restoreSession = async () => {
-      try {
-        const res = await apiRequest<{
-          authenticated: boolean;
-          user: { vaultId: string } | null;
-        }>("/api/auth/session", { method: "GET" });
-
-        if (!active) return;
-        if (res.ok && res.data?.authenticated && res.data.user?.vaultId) {
-          await hydrateUserWorkspace(res.data.user.vaultId);
-        } else {
-          setIsAuthenticated(false);
-          setUser(GUEST_PROFILE);
-          setExpenses([]);
-        }
-      } finally {
-        if (active) setIsAuthLoading(false);
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (fbUser) => {
+      if (!active || suppressAuthSyncRef.current) return;
+      if (fbUser) {
+        void hydrateUserWorkspace(fbUser.uid).finally(() => {
+          if (active) setIsAuthLoading(false);
+        });
+      } else {
+        setIsAuthenticated(false);
+        setUser(GUEST_PROFILE);
+        setExpenses([]);
+        setQuickAddOpen(false);
+        setIsAuthLoading(false);
       }
-    };
+    });
 
-    void restoreSession();
     return () => {
       active = false;
+      unsubscribe();
     };
   }, [hydrateUserWorkspace]);
 
@@ -249,13 +319,22 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     setColorMode((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 
-  const persistPreferencesToServer = useCallback(
+  const persistPreferencesToFirestore = useCallback(
     (nextPrefs: DashboardPreferences) => {
-      if (!isAuthenticated || user.vaultId === "vlt_guest") return;
-      void apiRequest("/api/ledger/preferences", {
-        method: "PUT",
-        body: JSON.stringify(nextPrefs),
-      });
+      if (!firestoreDb || !isAuthenticated || user.vaultId === "vlt_guest") {
+        return;
+      }
+      const prefsRef = doc(
+        firestoreDb,
+        "users",
+        user.vaultId,
+        "meta",
+        "preferences"
+      );
+      void setDoc(prefsRef, {
+        ...nextPrefs,
+        updatedAt: Date.now(),
+      }).catch(() => undefined);
     },
     [isAuthenticated, user.vaultId]
   );
@@ -264,11 +343,11 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     (patch: Partial<DashboardPreferences>) => {
       setPreferences((prev) => {
         const next = { ...prev, ...patch };
-        persistPreferencesToServer(next);
+        persistPreferencesToFirestore(next);
         return next;
       });
     },
-    [persistPreferencesToServer]
+    [persistPreferencesToFirestore]
   );
 
   const updateCategoryCap = useCallback(
@@ -278,14 +357,14 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
           ...prev,
           categoryCaps: {
             ...prev.categoryCaps,
-            [category]: Math.max(1000, Math.round(cap)),
+            [category]: Math.max(1000, Math.min(500000, Math.round(cap))),
           },
         };
-        persistPreferencesToServer(next);
+        persistPreferencesToFirestore(next);
         return next;
       });
     },
-    [persistPreferencesToServer]
+    [persistPreferencesToFirestore]
   );
 
   const resetPreferences = useCallback(() => {
@@ -294,8 +373,8 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       categoryCaps: { ...DEFAULT_CATEGORY_CAPS },
     };
     setPreferences(next);
-    persistPreferencesToServer(next);
-  }, [persistPreferencesToServer]);
+    persistPreferencesToFirestore(next);
+  }, [persistPreferencesToFirestore]);
 
   const signup = useCallback(
     async (
@@ -303,108 +382,88 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       password: string,
       fullName = "Private Ledger"
     ): Promise<SignupActionResult> => {
-      const res = await apiRequest<{ ok: boolean; requiresOtp: boolean }>(
-        "/api/auth/signup",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            fullName: fullName.trim() || "Private Ledger",
-            email: email.trim().toLowerCase(),
-            password,
-          }),
+      if (!isFirebaseConfigured || !firebaseAuth) {
+        return {
+          ok: false,
+          error: "Firebase Web configuration is missing in .env.local.",
+        };
+      }
+
+      suppressAuthSyncRef.current = true;
+      try {
+        const credential = await createUserWithEmailAndPassword(
+          firebaseAuth,
+          email.trim().toLowerCase(),
+          password
+        );
+        if (fullName.trim()) {
+          await updateProfile(credential.user, {
+            displayName: fullName.trim(),
+          }).catch(() => undefined);
         }
-      );
-
-      if (!res.ok) {
-        return {
-          ok: false,
-          error: res.error || "Unable to create account.",
-        };
+        // Force explicit Login after account creation as requested
+        await signOut(firebaseAuth);
+        setIsAuthenticated(false);
+        setUser(GUEST_PROFILE);
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: mapFirebaseAuthError(err) };
+      } finally {
+        suppressAuthSyncRef.current = false;
       }
-
-      return { ok: true, requiresOtp: Boolean(res.data?.requiresOtp ?? true) };
-    },
-    []
-  );
-
-  const verifySignupOtp = useCallback(
-    async (email: string, token: string): Promise<AuthActionResult> => {
-      const res = await apiRequest<{ ok: boolean }>("/api/auth/verify-otp", {
-        method: "POST",
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          token: token.trim(),
-        }),
-      });
-
-      if (!res.ok) {
-        return {
-          ok: false,
-          error: res.error || "OTP verification failed.",
-        };
-      }
-
-      return { ok: true };
-    },
-    []
-  );
-
-  const resendSignupOtp = useCallback(
-    async (email: string): Promise<AuthActionResult> => {
-      const res = await apiRequest<{ ok: boolean }>("/api/auth/resend-otp", {
-        method: "POST",
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-        }),
-      });
-
-      if (!res.ok) {
-        return {
-          ok: false,
-          error: res.error || "Failed to resend OTP email.",
-        };
-      }
-
-      return { ok: true };
     },
     []
   );
 
   const loginWithPassword = useCallback(
     async (email: string, password: string): Promise<AuthActionResult> => {
-      const res = await apiRequest<{
-        ok: boolean;
-        user: { vaultId: string };
-      }>("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          password,
-        }),
-      });
-
-      if (!res.ok) {
+      if (!isFirebaseConfigured || !firebaseAuth) {
         return {
           ok: false,
-          error: res.error || "Invalid login credentials.",
-          unconfirmed: res.code === "email_not_confirmed",
+          error: "Firebase Web configuration is missing in .env.local.",
         };
       }
 
-      if (res.data?.user?.vaultId) {
-        await hydrateUserWorkspace(res.data.user.vaultId);
+      try {
+        const credential = await signInWithEmailAndPassword(
+          firebaseAuth,
+          email.trim().toLowerCase(),
+          password
+        );
+        await hydrateUserWorkspace(credential.user.uid);
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: mapFirebaseAuthError(err) };
       }
-      return { ok: true };
     },
     [hydrateUserWorkspace]
   );
+
+  const loginWithGoogle = useCallback(async (): Promise<AuthActionResult> => {
+    if (!isFirebaseConfigured || !firebaseAuth || !googleAuthProvider) {
+      return {
+        ok: false,
+        error: "Firebase Google Auth configuration is missing in .env.local.",
+      };
+    }
+
+    try {
+      const credential = await signInWithPopup(firebaseAuth, googleAuthProvider);
+      await hydrateUserWorkspace(credential.user.uid);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: mapFirebaseAuthError(err) };
+    }
+  }, [hydrateUserWorkspace]);
 
   const logout = useCallback(async () => {
     setIsAuthenticated(false);
     setQuickAddOpen(false);
     setUser(GUEST_PROFILE);
     setExpenses([]);
-    await apiRequest("/api/auth/logout", { method: "POST" });
+    if (firebaseAuth) {
+      await signOut(firebaseAuth);
+    }
   }, []);
 
   const formatCurrency = useCallback(
@@ -435,27 +494,29 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       };
       setExpenses((prev) => [newEntry, ...prev]);
 
-      if (isAuthenticated && user.vaultId !== "vlt_guest") {
-        void apiRequest<{ expense: RawLedgerExpense }>(
-          "/api/ledger/expenses",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              title: newEntry.title,
-              merchant: newEntry.merchant,
-              category: newEntry.category,
-              amount: newEntry.amount,
-              dateLabel: newEntry.dateLabel,
-            }),
-          }
-        ).then((res) => {
-          if (res.ok && res.data?.expense) {
-            const saved = normalizeExpense(res.data.expense);
+      if (firestoreDb && isAuthenticated && user.vaultId !== "vlt_guest") {
+        const expensesCol = collection(
+          firestoreDb,
+          "users",
+          user.vaultId,
+          "expenses"
+        );
+        void addDoc(expensesCol, {
+          title: newEntry.title,
+          merchant: newEntry.merchant,
+          category: newEntry.category,
+          amount: Math.round(newEntry.amount),
+          dateLabel: newEntry.dateLabel,
+          createdAt: Date.now(),
+        })
+          .then((docRef) => {
             setExpenses((prev) =>
-              prev.map((item) => (item.id === tempId ? saved : item))
+              prev.map((item) =>
+                item.id === tempId ? { ...item, id: docRef.id } : item
+              )
             );
-          }
-        });
+          })
+          .catch(() => undefined);
       }
     },
     [isAuthenticated, user.vaultId]
@@ -464,10 +525,17 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   const removeExpense = useCallback(
     (id: string) => {
       setExpenses((prev) => prev.filter((item) => item.id !== id));
-      if (isAuthenticated && user.vaultId !== "vlt_guest" && !id.startsWith("exp-")) {
-        void apiRequest(`/api/ledger/expenses?id=${encodeURIComponent(id)}`, {
-          method: "DELETE",
-        });
+      if (
+        firestoreDb &&
+        isAuthenticated &&
+        user.vaultId !== "vlt_guest" &&
+        !id.startsWith("exp-") &&
+        !id.startsWith("local-") &&
+        !id.startsWith("seed-")
+      ) {
+        void deleteDoc(
+          doc(firestoreDb, "users", user.vaultId, "expenses", id)
+        ).catch(() => undefined);
       }
     },
     [isAuthenticated, user.vaultId]
@@ -500,9 +568,8 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       setQuickAddOpen,
       toggleColorMode,
       signup,
-      verifySignupOtp,
-      resendSignupOtp,
       loginWithPassword,
+      loginWithGoogle,
       logout,
       addExpense,
       removeExpense,
@@ -524,9 +591,8 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
       isQuickAddOpen,
       toggleColorMode,
       signup,
-      verifySignupOtp,
-      resendSignupOtp,
       loginWithPassword,
+      loginWithGoogle,
       logout,
       addExpense,
       removeExpense,

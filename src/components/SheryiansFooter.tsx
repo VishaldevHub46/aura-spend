@@ -325,7 +325,7 @@ export function SheryiansFooter() {
               VishaldevHUB
             </motion.p>
             <p className="font-mono text-xs text-(--text-secondary)">
-              vishalChanda503@gmail.com
+              github.com/VishaldevHub46
             </p>
             <p className="font-mono text-[11px] text-(--text-muted)">
               © {new Date().getFullYear()} VISHAL HUB. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * Confidential client-side handle derivation for AuraSpend.
- * Derives an ultra-short 4-character alias strictly from the opaque server user UUID
+ * Derives an ultra-short 4-character alias strictly from the opaque Firebase user UID
  * so user emails, Gmail addresses, or display names never appear in authenticated DOM.
  */
 
@@ -8,7 +8,7 @@ const DOMAIN_PEPPER = "auraspend::alias::v3::";
 const ALIAS_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 /**
- * Deterministically maps an opaque vault UID to a short 4-char alias (e.g. "K-48").
+ * Deterministically maps an opaque Firebase UID to a short 4-char alias (e.g. "K-48").
  */
 export async function deriveConfidentialAlias(userId: string): Promise<string> {
   const encoded = new TextEncoder().encode(`${DOMAIN_PEPPER}${userId}`);

@@ -1,15 +1,12 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
-  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Lock,
   Mail,
-  RotateCw,
   User,
 } from "lucide-react";
 import { useAppSession } from "../context/sessionStore";
@@ -41,59 +38,43 @@ function getSuggestedEmail(rawEmail: string): string | null {
   return fix ? `${local}@${fix}` : null;
 }
 
-/**
- * Masks the middle of an email address with asterisks while keeping the initial
- * characters and trailing characters/domain recognizable (e.g. "vi******03@gmail.com").
- */
-function maskEmailAddress(email: string): string {
-  const clean = email.trim();
-  const atIdx = clean.indexOf("@");
-  if (atIdx <= 0) return clean;
-  const local = clean.slice(0, atIdx);
-  const domain = clean.slice(atIdx);
-
-  if (local.length <= 2) {
-    return `${local.charAt(0)}*${domain}`;
-  }
-  if (local.length <= 4) {
-    return `${local.charAt(0)}${"*".repeat(local.length - 2)}${local.slice(-1)}${domain}`;
-  }
-  const head = local.slice(0, 2);
-  const tail = local.slice(-2);
-  const maskedCount = Math.min(10, Math.max(3, local.length - 4));
-  return `${head}${"*".repeat(maskedCount)}${tail}${domain}`;
-}
-
-function formatAuthError(rawMessage: string): string {
-  return rawMessage;
-}
-
-function getInitialUrlAuthError(): string | undefined {
-  if (typeof window === "undefined") return undefined;
-  const searchParams = new URLSearchParams(window.location.search);
-  const hashRaw = window.location.hash.startsWith("#")
-    ? window.location.hash.slice(1)
-    : window.location.hash;
-  const hashParams = new URLSearchParams(hashRaw);
-  const desc =
-    hashParams.get("error_description") ||
-    searchParams.get("error_description") ||
-    hashParams.get("error") ||
-    searchParams.get("error");
-  if (!desc) return undefined;
-  return formatAuthError(desc.replace(/\+/g, " "));
+function GoogleMark() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
 }
 
 /**
- * Gmail SMTP Email OTP + Postgres-backed dual Login / Create Account portal.
- * - Shows masked recipient email during verification so typos are spotted immediately.
- * - Clean minimal labels with zero noisy technical hints.
+ * Firebase Auth dual Login / Create Account portal with one-click Google Auth
+ * plus strict Email & Password sign-in/registration.
  */
 export function AuthPortal({ initialMode }: AuthPortalProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { loginWithPassword, signup, verifySignupOtp, resendSignupOtp } =
-    useAppSession();
+  const { loginWithPassword, loginWithGoogle, signup } = useAppSession();
 
   const mode: "login" | "signup" =
     pathname === "/signup"
@@ -101,7 +82,6 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
       : pathname === "/login"
         ? "login"
         : initialMode;
-  const [otpPendingEmail, setOtpPendingEmail] = useState<string | null>(null);
 
   // Login Fields
   const [loginEmail, setLoginEmail] = useState("");
@@ -112,44 +92,38 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
 
-  // OTP Verification Field
-  const [otpToken, setOtpToken] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [resendCooldownSec, setResendCooldownSec] = useState(0);
   const [typoFixEmail, setTypoFixEmail] = useState<string | null>(null);
-  const [showVerifyActionForEmail, setShowVerifyActionForEmail] = useState<
-    string | null
-  >(null);
   const [errors, setErrors] = useState<{
     fullName?: string;
     email?: string;
     password?: string;
-    otp?: string;
     form?: string;
-  }>(() => {
-    const urlError = getInitialUrlAuthError();
-    return urlError ? { form: urlError } : {};
-  });
-
-  useEffect(() => {
-    if (resendCooldownSec <= 0) return;
-    const timer = window.setInterval(() => {
-      setResendCooldownSec((prev) => (prev > 1 ? prev - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [resendCooldownSec]);
+  }>({});
 
   const switchMode = (nextMode: "login" | "signup") => {
-    setOtpPendingEmail(null);
     setErrors({});
     setNotice(null);
     setTypoFixEmail(null);
-    setShowVerifyActionForEmail(null);
     setShowPassword(false);
     navigate(nextMode === "login" ? "/login" : "/signup", { replace: true });
+  };
+
+  const handleGoogleContinue = async () => {
+    if (isSubmitting) return;
+    setErrors({});
+    setNotice(null);
+    setIsSubmitting(true);
+    const result = await loginWithGoogle();
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setErrors({ form: result.error });
+      return;
+    }
+    navigate("/dashboard");
   };
 
   const handleLoginSubmit = async (event: FormEvent) => {
@@ -176,7 +150,6 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setErrors({});
     setNotice(null);
     setTypoFixEmail(null);
-    setShowVerifyActionForEmail(null);
     setIsSubmitting(true);
     const result = await loginWithPassword(
       parsed.data.email,
@@ -185,10 +158,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: formatAuthError(result.error) });
-      if (result.unconfirmed) {
-        setShowVerifyActionForEmail(parsed.data.email);
-      }
+      setErrors({ form: result.error });
       return;
     }
     navigate("/dashboard");
@@ -244,92 +214,15 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
     setIsSubmitting(false);
 
     if (!result.ok) {
-      setErrors({ form: formatAuthError(result.error) });
+      setErrors({ form: result.error });
       return;
     }
 
     const cleanEmail = parsed.data.email.trim().toLowerCase();
-    if (result.requiresOtp) {
-      setOtpPendingEmail(cleanEmail);
-      setOtpToken("");
-      setResendCooldownSec(60);
-      setNotice("6-digit verification code sent to your email.");
-      return;
-    }
-
     setLoginEmail(cleanEmail);
     setLoginPassword("");
     setNotice("Account created. Enter your credentials to Login.");
     navigate("/login", { replace: true });
-  };
-
-  const handleOtpSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (isSubmitting || !otpPendingEmail) return;
-
-    const trimmed = otpToken.trim();
-    if (!/^[0-9]{6}$/.test(trimmed)) {
-      setErrors({
-        otp: "Enter the 6-digit verification code from your email.",
-      });
-      return;
-    }
-
-    setErrors({});
-    setIsSubmitting(true);
-    const result = await verifySignupOtp(otpPendingEmail, trimmed);
-    setIsSubmitting(false);
-
-    if (!result.ok) {
-      setErrors({ form: formatAuthError(result.error) });
-      return;
-    }
-
-    setLoginEmail(otpPendingEmail);
-    setLoginPassword("");
-    setOtpPendingEmail(null);
-    setOtpToken("");
-    setNotice("Email verified via OTP. Enter your password to Login.");
-    navigate("/login", { replace: true });
-  };
-
-  const handleResendOtp = async () => {
-    const targetEmail = otpPendingEmail ?? showVerifyActionForEmail;
-    if (!targetEmail || isSubmitting || resendCooldownSec > 0) return;
-
-    setIsSubmitting(true);
-    const res = await resendSignupOtp(targetEmail);
-    setIsSubmitting(false);
-
-    if (!res.ok) {
-      setErrors({ form: formatAuthError(res.error) });
-      return;
-    }
-    setOtpPendingEmail(targetEmail);
-    setShowVerifyActionForEmail(null);
-    setResendCooldownSec(60);
-    setErrors({});
-    setNotice("Fresh verification email sent.");
-  };
-
-  const handleOpenPendingOtpEntry = () => {
-    if (!showVerifyActionForEmail) return;
-    setOtpPendingEmail(showVerifyActionForEmail);
-    setShowVerifyActionForEmail(null);
-    setOtpToken("");
-    setErrors({});
-    setNotice(null);
-  };
-
-  const handleChangePendingEmail = () => {
-    if (otpPendingEmail) {
-      setSignupEmail(otpPendingEmail);
-    }
-    setOtpPendingEmail(null);
-    setOtpToken("");
-    setErrors({});
-    setNotice(null);
-    navigate("/signup", { replace: true });
   };
 
   return (
@@ -343,10 +236,10 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "login" && !otpPendingEmail}
+          aria-selected={mode === "login"}
           onClick={() => switchMode("login")}
           className={`rounded-md px-3 py-2 font-machina text-sm font-bold tracking-tight transition-colors ${
-            mode === "login" && !otpPendingEmail
+            mode === "login"
               ? "bg-(--accent-solid) text-(--accent-ink)"
               : "text-(--text-primary) hover:bg-(--bg-subtle)"
           }`}
@@ -356,10 +249,10 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "signup" || Boolean(otpPendingEmail)}
+          aria-selected={mode === "signup"}
           onClick={() => switchMode("signup")}
           className={`rounded-md px-3 py-2 font-machina text-sm font-bold tracking-tight transition-colors ${
-            mode === "signup" || Boolean(otpPendingEmail)
+            mode === "signup"
               ? "bg-(--accent-solid) text-(--accent-ink)"
               : "text-(--text-primary) hover:bg-(--bg-subtle)"
           }`}
@@ -368,7 +261,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         </button>
       </div>
 
-      {notice && !otpPendingEmail && (
+      {notice && (
         <div
           role="status"
           className="mb-5 flex items-start gap-2.5 rounded-lg border border-(--border-strong) bg-(--accent-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--text-primary)"
@@ -378,435 +271,289 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         </div>
       )}
 
-      {otpPendingEmail ? (
-        <>
+      <div className="space-y-1.5">
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
+          {mode === "login" ? "Client Access" : "New Account"}
+        </p>
+        <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
+          {mode === "login" ? "Login to ledger" : "Create private ledger"}
+        </h2>
+        <p className="font-manrope text-sm font-light text-(--text-secondary)">
+          {mode === "login"
+            ? "Sign in with Google or your registered credentials."
+            : "Create an account with Google or register via email."}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => void handleGoogleContinue()}
+        disabled={isSubmitting}
+        className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-lg border border-(--border-strong) bg-(--bg-elevated) px-4 py-2.5 font-machina text-sm font-bold text-(--text-primary) transition-colors hover:bg-(--bg-subtle) disabled:opacity-60"
+      >
+        <GoogleMark />
+        <span>
+          {mode === "login" ? "Login with Google" : "Sign up with Google"}
+        </span>
+      </button>
+
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-(--border-hairline)" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-(--text-muted)">
+          or with email
+        </span>
+        <span className="h-px flex-1 bg-(--border-hairline)" />
+      </div>
+
+      {mode === "login" ? (
+        <form onSubmit={handleLoginSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
-              Email Verification
-            </p>
-            <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
-              Confirm verification code
-            </h2>
-          </div>
-
-          {/* Masked Email Caution Banner */}
-          <div
-            role="status"
-            className="mt-4 rounded-lg border border-(--border-strong) bg-(--accent-soft) px-3.5 py-3 text-xs leading-relaxed text-(--text-primary)"
-          >
-            <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-(--accent)" />
-              <div className="space-y-1">
-                <p>
-                  Verification sent to{" "}
-                  <span className="font-mono font-semibold text-(--text-primary)">
-                    {maskEmailAddress(otpPendingEmail)}
-                  </span>
-                </p>
-                <p className="text-(--text-secondary)">
-                  Check this inbox (including spam) for your 6-digit verification code.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleChangePendingEmail}
-                  className="font-semibold text-(--accent) underline underline-offset-4 hover:text-(--text-primary)"
-                >
-                  Wrong email? Edit address
-                </button>
-              </div>
+            <label
+              htmlFor="vault-login-email"
+              className="block text-xs font-medium text-(--text-secondary)"
+            >
+              Email
+            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
+              <input
+                id="vault-login-email"
+                type="email"
+                autoComplete="email"
+                placeholder="name@domain.com"
+                value={loginEmail}
+                onChange={(e) => {
+                  setLoginEmail(e.target.value);
+                  if (errors.email || errors.form) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      email: undefined,
+                      form: undefined,
+                    }));
+                  }
+                }}
+                className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
+              />
             </div>
-          </div>
-
-          <form onSubmit={handleOtpSubmit} noValidate className="mt-5 space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="vault-otp-code"
-                className="block text-xs font-medium text-(--text-secondary)"
-              >
-                Verification OTP
-              </label>
-              <div className="relative">
-                <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
-                <input
-                  id="vault-otp-code"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  placeholder="Enter 6-digit code"
-                  value={otpToken}
-                  onChange={(e) => {
-                    setOtpToken(e.target.value);
-                    if (errors.otp || errors.form) {
-                      setErrors({});
-                    }
-                  }}
-                  className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 font-mono text-sm tracking-[0.22em] text-(--text-primary) placeholder:tracking-normal placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
-                />
-              </div>
-              {errors.otp && (
-                <p role="alert" className="text-xs text-(--danger)">
-                  {errors.otp}
-                </p>
-              )}
-            </div>
-
-            {errors.form && (
-              <p
-                role="alert"
-                className="rounded-lg border border-(--danger)/35 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
-              >
-                {errors.form}
+            {errors.email && (
+              <p role="alert" className="text-xs text-(--danger)">
+                {errors.email}
               </p>
             )}
+          </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
+          <div className="space-y-1.5">
+            <label
+              htmlFor="vault-login-password"
+              className="block text-xs font-medium text-(--text-secondary)"
             >
-              <span>
-                {isSubmitting ? "Verifying…" : "Verify & Continue to Login"}
-              </span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
-              <button
-                type="button"
-                onClick={() => void handleResendOtp()}
-                disabled={isSubmitting || resendCooldownSec > 0}
-                className="inline-flex items-center gap-1.5 font-semibold text-(--accent) hover:underline disabled:cursor-not-allowed disabled:opacity-55"
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-                <span>
-                  {resendCooldownSec > 0
-                    ? `Resend in ${resendCooldownSec}s`
-                    : "Resend email"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const verifiedEmail = otpPendingEmail;
-                  setLoginEmail(verifiedEmail);
-                  setOtpPendingEmail(null);
-                  setNotice(
-                    "Enter your verified credentials below to Login."
-                  );
-                  navigate("/login", { replace: true });
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
+              <input
+                id="vault-login-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Enter password"
+                value={loginPassword}
+                onChange={(e) => {
+                  setLoginPassword(e.target.value);
+                  if (errors.password || errors.form) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      password: undefined,
+                      form: undefined,
+                    }));
+                  }
                 }}
-                className="font-semibold text-(--text-secondary) hover:text-(--text-primary)"
+                className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-10 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-(--text-muted) transition hover:text-(--text-primary)"
               >
-                Already verified? Login
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
               </button>
             </div>
-          </form>
-        </>
-      ) : mode === "login" ? (
-        <>
-          <div className="space-y-1.5">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
-              Client Access
-            </p>
-            <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
-              Login to ledger
-            </h2>
-            <p className="font-manrope text-sm font-light text-(--text-secondary)">
-              Access requires a verified registered account.
-            </p>
+            {errors.password && (
+              <p role="alert" className="text-xs text-(--danger)">
+                {errors.password}
+              </p>
+            )}
           </div>
 
-          <form
-            onSubmit={handleLoginSubmit}
-            noValidate
-            className="mt-6 space-y-4"
-          >
-            <div className="space-y-1.5">
-              <label
-                htmlFor="vault-login-email"
-                className="block text-xs font-medium text-(--text-secondary)"
-              >
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
-                <input
-                  id="vault-login-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="name@domain.com"
-                  value={loginEmail}
-                  onChange={(e) => {
-                    setLoginEmail(e.target.value);
-                    if (errors.email || errors.form) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        email: undefined,
-                        form: undefined,
-                      }));
-                    }
-                  }}
-                  className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
-                />
-              </div>
-              {errors.email && (
-                <p role="alert" className="text-xs text-(--danger)">
-                  {errors.email}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="vault-login-password"
-                className="block text-xs font-medium text-(--text-secondary)"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
-                <input
-                  id="vault-login-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Enter password"
-                  value={loginPassword}
-                  onChange={(e) => {
-                    setLoginPassword(e.target.value);
-                    if (errors.password || errors.form) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        password: undefined,
-                        form: undefined,
-                      }));
-                    }
-                  }}
-                  className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-10 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-(--text-muted) transition hover:text-(--text-primary)"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p role="alert" className="text-xs text-(--danger)">
-                  {errors.password}
-                </p>
-              )}
-            </div>
-
-            {errors.form && (
-              <div
-                role="alert"
-                className="rounded-lg border border-(--danger)/35 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
-              >
-                <p>{errors.form}</p>
-                {showVerifyActionForEmail && (
-                  <button
-                    type="button"
-                    onClick={handleOpenPendingOtpEntry}
-                    className="mt-1.5 font-semibold text-(--text-primary) underline underline-offset-4"
-                  >
-                    Enter OTP or Resend ({maskEmailAddress(showVerifyActionForEmail)})
-                  </button>
-                )}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
+          {errors.form && (
+            <div
+              role="alert"
+              className="rounded-lg border border-(--danger)/35 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
             >
-              <span>{isSubmitting ? "Authenticating…" : "Login"}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
-          </form>
-        </>
+              <p>{errors.form}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
+          >
+            <span>{isSubmitting ? "Authenticating…" : "Login"}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
+        </form>
       ) : (
-        <>
+        <form onSubmit={handleSignupSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
-              New Account
-            </p>
-            <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
-              Create private ledger
-            </h2>
-            <p className="font-manrope text-sm font-light text-(--text-secondary)">
-              Your details remain private after registration.
-            </p>
+            <label
+              htmlFor="vault-signup-label"
+              className="block text-xs font-medium text-(--text-secondary)"
+            >
+              Reference label
+            </label>
+            <div className="relative">
+              <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
+              <input
+                id="vault-signup-label"
+                type="text"
+                autoComplete="name"
+                placeholder="Personal Ledger"
+                value={fullName}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  if (errors.fullName) {
+                    setErrors((prev) => ({ ...prev, fullName: undefined }));
+                  }
+                }}
+                className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
+              />
+            </div>
+            {errors.fullName && (
+              <p role="alert" className="text-xs text-(--danger)">
+                {errors.fullName}
+              </p>
+            )}
           </div>
 
-          <form
-            onSubmit={handleSignupSubmit}
-            noValidate
-            className="mt-6 space-y-4"
-          >
-            <div className="space-y-1.5">
-              <label
-                htmlFor="vault-signup-label"
-                className="block text-xs font-medium text-(--text-secondary)"
-              >
-                Reference label
-              </label>
-              <div className="relative">
-                <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
-                <input
-                  id="vault-signup-label"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Personal Ledger"
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    if (errors.fullName) {
-                      setErrors((prev) => ({ ...prev, fullName: undefined }));
-                    }
-                  }}
-                  className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
-                />
-              </div>
-              {errors.fullName && (
-                <p role="alert" className="text-xs text-(--danger)">
-                  {errors.fullName}
-                </p>
-              )}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="vault-signup-email"
+              className="block text-xs font-medium text-(--text-secondary)"
+            >
+              Email
+            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
+              <input
+                id="vault-signup-email"
+                type="email"
+                autoComplete="email"
+                placeholder="name@domain.com"
+                value={signupEmail}
+                onChange={(e) => {
+                  setSignupEmail(e.target.value);
+                  setTypoFixEmail(null);
+                  if (errors.email || errors.form) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      email: undefined,
+                      form: undefined,
+                    }));
+                  }
+                }}
+                className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
+              />
             </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="vault-signup-email"
-                className="block text-xs font-medium text-(--text-secondary)"
-              >
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
-                <input
-                  id="vault-signup-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="name@domain.com"
-                  value={signupEmail}
-                  onChange={(e) => {
-                    setSignupEmail(e.target.value);
-                    setTypoFixEmail(null);
-                    if (errors.email || errors.form) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        email: undefined,
-                        form: undefined,
-                      }));
-                    }
-                  }}
-                  className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-4 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
-                />
-              </div>
-              {errors.email && (
-                <div role="alert" className="space-y-1 text-xs text-(--danger)">
-                  <p>{errors.email}</p>
-                  {typoFixEmail && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSignupEmail(typoFixEmail);
-                        setTypoFixEmail(null);
-                        setErrors((prev) => ({ ...prev, email: undefined }));
-                      }}
-                      className="font-semibold text-(--accent) underline underline-offset-4"
-                    >
-                      Use suggested: {typoFixEmail}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="vault-signup-password"
-                className="block text-xs font-medium text-(--text-secondary)"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
-                <input
-                  id="vault-signup-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="8+ chars, uppercase, lowercase & number"
-                  value={signupPassword}
-                  onChange={(e) => {
-                    setSignupPassword(e.target.value);
-                    if (errors.password || errors.form) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        password: undefined,
-                        form: undefined,
-                      }));
-                    }
-                  }}
-                  className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-10 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-(--text-muted) transition hover:text-(--text-primary)"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p role="alert" className="text-xs text-(--danger)">
-                  {errors.password}
-                </p>
-              )}
-            </div>
-
-            {errors.form && (
-              <div
-                role="alert"
-                className="rounded-lg border border-(--danger)/35 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
-              >
-                <p>{errors.form}</p>
-                {errors.form.toLowerCase().includes("already exists") && (
+            {errors.email && (
+              <div role="alert" className="space-y-1 text-xs text-(--danger)">
+                <p>{errors.email}</p>
+                {typoFixEmail && (
                   <button
                     type="button"
-                    onClick={() => switchMode("login")}
-                    className="mt-1.5 font-semibold text-(--text-primary) underline underline-offset-4"
+                    onClick={() => {
+                      setSignupEmail(typoFixEmail);
+                      setTypoFixEmail(null);
+                      setErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    className="font-semibold text-(--accent) underline underline-offset-4"
                   >
-                    Switch to Login
+                    Use suggested: {typoFixEmail}
                   </button>
                 )}
               </div>
             )}
+          </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
+          <div className="space-y-1.5">
+            <label
+              htmlFor="vault-signup-password"
+              className="block text-xs font-medium text-(--text-secondary)"
             >
-              <span>{isSubmitting ? "Creating…" : "Create Account"}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
-          </form>
-        </>
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--text-muted)" />
+              <input
+                id="vault-signup-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="8+ chars, uppercase, lowercase & number"
+                value={signupPassword}
+                onChange={(e) => {
+                  setSignupPassword(e.target.value);
+                  if (errors.password || errors.form) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      password: undefined,
+                      form: undefined,
+                    }));
+                  }
+                }}
+                className="w-full rounded-xl border border-(--border-hairline) bg-(--bg-elevated) py-2.5 pr-10 pl-10 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent) focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-(--text-muted) transition hover:text-(--text-primary)"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+            {errors.password && (
+              <p role="alert" className="text-xs text-(--danger)">
+                {errors.password}
+              </p>
+            )}
+          </div>
+
+          {errors.form && (
+            <div
+              role="alert"
+              className="rounded-lg border border-(--danger)/35 bg-(--danger-soft) px-3.5 py-2.5 text-xs leading-relaxed text-(--danger)"
+            >
+              <p>{errors.form}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-(--accent-solid) px-5 py-3 font-machina text-[15px] font-bold tracking-[0.01em] text-(--accent-ink) transition-colors hover:bg-(--accent-solid-hover) disabled:opacity-60"
+          >
+            <span>{isSubmitting ? "Creating…" : "Create Account"}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
+        </form>
       )}
     </div>
   );

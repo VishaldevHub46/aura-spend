@@ -90,10 +90,10 @@ export const CATEGORY_BUDGETS: readonly CategoryBudget[] = [
 
 export type AuthActionResult =
   | { ok: true }
-  | { ok: false; error: string; unconfirmed?: boolean };
+  | { ok: false; error: string };
 
 export type SignupActionResult =
-  | { ok: true; requiresOtp: boolean }
+  | { ok: true }
   | { ok: false; error: string };
 
 export interface AppSessionContextValue {
@@ -118,12 +118,11 @@ export interface AppSessionContextValue {
     password: string,
     fullName?: string
   ) => Promise<SignupActionResult>;
-  verifySignupOtp: (email: string, token: string) => Promise<AuthActionResult>;
-  resendSignupOtp: (email: string) => Promise<AuthActionResult>;
   loginWithPassword: (
     email: string,
     password: string
   ) => Promise<AuthActionResult>;
+  loginWithGoogle: () => Promise<AuthActionResult>;
   logout: () => Promise<void>;
   addExpense: (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => void;
   removeExpense: (id: string) => void;
@@ -134,7 +133,7 @@ export const AppSessionContext = createContext<AppSessionContextValue | null>(
 );
 
 /**
- * Reads the shared AuraSpend server session, confidential alias, preferences, and ledger state.
+ * Reads the shared AuraSpend Firebase Auth session, confidential alias, preferences, and ledger state.
  */
 export function useAppSession(): AppSessionContextValue {
   const ctx = useContext(AppSessionContext);
