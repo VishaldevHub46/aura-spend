@@ -176,8 +176,8 @@ const FAQ_ITEMS = [
 ];
 
 /**
- * Swiss-grid Core Capabilities (with Radix UI primitives), large non-clipping Spend Buckets
- * carousel, and collapsed-by-default Radix UI FAQ accordion.
+ * Floating Core Capabilities cards (with Radix UI primitives), large non-clipping Spend
+ * Governance carousel, and collapsed-by-default Hover/Click Radix UI FAQ accordion.
  */
 export function SheryiansShowcase() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -337,15 +337,15 @@ export function SheryiansShowcase() {
           </div>
         </div>
 
-        {/* 2x2 Architectural Grid Matrix with 1px Seams + Clean Matte Containers */}
-        <div className="shery-cards-grid mt-10 grid gap-px overflow-hidden rounded-t-2xl border border-(--border-hairline) bg-(--border-hairline) shadow-xs md:grid-cols-2">
+        {/* Floating Architectural Capability Cards over live 3D background */}
+        <div className="shery-cards-grid mt-10 grid gap-6 md:grid-cols-2">
           {CAPABILITY_CELLS.map((cell) => {
             const Icon = cell.icon;
             return (
               <PointerSpotlightSurface
                 key={cell.title}
                 spotRadius={280}
-                className="shery-card group bg-(--bg-elevated) p-8 transition-colors duration-200 hover:bg-(--bg-card) sm:p-10"
+                className="shery-card group rounded-2xl border border-(--border-hairline) bg-(--bg-elevated)/92 p-8 shadow-xs transition-colors duration-200 hover:border-(--border-strong) hover:bg-(--bg-elevated) sm:p-10"
               >
                 <div>
                   <div className="flex items-center justify-between gap-4">
@@ -401,7 +401,7 @@ export function SheryiansShowcase() {
         </div>
 
         {/* Interactive Radix UI Capability Inspector Band */}
-        <div className="rounded-b-2xl border-x border-b border-(--border-hairline) bg-(--bg-card) p-6 shadow-xs sm:p-8">
+        <div className="mt-6 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated)/92 p-6 shadow-xs sm:p-8">
           <Tabs
             value={capabilityTab}
             onValueChange={setCapabilityTab}
@@ -545,7 +545,7 @@ export function SheryiansShowcase() {
                 key={item.title}
                 hoverLift={-5}
                 spotRadius={320}
-                className="shery-bucket-card min-h-[320px] w-[calc(100vw-2.5rem)] max-w-[540px] shrink-0 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 shadow-xs transition-colors hover:border-(--border-strong) hover:bg-(--bg-card) sm:min-h-[340px] sm:w-[490px] sm:p-10 lg:w-[540px]"
+                className="shery-bucket-card min-h-[320px] w-[calc(100vw-2.5rem)] max-w-[540px] shrink-0 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated)/92 p-6 shadow-xs transition-colors hover:border-(--border-strong) hover:bg-(--bg-elevated) sm:min-h-[340px] sm:w-[490px] sm:p-10 lg:w-[540px]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -601,7 +601,7 @@ export function SheryiansShowcase() {
             setPinnedFaq(next);
             if (!next) setHoveredFaq("");
           }}
-          className="shery-faq-list mt-6 divide-y divide-(--border-hairline) rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) px-6 shadow-xs sm:px-8"
+          className="shery-faq-list mt-6 divide-y divide-(--border-hairline) rounded-2xl border border-(--border-hairline) bg-(--bg-elevated)/94 px-6 shadow-xs sm:px-8"
         >
           {FAQ_ITEMS.map((faq) => (
             <AccordionItem

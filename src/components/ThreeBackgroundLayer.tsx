@@ -8,105 +8,98 @@ export interface ThreeBackgroundLayerProps {
 interface ScenePalette {
   fogColor: number;
   fogDensity: number;
-  coreSolid: number;
-  coreOpacity: number;
-  coreEdge: number;
-  coreEdgeOpacity: number;
-  outerWire: number;
-  outerWireOpacity: number;
+  knotColor: number;
+  knotEmissive: number;
+  knotOpacity: number;
   ringPrimary: number;
   ringPrimaryOpacity: number;
   ringSecondary: number;
   ringSecondaryOpacity: number;
-  terrainColor: number;
-  terrainOpacity: number;
+  ribbonColor: number;
+  ribbonOpacity: number;
   pointsColor: number;
   pointsOpacity: number;
   ambientIntensity: number;
   keyLightColor: number;
   keyLightIntensity: number;
+  rimLightColor: number;
+  rimLightIntensity: number;
 }
 
 const DARK_PALETTE: ScenePalette = {
-  fogColor: 0x09090b,
-  fogDensity: 0.042,
-  coreSolid: 0x16223d,
-  coreOpacity: 0.42,
-  coreEdge: 0x6ea0ff,
-  coreEdgeOpacity: 0.55,
-  outerWire: 0x6ea0ff,
-  outerWireOpacity: 0.16,
-  ringPrimary: 0x6ea0ff,
-  ringPrimaryOpacity: 0.28,
-  ringSecondary: 0x94a3b8,
-  ringSecondaryOpacity: 0.16,
-  terrainColor: 0x6ea0ff,
-  terrainOpacity: 0.14,
-  pointsColor: 0x93c5fd,
-  pointsOpacity: 0.48,
-  ambientIntensity: 0.7,
-  keyLightColor: 0x6ea0ff,
+  fogColor: 0x0c0d0f,
+  fogDensity: 0.036,
+  knotColor: 0x1e2421,
+  knotEmissive: 0x0d261a,
+  knotOpacity: 0.92,
+  ringPrimary: 0x74c69d,
+  ringPrimaryOpacity: 0.34,
+  ringSecondary: 0xa8aab2,
+  ringSecondaryOpacity: 0.18,
+  ribbonColor: 0x161c19,
+  ribbonOpacity: 0.42,
+  pointsColor: 0xd8f3dc,
+  pointsOpacity: 0.34,
+  ambientIntensity: 0.85,
+  keyLightColor: 0xf5f4f0,
   keyLightIntensity: 2.2,
+  rimLightColor: 0x74c69d,
+  rimLightIntensity: 2.6,
 };
 
 const LIGHT_PALETTE: ScenePalette = {
-  fogColor: 0xf1f3f6,
-  fogDensity: 0.036,
-  coreSolid: 0xe2e8f0,
-  coreOpacity: 0.34,
-  coreEdge: 0x334155,
-  coreEdgeOpacity: 0.34,
-  outerWire: 0x1e40af,
-  outerWireOpacity: 0.16,
-  ringPrimary: 0x1e40af,
-  ringPrimaryOpacity: 0.22,
-  ringSecondary: 0x475569,
-  ringSecondaryOpacity: 0.16,
-  terrainColor: 0x334155,
-  terrainOpacity: 0.11,
-  pointsColor: 0x1e40af,
-  pointsOpacity: 0.28,
-  ambientIntensity: 1.0,
-  keyLightColor: 0x1e40af,
-  keyLightIntensity: 1.25,
+  fogColor: 0xeae8e1,
+  fogDensity: 0.022,
+  knotColor: 0x8f948b,
+  knotEmissive: 0x102819,
+  knotOpacity: 0.82,
+  ringPrimary: 0x14532d,
+  ringPrimaryOpacity: 0.52,
+  ringSecondary: 0x454944,
+  ringSecondaryOpacity: 0.38,
+  ribbonColor: 0xbcb8ad,
+  ribbonOpacity: 0.38,
+  pointsColor: 0x14532d,
+  pointsOpacity: 0.36,
+  ambientIntensity: 1.15,
+  keyLightColor: 0xfffcf5,
+  keyLightIntensity: 1.9,
+  rimLightColor: 0x14532d,
+  rimLightIntensity: 2.2,
 };
 
 interface SceneMutableHandles {
-  scene: THREE.Scene;
-  camera: THREE.PerspectiveCamera;
-  renderer: THREE.WebGLRenderer;
   fog: THREE.FogExp2;
   ambientLight: THREE.AmbientLight;
-  keyLight: THREE.PointLight;
-  coreSolidMat: THREE.MeshStandardMaterial;
-  coreEdgeMat: THREE.LineBasicMaterial;
-  outerWireMat: THREE.LineBasicMaterial;
-  ringPrimaryMat: THREE.MeshBasicMaterial;
-  ringSecondaryMat: THREE.MeshBasicMaterial;
-  terrainMat: THREE.MeshBasicMaterial;
+  keyLight: THREE.DirectionalLight;
+  rimLight: THREE.PointLight;
+  knotMat: THREE.MeshStandardMaterial;
+  ringPrimaryMat: THREE.MeshStandardMaterial;
+  ringSecondaryMat: THREE.MeshStandardMaterial;
+  ribbonMat: THREE.MeshStandardMaterial;
   pointsMat: THREE.PointsMaterial;
   renderOnce: () => void;
 }
 
-function applyScenePalette(handles: SceneMutableHandles, mode: "light" | "dark") {
+function applyScenePalette(
+  handles: SceneMutableHandles,
+  mode: "light" | "dark"
+) {
   const p = mode === "light" ? LIGHT_PALETTE : DARK_PALETTE;
   handles.fog.color.setHex(p.fogColor);
   handles.fog.density = p.fogDensity;
 
-  handles.coreSolidMat.color.setHex(p.coreSolid);
-  handles.coreSolidMat.opacity = p.coreOpacity;
-  handles.coreEdgeMat.color.setHex(p.coreEdge);
-  handles.coreEdgeMat.opacity = p.coreEdgeOpacity;
-  handles.outerWireMat.color.setHex(p.outerWire);
-  handles.outerWireMat.opacity = p.outerWireOpacity;
+  handles.knotMat.color.setHex(p.knotColor);
+  handles.knotMat.emissive.setHex(p.knotEmissive);
+  handles.knotMat.opacity = p.knotOpacity;
 
   handles.ringPrimaryMat.color.setHex(p.ringPrimary);
   handles.ringPrimaryMat.opacity = p.ringPrimaryOpacity;
   handles.ringSecondaryMat.color.setHex(p.ringSecondary);
   handles.ringSecondaryMat.opacity = p.ringSecondaryOpacity;
 
-  handles.terrainMat.color.setHex(p.terrainColor);
-  handles.terrainMat.opacity = p.terrainOpacity;
+  handles.ribbonMat.color.setHex(p.ribbonColor);
+  handles.ribbonMat.opacity = p.ribbonOpacity;
 
   handles.pointsMat.color.setHex(p.pointsColor);
   handles.pointsMat.opacity = p.pointsOpacity;
@@ -114,14 +107,18 @@ function applyScenePalette(handles: SceneMutableHandles, mode: "light" | "dark")
   handles.ambientLight.intensity = p.ambientIntensity;
   handles.keyLight.color.setHex(p.keyLightColor);
   handles.keyLight.intensity = p.keyLightIntensity;
+  handles.rimLight.color.setHex(p.rimLightColor);
+  handles.rimLight.intensity = p.rimLightIntensity;
 }
 
 /**
- * Architectural WebGL + Three.js 3D geometric background layer:
- * renders an interactive faceted crystal lattice, orbital gyres, and a topological
- * cashflow elevation surface with gentle pointer parallax and zero DOM overhead.
+ * Smooth sculptural WebGL + Three.js 3D background (zero wireframe grid lines):
+ * combines an atmospheric satin torus-knot sculpture, dual metallic orbital bands,
+ * and a flowing solid architectural silk ribbon that tracks subtle scroll & pointer motion.
  */
-export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
+export function ThreeBackgroundLayer({
+  colorMode,
+}: ThreeBackgroundLayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handlesRef = useRef<SceneMutableHandles | null>(null);
@@ -132,7 +129,8 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
-    const palette = initialModeRef.current === "light" ? LIGHT_PALETTE : DARK_PALETTE;
+    const palette =
+      initialModeRef.current === "light" ? LIGHT_PALETTE : DARK_PALETTE;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -164,125 +162,124 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     const height = container.clientHeight || window.innerHeight;
     renderer.setSize(width, height, false);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.35, 13.5);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(0, 0.25, 14.5);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, palette.ambientIntensity);
+    const ambientLight = new THREE.AmbientLight(
+      0xffffff,
+      palette.ambientIntensity
+    );
     scene.add(ambientLight);
 
-    const keyLight = new THREE.PointLight(
+    const keyLight = new THREE.DirectionalLight(
       palette.keyLightColor,
-      palette.keyLightIntensity,
-      36
+      palette.keyLightIntensity
     );
-    keyLight.position.set(6.5, 4.5, 7);
+    keyLight.position.set(6, 9, 8);
     scene.add(keyLight);
 
-    // Track geometries & materials for strict unmount disposal
+    const rimLight = new THREE.PointLight(
+      palette.rimLightColor,
+      palette.rimLightIntensity,
+      36
+    );
+    rimLight.position.set(-5.5, -2.5, 6);
+    scene.add(rimLight);
+
     const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
 
-    // 1. Primary Architectural Vault Assembly (positioned cleanly in the right-hand focal depth)
-    const vaultGroup = new THREE.Group();
+    // 1. Primary Smooth Sculptural Torus-Knot + Satin Orbital Rings (no wireframe grids)
+    const sculptureGroup = new THREE.Group();
     const isDesktop = width >= 960;
-    vaultGroup.position.set(isDesktop ? 3.15 : 0.35, isDesktop ? 0.55 : 1.15, -2.3);
-    vaultGroup.scale.setScalar(isDesktop ? 0.94 : 0.68);
-    scene.add(vaultGroup);
+    sculptureGroup.position.set(
+      isDesktop ? 1.25 : 0.2,
+      isDesktop ? 0.25 : 0.85,
+      -2.3
+    );
+    sculptureGroup.scale.setScalar(isDesktop ? 0.96 : 0.68);
+    scene.add(sculptureGroup);
 
-    const coreGeo = new THREE.IcosahedronGeometry(1.9, 0);
-    const coreSolidMat = new THREE.MeshStandardMaterial({
-      color: palette.coreSolid,
+    const knotGeo = new THREE.TorusKnotGeometry(2.15, 0.52, 96, 20, 2, 3);
+    const knotMat = new THREE.MeshStandardMaterial({
+      color: palette.knotColor,
+      emissive: palette.knotEmissive,
+      roughness: 0.34,
+      metalness: 0.42,
       transparent: true,
-      opacity: palette.coreOpacity,
-      roughness: 0.35,
-      metalness: 0.65,
-      flatShading: true,
-      depthWrite: false,
+      opacity: palette.knotOpacity,
     });
-    const coreMesh = new THREE.Mesh(coreGeo, coreSolidMat);
-    vaultGroup.add(coreMesh);
+    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+    sculptureGroup.add(knotMesh);
 
-    const coreEdgeGeo = new THREE.EdgesGeometry(coreGeo);
-    const coreEdgeMat = new THREE.LineBasicMaterial({
-      color: palette.coreEdge,
-      transparent: true,
-      opacity: palette.coreEdgeOpacity,
-    });
-    const coreEdges = new THREE.LineSegments(coreEdgeGeo, coreEdgeMat);
-    vaultGroup.add(coreEdges);
-
-    const outerGeo = new THREE.IcosahedronGeometry(3.25, 1);
-    const outerWireGeo = new THREE.EdgesGeometry(outerGeo);
-    const outerWireMat = new THREE.LineBasicMaterial({
-      color: palette.outerWire,
-      transparent: true,
-      opacity: palette.outerWireOpacity,
-    });
-    const outerWireMesh = new THREE.LineSegments(outerWireGeo, outerWireMat);
-    vaultGroup.add(outerWireMesh);
-
-    const ringPrimaryGeo = new THREE.TorusGeometry(4.35, 0.014, 8, 128);
-    const ringPrimaryMat = new THREE.MeshBasicMaterial({
+    const ringPrimaryGeo = new THREE.TorusGeometry(4.1, 0.032, 12, 96);
+    const ringPrimaryMat = new THREE.MeshStandardMaterial({
       color: palette.ringPrimary,
+      roughness: 0.25,
+      metalness: 0.72,
       transparent: true,
       opacity: palette.ringPrimaryOpacity,
     });
     const ringPrimary = new THREE.Mesh(ringPrimaryGeo, ringPrimaryMat);
-    ringPrimary.rotation.set(Math.PI / 2.7, -0.35, 0.2);
-    vaultGroup.add(ringPrimary);
+    ringPrimary.rotation.set(Math.PI / 2.6, -0.4, 0.22);
+    sculptureGroup.add(ringPrimary);
 
-    const ringSecondaryGeo = new THREE.TorusGeometry(5.55, 0.011, 8, 144);
-    const ringSecondaryMat = new THREE.MeshBasicMaterial({
+    const ringSecondaryGeo = new THREE.TorusGeometry(5.25, 0.022, 12, 108);
+    const ringSecondaryMat = new THREE.MeshStandardMaterial({
       color: palette.ringSecondary,
+      roughness: 0.3,
+      metalness: 0.65,
       transparent: true,
       opacity: palette.ringSecondaryOpacity,
     });
     const ringSecondary = new THREE.Mesh(ringSecondaryGeo, ringSecondaryMat);
-    ringSecondary.rotation.set(-Math.PI / 3.1, 0.48, -0.15);
-    vaultGroup.add(ringSecondary);
+    ringSecondary.rotation.set(-Math.PI / 3.0, 0.52, -0.18);
+    sculptureGroup.add(ringSecondary);
 
-    // 2. Topological Cashflow Elevation Surface (horizon wireframe wave)
-    const terrainGeo = new THREE.PlaneGeometry(34, 18, 22, 12);
-    terrainGeo.rotateX(-Math.PI / 2.15);
-    const terrainMat = new THREE.MeshBasicMaterial({
-      color: palette.terrainColor,
-      wireframe: true,
+    // 2. Smooth Shaded Sculpted Silk Wave Surface (wireframe: false -> organic liquid curve)
+    const ribbonGeo = new THREE.PlaneGeometry(38, 18, 20, 10);
+    ribbonGeo.rotateX(-Math.PI / 2.25);
+    const ribbonMat = new THREE.MeshStandardMaterial({
+      color: palette.ribbonColor,
+      roughness: 0.55,
+      metalness: 0.18,
+      side: THREE.DoubleSide,
       transparent: true,
-      opacity: palette.terrainOpacity,
+      opacity: palette.ribbonOpacity,
     });
-    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-    terrainMesh.position.set(0, -3.95, -5.2);
-    scene.add(terrainMesh);
+    const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
+    ribbonMesh.position.set(0, -4.35, -5.2);
+    scene.add(ribbonMesh);
 
-    const terrainPos = terrainGeo.attributes.position as THREE.BufferAttribute;
-    const terrainBaseX = new Float32Array(terrainPos.count);
-    const terrainBaseZ = new Float32Array(terrainPos.count);
-    for (let i = 0; i < terrainPos.count; i += 1) {
-      terrainBaseX[i] = terrainPos.getX(i);
-      terrainBaseZ[i] = terrainPos.getZ(i);
+    const ribbonPos = ribbonGeo.attributes.position as THREE.BufferAttribute;
+    const ribbonBaseX = new Float32Array(ribbonPos.count);
+    const ribbonBaseZ = new Float32Array(ribbonPos.count);
+    for (let i = 0; i < ribbonPos.count; i += 1) {
+      ribbonBaseX[i] = ribbonPos.getX(i);
+      ribbonBaseZ[i] = ribbonPos.getZ(i);
     }
 
-    const updateTerrain = (elapsed: number) => {
-      for (let i = 0; i < terrainPos.count; i += 1) {
-        const bx = terrainBaseX[i];
-        const bz = terrainBaseZ[i];
+    const updateRibbon = (elapsed: number) => {
+      for (let i = 0; i < ribbonPos.count; i += 1) {
+        const bx = ribbonBaseX[i];
+        const bz = ribbonBaseZ[i];
         const wave =
-          Math.sin(bx * 0.36 + elapsed * 0.65) * 0.42 +
-          Math.cos(bz * 0.42 - elapsed * 0.5) * 0.32;
-        terrainPos.setY(i, wave);
+          Math.sin(bx * 0.24 + elapsed * 0.55) * 0.55 +
+          Math.cos(bz * 0.32 - elapsed * 0.42) * 0.42;
+        ribbonPos.setY(i, wave);
       }
-      terrainPos.needsUpdate = true;
+      ribbonPos.needsUpdate = true;
+      ribbonGeo.computeVertexNormals();
     };
 
-    // 3. Ambient Data Constellation Cloud
-    const pointCount = 135;
+    // 3. Minimal Atmospheric Floating Motes
+    const pointCount = 72;
     const pointPositions = new Float32Array(pointCount * 3);
     for (let i = 0; i < pointCount; i += 1) {
-      // Deterministic harmonic spatial spread (clean & repeatable)
       const t = i * 0.61803398875;
-      pointPositions[i * 3] = Math.sin(t * 7.3) * 12.5;
-      pointPositions[i * 3 + 1] = Math.cos(t * 5.1) * 7.0;
-      pointPositions[i * 3 + 2] = -2.0 - ((i % 19) * 0.45);
+      pointPositions[i * 3] = Math.sin(t * 7.1) * 13.0;
+      pointPositions[i * 3 + 1] = Math.cos(t * 5.3) * 6.8;
+      pointPositions[i * 3 + 2] = -2.2 - ((i % 17) * 0.45);
     }
     const pointsGeo = new THREE.BufferGeometry();
     pointsGeo.setAttribute(
@@ -291,7 +288,7 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     );
     const pointsMat = new THREE.PointsMaterial({
       color: palette.pointsColor,
-      size: 0.055,
+      size: 0.06,
       sizeAttenuation: true,
       transparent: true,
       opacity: palette.pointsOpacity,
@@ -300,22 +297,17 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     scene.add(pointCloud);
 
     geometries.push(
-      coreGeo,
-      coreEdgeGeo,
-      outerGeo,
-      outerWireGeo,
+      knotGeo,
       ringPrimaryGeo,
       ringSecondaryGeo,
-      terrainGeo,
+      ribbonGeo,
       pointsGeo
     );
     materials.push(
-      coreSolidMat,
-      coreEdgeMat,
-      outerWireMat,
+      knotMat,
       ringPrimaryMat,
       ringSecondaryMat,
-      terrainMat,
+      ribbonMat,
       pointsMat
     );
 
@@ -326,7 +318,7 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     let scrollFactor = 0;
     let contextLost = false;
     let rafId = 0;
-    let startTime = performance.now();
+    const startTime = performance.now();
     let lastFrameTime = 0;
     const MIN_FRAME_INTERVAL_MS = 32;
 
@@ -342,9 +334,7 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
       renderer.setSize(w, h, false);
 
       const wide = w >= 960;
-      vaultGroup.position.x = wide ? 3.15 : 0.35;
-      vaultGroup.position.y = wide ? 0.55 : 1.15;
-      vaultGroup.scale.setScalar(wide ? 0.94 : 0.68);
+      sculptureGroup.scale.setScalar(wide ? 0.96 : 0.66);
     };
 
     const renderFrame = (elapsed: number) => {
@@ -353,27 +343,29 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
       smoothX += (pointerX - smoothX) * 0.045;
       smoothY += (pointerY - smoothY) * 0.045;
 
-      coreMesh.rotation.y = elapsed * 0.16;
-      coreMesh.rotation.x = elapsed * 0.09;
-      coreEdges.rotation.copy(coreMesh.rotation);
+      const baseDesktop = (container.clientWidth || window.innerWidth) >= 960;
+      const targetX = (baseDesktop ? 1.25 : 0.2) - scrollFactor * 2.8;
+      const targetY = (baseDesktop ? 0.25 : 0.85) - scrollFactor * 0.8;
+      sculptureGroup.position.x = targetX;
+      sculptureGroup.position.y = targetY;
 
-      outerWireMesh.rotation.y = -elapsed * 0.085;
-      outerWireMesh.rotation.z = elapsed * 0.05;
+      knotMesh.rotation.y = elapsed * 0.14;
+      knotMesh.rotation.x = elapsed * 0.08 + scrollFactor * 0.8;
 
-      ringPrimary.rotation.z = 0.2 + elapsed * 0.08;
-      ringSecondary.rotation.z = -0.15 - elapsed * 0.065;
+      ringPrimary.rotation.z = 0.22 + elapsed * 0.07;
+      ringSecondary.rotation.z = -0.18 - elapsed * 0.055;
 
-      vaultGroup.rotation.y = smoothX * 0.32;
-      vaultGroup.rotation.x = smoothY * 0.22;
+      sculptureGroup.rotation.y = smoothX * 0.28;
+      sculptureGroup.rotation.x = smoothY * 0.18;
 
-      pointCloud.rotation.y = elapsed * 0.02 + smoothX * 0.06;
-      pointCloud.position.y = scrollFactor * 1.4;
+      pointCloud.rotation.y = elapsed * 0.015 + smoothX * 0.05;
+      pointCloud.position.y = scrollFactor * 1.1;
 
-      camera.position.x = smoothX * 0.65;
-      camera.position.y = 0.35 - smoothY * 0.45 - scrollFactor * 0.7;
-      camera.lookAt(0, -0.15 - scrollFactor * 0.4, -1.6);
+      camera.position.x = smoothX * 0.55;
+      camera.position.y = 0.25 - smoothY * 0.35 - scrollFactor * 0.45;
+      camera.lookAt(0, -0.25 - scrollFactor * 0.35, -2.0);
 
-      updateTerrain(elapsed);
+      updateRibbon(elapsed);
       renderer.render(scene, camera);
     };
 
@@ -382,23 +374,18 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     };
 
     handlesRef.current = {
-      scene,
-      camera,
-      renderer,
       fog,
       ambientLight,
       keyLight,
-      coreSolidMat,
-      coreEdgeMat,
-      outerWireMat,
+      rimLight,
+      knotMat,
       ringPrimaryMat,
       ringSecondaryMat,
-      terrainMat,
+      ribbonMat,
       pointsMat,
       renderOnce,
     };
 
-    // Apply current mode right away in case theme changed between mount ticks
     applyScenePalette(handlesRef.current, initialModeRef.current);
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -437,14 +424,9 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
 
     const tick = (now: number) => {
       if (contextLost) return;
-      if (!document.hidden) {
-        if (now - lastFrameTime >= MIN_FRAME_INTERVAL_MS) {
-          lastFrameTime = now;
-          const elapsed = (now - startTime) * 0.001;
-          renderFrame(elapsed);
-        }
-      } else {
-        startTime = now;
+      if (!document.hidden && now - lastFrameTime >= MIN_FRAME_INTERVAL_MS) {
+        lastFrameTime = now;
+        renderFrame((now - startTime) * 0.001);
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -478,7 +460,6 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     };
   }, []);
 
-  // Synchronize WebGL lighting & material colors dynamically with Light / Dark mode
   useEffect(() => {
     initialModeRef.current = colorMode;
     const handles = handlesRef.current;
@@ -493,20 +474,15 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
-      {/* WebGL Three.js 3D architectural backdrop */}
-      <canvas
-        ref={canvasRef}
-        className="block h-full w-full opacity-95"
-      />
+      <canvas ref={canvasRef} className="block h-full w-full opacity-95" />
 
-      {/* Subtle peripheral feathering keeping foreground copy readable without grey haze */}
       <div
         className="absolute inset-0"
         style={{
           background:
             colorMode === "light"
-              ? "radial-gradient(ellipse 84% 76% at 50% 38%, transparent 48%, rgba(241, 243, 246, 0.45) 100%)"
-              : "radial-gradient(ellipse 82% 72% at 50% 38%, transparent 42%, rgba(9, 9, 11, 0.58) 100%)",
+              ? "radial-gradient(ellipse 92% 86% at 50% 42%, transparent 64%, rgba(234, 232, 225, 0.32) 100%)"
+              : "radial-gradient(ellipse 84% 78% at 50% 40%, transparent 48%, rgba(12, 13, 15, 0.56) 100%)",
         }}
       />
     </div>

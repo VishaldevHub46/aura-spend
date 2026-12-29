@@ -209,18 +209,40 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   );
   const [isQuickAddOpen, setQuickAddOpen] = useState(false);
   const suppressAuthSyncRef = useRef(false);
+  const themeMountedRef = useRef(false);
 
   useEffect(() => {
     clearLegacyLocalStorage();
   }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", colorMode);
+    const root = document.documentElement;
+    let rafId = 0;
+
+    if (themeMountedRef.current) {
+      root.classList.add("theme-switching");
+      root.setAttribute("data-theme", colorMode);
+      void root.offsetHeight;
+      rafId = window.requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+      });
+    } else {
+      themeMountedRef.current = true;
+      root.setAttribute("data-theme", colorMode);
+    }
+
     try {
       window.localStorage.setItem(THEME_KEY, colorMode);
     } catch {
       // Ignore storage errors cleanly
     }
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+      root.classList.remove("theme-switching");
+    };
   }, [colorMode]);
 
   const hydrateUserWorkspace = useCallback(async (uid: string) => {

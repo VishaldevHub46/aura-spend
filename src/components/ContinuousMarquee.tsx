@@ -47,7 +47,7 @@ export function ContinuousMarquee() {
       ref={containerRef}
       onMouseEnter={() => tweenRef.current?.timeScale(0.35)}
       onMouseLeave={() => tweenRef.current?.timeScale(1)}
-      className="w-full overflow-hidden border-b border-(--border-hairline) bg-(--bg-elevated)/75 py-4"
+      className="w-full overflow-hidden border-y border-(--border-hairline)/75 bg-(--bg-canvas)/55 py-4"
     >
       <div
         ref={trackRef}

@@ -54,11 +54,11 @@ export function SheryiansFooter() {
     damping: 22,
   });
 
-  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #ffffff 0%, #93c5fd 30%, rgba(110, 160, 255, 0.56) 56%, transparent 82%)`;
-  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #0f172a 0%, #1e40af 38%, rgba(30, 64, 175, 0.34) 64%, transparent 84%)`;
+  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #f5f4f0 0%, #a7f3d0 32%, rgba(116, 198, 157, 0.52) 56%, transparent 82%)`;
+  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #141517 0%, #14532d 38%, rgba(20, 83, 45, 0.32) 64%, transparent 84%)`;
 
-  const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(110, 160, 255, 0.08) 0%, transparent 72%)`;
-  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(30, 64, 175, 0.045) 0%, transparent 72%)`;
+  const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(116, 198, 157, 0.08) 0%, transparent 72%)`;
+  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(20, 83, 45, 0.04) 0%, transparent 72%)`;
 
   useEffect(() => {
     const stageEl = nameStageRef.current;
@@ -203,7 +203,7 @@ export function SheryiansFooter() {
   };
 
   return (
-    <footer className="relative z-10 border-t border-(--border-hairline) bg-(--bg-elevated)">
+    <footer className="relative z-10 border-t border-(--border-hairline) bg-(--bg-elevated)/92">
       {/* Always-Visible Large Directory Columns */}
       <div className="mx-auto max-w-7xl px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
