@@ -13,15 +13,17 @@ const BOOT_PHASES = [
 
 interface LoaderOverlayProps {
   onComplete: () => void;
+  onReplay?: () => void;
   standalone?: boolean;
 }
 
 /**
  * GSAP countdown preloader that transitions at 100% into a 360-degree kinetic
- * circular brand wheeler advertising AuraSpend before revealing the app.
+ * circular brand wheeler advertising Aura Spend before revealing the app.
  */
 export function AuraPreloader({
   onComplete,
+  onReplay,
   standalone = false,
 }: LoaderOverlayProps) {
   const orbitPathId = useId();
@@ -129,15 +131,15 @@ export function AuraPreloader({
       initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
       exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
       transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#090807] px-6 py-8 text-[#faf6f1] sm:px-12 sm:py-10"
+      className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#090807] px-5 py-6 text-[#faf6f1] sm:px-12 sm:py-10"
     >
       {/* Top Row */}
-      <div className="relative z-10 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="whitespace-nowrap font-zen text-[14px] font-normal tracking-[0.01em] text-[#faf6f1] sm:text-[15px]">
+      <div className="relative z-10 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="whitespace-nowrap font-zen text-[13.5px] font-normal tracking-[0.01em] text-[#faf6f1] sm:text-[15px]">
             Aura Spend
           </span>
-          <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#fb923c]">
+          <span className="hidden rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#fb923c] sm:inline-flex">
             Private Ledger
           </span>
         </div>
@@ -145,7 +147,7 @@ export function AuraPreloader({
         <button
           type="button"
           onClick={onComplete}
-          className="rounded-lg border border-white/25 bg-white/10 px-4 py-1.5 font-machina text-xs font-bold uppercase tracking-[0.14em] text-white transition hover:border-white/50 hover:bg-white/15"
+          className="shrink-0 rounded-lg border border-white/25 bg-white/10 px-3.5 py-1.5 font-machina text-xs font-bold uppercase tracking-[0.14em] text-white transition hover:border-white/50 hover:bg-white/15 sm:px-4"
         >
           {standalone ? "Enter App" : "Skip"}
         </button>
@@ -153,7 +155,7 @@ export function AuraPreloader({
 
       {/* Center GSAP 360-Degree Kinetic Brand Wheeler */}
       <div className="loader-crest relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
-        <div className="relative mb-6 flex h-52 w-52 items-center justify-center sm:h-60 sm:w-60">
+        <div className="relative mb-4 flex h-44 w-44 items-center justify-center sm:mb-6 sm:h-60 sm:w-60">
           {/* Rotating 360 Circular Typography Wheeler */}
           <div
             ref={wheelRingRef}
@@ -204,7 +206,7 @@ export function AuraPreloader({
           {/* Center Emblem + Brand Stamp */}
           <div
             ref={brandStampRef}
-            className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full border border-[#fb923c]/60 bg-[#14110f] px-2 shadow-xs sm:h-32 sm:w-32"
+            className="relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-[#fb923c]/60 bg-[#14110f] px-1.5 shadow-xs sm:h-32 sm:w-32 sm:px-2"
           >
             <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
               <path
@@ -245,34 +247,48 @@ export function AuraPreloader({
           </motion.p>
         </AnimatePresence>
 
-        {standalone && isDone && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={onComplete}
-            className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#fafafa] px-6 py-3 font-machina text-[15px] font-bold text-[#09090b] transition-colors hover:bg-[#e4e4e7]"
-          >
-            <span>Continue to Aura Spend</span>
-            <ArrowRight className="h-4 w-4" />
-          </motion.button>
+        {standalone && (
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
+            {isDone && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={onComplete}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#fafafa] px-5 py-2.5 font-machina text-sm font-bold text-[#09090b] transition-colors hover:bg-[#e4e4e7] sm:px-6 sm:py-3 sm:text-[15px]"
+              >
+                <span>Continue to Aura Spend</span>
+                <ArrowRight className="h-4 w-4" />
+              </motion.button>
+            )}
+            {onReplay && (
+              <button
+                type="button"
+                onClick={onReplay}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-white/90 transition hover:border-white/50 hover:bg-white/15 sm:py-3"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Replay Loader</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
 
       {/* Bottom Progress Sweep */}
-      <div className="relative z-10 space-y-3">
-        <div className="h-px w-full overflow-hidden bg-white/10">
+      <div className="relative z-10 space-y-2.5 sm:space-y-3">
+        <div className="h-px w-full overflow-hidden bg-white/15">
           <div
             ref={barRef}
             className="h-full w-full origin-left bg-[#fb923c]"
             style={{ transform: "scaleX(0)" }}
           />
         </div>
-        <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/45">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/70">
           <span>Personal Cashflow System</span>
-          <span className="font-zen text-[10px] font-normal tracking-[0.04em]">
+          <span className="font-zen text-[10px] font-normal tracking-[0.04em] text-white/85">
             VISHAL HUB
           </span>
         </div>
@@ -293,16 +309,9 @@ const LoaderPage = () => {
       <AuraPreloader
         key={replayKey}
         standalone
+        onReplay={() => setReplayKey((k) => k + 1)}
         onComplete={() => navigate("/")}
       />
-      <button
-        type="button"
-        onClick={() => setReplayKey((k) => k + 1)}
-        className="fixed bottom-16 left-1/2 z-80 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-white/75 transition hover:border-white/30 hover:text-white"
-      >
-        <RotateCcw className="h-3 w-3" />
-        <span>Replay Loader</span>
-      </button>
     </div>
   );
 };

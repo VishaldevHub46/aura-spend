@@ -605,7 +605,7 @@ const Dashboard = () => {
             {/* Navigation Menu */}
             <nav
               aria-label="Dashboard sections"
-              className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1"
+              className="mt-4 grid grid-cols-1 gap-1.5 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-1"
             >
               {WORKSPACE_SECTIONS.map((sec) => {
                 const Icon = sec.icon;
@@ -621,9 +621,9 @@ const Dashboard = () => {
                         : "border border-transparent text-(--text-secondary) hover:bg-(--bg-canvas) hover:text-(--text-primary)"
                     }`}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2">
                       <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{sec.label}</span>
+                      <span className="whitespace-nowrap">{sec.label}</span>
                     </span>
                     {sec.id === "ceilings" && watchAlertCount > 0 && (
                       <span className="rounded-full bg-(--danger-soft) px-1.5 py-0.5 font-mono text-[10px] font-semibold text-(--danger)">
@@ -640,13 +640,13 @@ const Dashboard = () => {
               })}
             </nav>
 
-            {/* Sidebar Runway & Live Simulator Widget */}
-            <div className="mt-4 hidden space-y-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-3.5 lg:block">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-mono uppercase tracking-wider text-(--text-muted)">
+            {/* Sidebar Runway & Live Simulator Widget (visible across mobile & desktop) */}
+            <div className="mt-4 space-y-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-3.5">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-sans font-semibold uppercase tracking-[0.06em] text-(--text-secondary)">
                   Cycle Runway
                 </span>
-                <span className="font-mono font-semibold text-(--accent)">
+                <span className="font-sans font-semibold tabular-nums text-(--accent)">
                   {usedPercent}%
                 </span>
               </div>
@@ -656,7 +656,7 @@ const Dashboard = () => {
                   usedPercent >= 95 ? "bg-(--danger)" : undefined
                 }
               />
-              <p className="font-mono text-[11px] tabular-nums text-(--text-secondary)">
+              <p className="font-sans text-xs font-medium tabular-nums text-(--text-primary)">
                 {formatCurrency(remainingBudget)} remaining
               </p>
 
@@ -717,7 +717,7 @@ const Dashboard = () => {
 
               <div className="flex flex-wrap items-center gap-2">
                 {/* Inline Quick Search */}
-                <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+                <div className="relative w-full sm:w-56 sm:flex-none">
                   <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--text-muted)" />
                   <Input
                     value={searchQuery}

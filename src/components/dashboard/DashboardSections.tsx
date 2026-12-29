@@ -91,6 +91,73 @@ function getCategoryBadge(status: CategorySummaryRow["status"]) {
   );
 }
 
+interface AuditEntryCardListProps {
+  entries: ExpenseEntry[];
+  emptyMessage: string;
+  formatCurrency: (val: number) => string;
+  onRemoveExpense: (id: string) => void;
+  wrapperClassName: string;
+}
+
+/**
+ * Shared responsive mobile stacked Audit Trail / Ledger entry list rendered on narrow viewports
+ * so title, billing amount, merchant, date, category, and delete control fit without scrolling sideways.
+ */
+function AuditEntryCardList({
+  entries,
+  emptyMessage,
+  formatCurrency,
+  onRemoveExpense,
+  wrapperClassName,
+}: AuditEntryCardListProps) {
+  return (
+    <div className={wrapperClassName}>
+      {entries.length === 0 ? (
+        <p className="px-4 py-10 text-center font-sans text-xs font-medium uppercase tracking-[0.04em] text-(--text-secondary)">
+          {emptyMessage}
+        </p>
+      ) : (
+        entries.map((entry) => (
+          <div
+            key={entry.id}
+            className="space-y-2 px-4 py-3.5 transition-colors hover:bg-(--bg-subtle-hover)"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <span className="font-sans text-[12.5px] leading-snug font-semibold uppercase tracking-[0.03em] text-(--text-primary)">
+                {entry.title}
+              </span>
+              <span className="shrink-0 font-sans text-[13px] font-semibold uppercase tabular-nums tracking-[0.02em] text-(--text-primary)">
+                {formatCurrency(entry.amount)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className="font-sans text-[10px] font-semibold uppercase tracking-[0.04em]"
+                >
+                  {entry.category}
+                </Badge>
+                <span className="font-sans text-[11px] font-medium uppercase tracking-[0.03em] text-(--text-secondary)">
+                  {entry.merchant} · {entry.dateLabel}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRemoveExpense(entry.id)}
+                aria-label={`Remove ${entry.title}`}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--text-secondary) transition-colors hover:bg-(--danger-soft) hover:text-(--danger)"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
 interface OverviewSectionProps {
   preferences: DashboardPreferences;
   totalSpent: number;
@@ -175,12 +242,12 @@ export function OverviewSection({
                 <Wallet className="h-4.5 w-4.5" />
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
-              <span className="inline-flex items-center gap-1 font-mono font-medium text-(--accent)">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+              <span className="inline-flex items-center gap-1 font-sans font-semibold text-(--accent)">
                 <ArrowUpRight className="h-3.5 w-3.5" />
                 {usedPercent}% used
               </span>
-              <span className="truncate font-mono text-[11px] text-(--text-muted)">
+              <span className="font-sans text-[11.5px] font-medium tabular-nums text-(--text-secondary)">
                 of {formatCurrency(monthlyBudget)}
               </span>
             </div>
@@ -209,9 +276,9 @@ export function OverviewSection({
                 <ShieldCheck className="h-4.5 w-4.5" />
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
               <span
-                className={`inline-flex items-center gap-1 font-mono font-medium ${
+                className={`inline-flex items-center gap-1 font-sans font-semibold ${
                   reserveHealthy ? "text-(--accent)" : "text-(--danger)"
                 }`}
               >
@@ -222,7 +289,7 @@ export function OverviewSection({
                 )}
                 {reserveHealthy ? "Protected" : "Over Cap"}
               </span>
-              <span className="truncate font-mono text-[11px] text-(--text-muted)">
+              <span className="font-sans text-[11.5px] font-medium tabular-nums text-(--text-secondary)">
                 {Math.max(0, 100 - usedPercent)}% runway
               </span>
             </div>
@@ -245,11 +312,11 @@ export function OverviewSection({
                 <TrendingUp className="h-4.5 w-4.5" />
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
-              <span className="font-mono font-medium text-(--text-secondary)">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+              <span className="font-sans font-medium text-(--text-secondary)">
                 30d pace
               </span>
-              <span className="truncate font-mono text-[11px] tabular-nums text-(--text-muted)">
+              <span className="font-sans text-[11.5px] font-medium tabular-nums text-(--text-secondary)">
                 {formatCurrency(projectedCycleSpend)} proj.
               </span>
             </div>
@@ -278,9 +345,9 @@ export function OverviewSection({
                 <Receipt className="h-4.5 w-4.5" />
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
               <span
-                className={`font-mono font-medium ${
+                className={`font-sans font-semibold ${
                   watchAlertCount > 0
                     ? "text-(--danger)"
                     : "text-(--text-secondary)"
@@ -293,7 +360,7 @@ export function OverviewSection({
               <button
                 type="button"
                 onClick={() => onNavigateSection("ceilings")}
-                className="font-mono text-(--accent) hover:underline"
+                className="font-sans font-semibold text-(--accent) hover:underline"
               >
                 Review
               </button>
@@ -457,7 +524,17 @@ export function OverviewSection({
           </CardHeader>
 
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Audit Trail List (shows full details & billing without horizontal scroll) */}
+            <AuditEntryCardList
+              entries={recentExpenses}
+              emptyMessage="No transactions match your current filter."
+              formatCurrency={formatCurrency}
+              onRemoveExpense={onRemoveExpense}
+              wrapperClassName="divide-y divide-(--border-hairline) sm:hidden"
+            />
+
+            {/* Desktop Structured Audit Trail Table (Simple Capital Sans) */}
+            <div className="hidden overflow-x-auto sm:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -474,7 +551,7 @@ export function OverviewSection({
                     <TableRow>
                       <TableCell
                         colSpan={4}
-                        className="py-10 text-center text-xs text-(--text-muted)"
+                        className="py-10 text-center font-sans text-xs font-medium uppercase tracking-[0.04em] text-(--text-secondary)"
                       >
                         No transactions match your current filter.
                       </TableCell>
@@ -483,19 +560,22 @@ export function OverviewSection({
                     recentExpenses.map((entry) => (
                       <TableRow key={entry.id}>
                         <TableCell>
-                          <div className="font-medium text-(--text-primary)">
+                          <div className="font-sans text-[12.5px] font-semibold uppercase tracking-[0.03em] text-(--text-primary)">
                             {entry.title}
                           </div>
-                          <div className="font-mono text-[11px] text-(--text-muted)">
+                          <div className="mt-0.5 font-sans text-[11px] font-medium uppercase tracking-[0.04em] text-(--text-secondary)">
                             {entry.merchant} · {entry.dateLabel}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="text-[11px]">
+                          <Badge
+                            variant="outline"
+                            className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.04em]"
+                          >
                             {entry.category}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right font-mono font-medium tabular-nums text-(--text-primary)">
+                        <TableCell className="text-right font-sans text-[13px] font-semibold uppercase tabular-nums tracking-[0.02em] text-(--text-primary)">
                           {formatCurrency(entry.amount)}
                         </TableCell>
                         <TableCell className="text-right">
@@ -503,7 +583,7 @@ export function OverviewSection({
                             type="button"
                             onClick={() => onRemoveExpense(entry.id)}
                             aria-label={`Remove ${entry.title}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--text-muted) transition-colors hover:bg-(--danger-soft) hover:text-(--danger)"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--text-secondary) transition-colors hover:bg-(--danger-soft) hover:text-(--danger)"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -950,7 +1030,7 @@ export function LedgerSection({
             </TabsList>
           </Tabs>
 
-          <div className="relative min-w-44 flex-1 sm:flex-none">
+          <div className="relative w-full sm:w-48">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--text-muted)" />
             <Input
               value={searchQuery}
@@ -961,7 +1041,7 @@ export function LedgerSection({
             />
           </div>
 
-          <div className="w-48">
+          <div className="w-full sm:w-48">
             <Select
               value={categoryFilter}
               onValueChange={onCategoryFilterChange}
@@ -993,7 +1073,17 @@ export function LedgerSection({
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
+        {/* Mobile Full Ledger Cards (100% readable in both Light & Dark without horizontal table clipping) */}
+        <AuditEntryCardList
+          entries={filteredExpenses}
+          emptyMessage="No transactions match your search or category filter."
+          formatCurrency={formatCurrency}
+          onRemoveExpense={onRemoveExpense}
+          wrapperClassName="divide-y divide-(--border-hairline) md:hidden"
+        />
+
+        {/* Desktop Full Ledger Table (Simple Capital Sans) */}
+        <div className="hidden overflow-x-auto md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -1012,7 +1102,7 @@ export function LedgerSection({
                 <TableRow>
                   <TableCell
                     colSpan={6}
-                    className="py-12 text-center text-xs text-(--text-muted)"
+                    className="py-12 text-center font-sans text-xs font-medium uppercase tracking-[0.04em] text-(--text-secondary)"
                   >
                     No transactions match your search or category filter.
                   </TableCell>
@@ -1021,25 +1111,30 @@ export function LedgerSection({
                 filteredExpenses.map((entry) => (
                   <TableRow key={entry.id}>
                     <TableCell className={cellPad}>
-                      <span className="font-medium text-(--text-primary)">
+                      <span className="font-sans text-[12.5px] font-semibold uppercase tracking-[0.03em] text-(--text-primary)">
                         {entry.title}
                       </span>
                     </TableCell>
-                    <TableCell className={`${cellPad} text-(--text-secondary)`}>
+                    <TableCell
+                      className={`${cellPad} font-sans text-[11.5px] font-medium uppercase tracking-[0.03em] text-(--text-secondary)`}
+                    >
                       {entry.merchant}
                     </TableCell>
                     <TableCell className={cellPad}>
-                      <Badge variant="outline" className="text-[11px]">
+                      <Badge
+                        variant="outline"
+                        className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.04em]"
+                      >
                         {entry.category}
                       </Badge>
                     </TableCell>
                     <TableCell
-                      className={`${cellPad} font-mono text-xs text-(--text-muted)`}
+                      className={`${cellPad} font-sans text-[11.5px] font-medium uppercase tracking-[0.03em] text-(--text-secondary)`}
                     >
                       {entry.dateLabel}
                     </TableCell>
                     <TableCell
-                      className={`${cellPad} text-right font-mono font-medium tabular-nums text-(--text-primary)`}
+                      className={`${cellPad} text-right font-sans text-[13px] font-semibold uppercase tabular-nums tracking-[0.02em] text-(--text-primary)`}
                     >
                       {formatCurrency(entry.amount)}
                     </TableCell>
@@ -1048,7 +1143,7 @@ export function LedgerSection({
                         type="button"
                         onClick={() => onRemoveExpense(entry.id)}
                         aria-label={`Remove ${entry.title}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--text-muted) transition-colors hover:bg-(--danger-soft) hover:text-(--danger)"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--text-secondary) transition-colors hover:bg-(--danger-soft) hover:text-(--danger)"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
