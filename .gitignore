@@ -12,15 +12,18 @@ node_modules
 dist
 dist-ssr
 
-# Local env, dev SQLite database & Firebase CLI cache
+# Local env, dev database & Firebase CLI files
 .env
 .env.*
-!.env.example
 *.local
 .data/
 .firebase/
+firebase.json
+firestore.rules
+firestore.indexes.json
 
-# Local tooling, generated audit baselines & agent prompts
+# Unused public folder & generated agent/tooling files
+public/
 .fragments/
 fragments.config.ts
 fragments.manifest.json

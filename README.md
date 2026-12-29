@@ -2,18 +2,13 @@
 
 Private personal finance & expense governance ledger featuring interactive runway planning, category budget ceilings, live spend telemetry, and account-isolated workspaces.
 
-**Live Production Site:** https://auraspend-vault-vc46-59645.web.app
-
 ## Local Setup
 
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env.local` and configure your public Firebase Web App keys:
-   ```bash
-   cp .env.example .env.local
-   ```
+2. Create `.env.local` with your Firebase Web App public variables (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`).
 3. Start development server:
    ```bash
    npm run dev
@@ -21,7 +16,6 @@ Private personal finance & expense governance ledger featuring interactive runwa
 
 ## Scripts
 
-- `npm run dev` — Start local Vite development server
-- `npm run lint` — Run ESLint checks across TypeScript sources
-- `npm run build` — Typecheck (`tsc -b`) and produce production `dist/` bundle
-- `npm run preview` — Preview production build locally
+- `npm run dev` — Start local development server
+- `npm run lint` — Run linter checks
+- `npm run build` — Run typecheck and build production bundle into `dist/`
