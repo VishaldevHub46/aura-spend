@@ -284,21 +284,29 @@ export function SheryiansShowcase() {
     const track = carouselTrackRef.current;
     if (!track) return;
 
-    const firstCard = track.firstElementChild as HTMLElement | null;
-    const stepWidth = firstCard
-      ? firstCard.getBoundingClientRect().width + 24
-      : 560;
+    const getStepWidth = () => {
+      const firstCard = track.firstElementChild as HTMLElement | null;
+      return firstCard ? firstCard.getBoundingClientRect().width + 24 : 560;
+    };
 
     const ctx = gsap.context(() => {
       gsap.to(track, {
-        x: -carouselIndex * stepWidth,
+        x: () => -carouselIndex * getStepWidth(),
         duration: 0.65,
         ease: "power3.out",
         force3D: true,
       });
     });
 
-    return () => ctx.revert();
+    const handleResize = () => {
+      gsap.set(track, { x: -carouselIndex * getStepWidth() });
+    };
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      ctx.revert();
+    };
   }, [carouselIndex]);
 
   const handlePrev = () => {
@@ -598,7 +606,7 @@ export function SheryiansShowcase() {
                 hoverLift={-6}
                 spotRadius={320}
                 enableTilt
-                className="shery-bucket-card min-h-[340px] w-[calc(100vw-2.5rem)] max-w-[520px] shrink-0 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated)/92 p-6 shadow-xs transition-colors hover:border-(--border-strong) hover:bg-(--bg-elevated) sm:min-h-[360px] sm:w-[480px] sm:p-9 lg:w-[520px]"
+                className="shery-bucket-card min-h-[340px] w-full shrink-0 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated)/92 p-6 shadow-xs transition-colors hover:border-(--border-strong) hover:bg-(--bg-elevated) sm:min-h-[360px] sm:w-[480px] sm:p-9 lg:w-[520px]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -680,7 +688,11 @@ export function SheryiansShowcase() {
                     setHoveredFaq(faq.id);
                   }
                 }}
-                onFocus={() => setHoveredFaq(faq.id)}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) {
+                    setHoveredFaq(faq.id);
+                  }
+                }}
                 className="-mx-2 rounded-lg px-2 transition-colors hover:bg-(--bg-subtle)/50"
               >
                 {faq.question}

@@ -350,7 +350,7 @@ export function SheryiansFooter() {
           ref={nameRevealRef}
           onMouseMove={handleNameMove}
           onMouseLeave={handleNameLeave}
-          className="relative mx-auto flex min-h-screen max-w-[1440px] cursor-default flex-col justify-between px-5 py-16 opacity-0 sm:px-14 sm:py-24 lg:px-24 lg:py-28"
+          className="relative mx-auto flex min-h-screen max-w-[1440px] cursor-default flex-col justify-between px-4 pt-20 pb-14 opacity-0 sm:px-10 sm:py-24 lg:px-12 lg:py-28"
         >
           <motion.div
             aria-hidden="true"
@@ -379,12 +379,12 @@ export function SheryiansFooter() {
             <div className="relative mx-auto w-full">
               <h2
                 aria-label="VISHAL HUB"
-                className="flex flex-col items-center justify-center gap-y-3 font-zen text-[clamp(2.1rem,9.2vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-(--text-primary)/22 uppercase select-none"
+                className="flex flex-row flex-nowrap items-center justify-center gap-x-[0.26em] whitespace-nowrap font-zen text-[clamp(1.75rem,8.8vw,8.75rem)] leading-none font-normal tracking-[-0.02em] text-(--text-primary)/22 uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
                     key={`base-row-${word}`}
-                    className={`shery-stage-row-${rowIdx} inline-flex whitespace-nowrap will-change-transform`}
+                    className={`shery-stage-row-${rowIdx} inline-flex shrink-0 whitespace-nowrap will-change-transform`}
                   >
                     {word.split("").map((char, idx) => (
                       <span
@@ -407,12 +407,12 @@ export function SheryiansFooter() {
                       : spotlightGradientLight,
                   opacity: spotlightOpacity,
                 }}
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-3 bg-clip-text font-zen text-[clamp(2.1rem,9.2vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-transparent uppercase select-none"
+                className="pointer-events-none absolute inset-0 flex flex-row flex-nowrap items-center justify-center gap-x-[0.26em] whitespace-nowrap bg-clip-text font-zen text-[clamp(1.75rem,8.8vw,8.75rem)] leading-none font-normal tracking-[-0.02em] text-transparent uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
                     key={`glow-row-${word}`}
-                    className={`shery-stage-row-${rowIdx} inline-flex whitespace-nowrap will-change-transform`}
+                    className={`shery-stage-row-${rowIdx} inline-flex shrink-0 whitespace-nowrap will-change-transform`}
                   >
                     {word.split("").map((char, idx) => (
                       <span
