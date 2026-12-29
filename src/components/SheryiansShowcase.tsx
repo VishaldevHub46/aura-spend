@@ -319,7 +319,7 @@ export function SheryiansShowcase() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid gap-8 border-b border-(--border-hairline) pb-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
+            <p className="font-zen text-[11px] font-normal uppercase tracking-[0.09em] text-(--accent)">
               Core Capabilities
             </p>
             <h2 className="mt-3 font-editorial text-4xl leading-[1.04] font-semibold tracking-tight text-(--text-primary) sm:text-5xl lg:text-[54px]">
@@ -371,7 +371,7 @@ export function SheryiansShowcase() {
                 <div>
                   {/* Primary Heading Stamp at Top (RETAINER / Cohort style) + Live Status */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
-                    <span className="font-logo text-sm font-bold tracking-[0.02em] text-(--accent) uppercase sm:text-[15px]">
+                    <span className="font-zen text-[11.5px] leading-none font-normal tracking-[0.04em] text-(--accent) uppercase sm:text-[12.5px]">
                       {cell.stamp}
                     </span>
 
@@ -551,7 +551,7 @@ export function SheryiansShowcase() {
       <div className="shery-buckets-section mx-auto max-w-7xl px-5 sm:px-8">
         <div className="shery-buckets-header flex flex-wrap items-end justify-between gap-6 border-b border-(--border-hairline) pb-8">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
+            <p className="font-zen text-[11px] font-normal uppercase tracking-[0.09em] text-(--accent)">
               Spend Governance
             </p>
             <h2 className="mt-3 font-editorial text-4xl leading-[1.04] font-semibold tracking-tight text-(--text-primary) sm:text-5xl">
@@ -629,7 +629,7 @@ export function SheryiansShowcase() {
                     </span>
                   </div>
                   <Progress value={item.percent} />
-                  <p className="font-brand text-lg font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                  <p className="font-zen text-[11.5px] leading-none font-normal tracking-[0.04em] text-(--accent) uppercase sm:text-[12px]">
                     {item.stamp}
                   </p>
                 </div>
@@ -642,7 +642,7 @@ export function SheryiansShowcase() {
       {/* 3. Signature FAQ Reflection Section (Manrope reserved for signature & FAQ clarity) */}
       <div className="shery-faq-section mx-auto max-w-5xl px-5 sm:px-8">
         <div className="shery-faq-header border-b border-(--border-hairline) pb-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
+          <p className="font-zen text-[11px] font-normal uppercase tracking-[0.09em] text-(--accent)">
             System FAQ
           </p>
           <h2 className="mt-3 font-manrope text-3xl font-normal tracking-tight text-(--text-primary) sm:text-5xl">

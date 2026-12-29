@@ -2,7 +2,8 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-logo: "Outfit", sans-serif;
+  --font-zen: "Zen Dots", sans-serif;
+  --font-logo: "Zen Dots", sans-serif;
   --font-brand: "Syne", sans-serif;
   --font-editorial: "Bricolage Grotesque", sans-serif;
   --font-machina: "Space Grotesk", "Neue Machina", sans-serif;
@@ -142,8 +143,14 @@ html[data-theme="light"] {
   animation: accordion-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.font-zen {
+  font-family: "Zen Dots", sans-serif;
+  font-weight: 400;
+}
+
 .font-logo {
-  font-family: "Outfit", sans-serif;
+  font-family: "Zen Dots", sans-serif;
+  font-weight: 400;
 }
 
 .font-brand {

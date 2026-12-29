@@ -22,8 +22,8 @@ const RELEASES: readonly ReleaseEntry[] = [
     title: "ChaiCode Cohort Cards, Multi-Font System & Expanded Routes",
     highlights: [
       "Added dedicated public /planner, /architecture, and /releases routes with lazy route code-splitting.",
-      "Upgraded Core Capabilities and Spend Governance cards with 3D perspective tilt, warm amber spotlight rims, and crisp accent stamps.",
-      "Assigned distinct section fonts (Outfit brand header, Bricolage Grotesque hero, Space Grotesk capabilities, Plus Jakarta Sans UI, Manrope signature footer copy).",
+      "Upgraded Core Capabilities and Spend Governance cards with 3D perspective tilt, warm amber spotlight rims, and compact Zen Dots section stamps.",
+      "Assigned Zen Dots to the brand name, section headers, GitHub developer credits, and Dashboard workspace sections alongside Bricolage Grotesque, Space Grotesk, Plus Jakarta Sans, and Manrope.",
     ],
   },
   {
@@ -67,7 +67,7 @@ const Releases = () => {
     <section className="mx-auto max-w-5xl px-5 pt-10 pb-24 sm:px-8 sm:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-(--border-hairline) pb-8">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.18em] text-(--accent)">
+          <div className="inline-flex items-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3 py-1 font-zen text-[10px] font-normal uppercase tracking-[0.08em] text-(--accent)">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Engineering Changelog</span>
           </div>
@@ -96,7 +96,7 @@ const Releases = () => {
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="font-brand text-xl font-extrabold text-(--accent)">
+                <span className="font-zen text-[13.5px] font-normal tracking-[0.02em] text-(--accent)">
                   {item.version}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-(--border-hairline) bg-(--bg-canvas) px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-(--text-primary)">

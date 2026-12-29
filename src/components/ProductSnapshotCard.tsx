@@ -246,7 +246,7 @@ export function ProductSnapshotCard() {
             0482
           </div>
           <div>
-            <p className="font-logo text-[13px] font-bold tracking-[-0.015em] text-(--text-primary)">
+            <p className="font-zen text-[11.5px] leading-tight font-normal tracking-[0.01em] text-(--text-primary)">
               AuraSpend Reserve
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-(--text-muted)">

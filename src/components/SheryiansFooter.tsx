@@ -209,7 +209,7 @@ export function SheryiansFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="font-logo text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
+              <span className="font-zen text-[18px] leading-none font-normal tracking-[0.01em] text-(--text-primary) sm:text-[20px]">
                 AuraSpend
               </span>
               <span className="inline-flex items-center gap-1.5 rounded border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
@@ -244,7 +244,9 @@ export function SheryiansFooter() {
                 <span className="text-(--accent) transition-transform duration-300 group-hover:rotate-12">
                   <GithubMark />
                 </span>
-                <span>GitHub · {GITHUB_HANDLE}</span>
+                <span className="font-zen text-[11px] font-normal tracking-[0.02em]">
+                  GitHub · {GITHUB_HANDLE}
+                </span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-(--text-muted) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-(--accent)" />
               </motion.a>
             </div>
@@ -321,15 +323,19 @@ export function SheryiansFooter() {
             <motion.p
               whileHover={{ x: 3 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
-              className="inline-block font-logo text-base font-bold tracking-[0.01em] text-(--accent) uppercase"
+              className="inline-block font-zen text-[13.5px] font-normal tracking-[0.02em] text-(--accent) uppercase"
             >
               VishaldevHUB
             </motion.p>
-            <p className="font-mono text-xs text-(--text-secondary)">
+            <p className="font-zen text-[11px] font-normal tracking-[0.01em] text-(--text-secondary)">
               github.com/VishaldevHub46
             </p>
             <p className="font-mono text-[11px] text-(--text-muted)">
-              © {new Date().getFullYear()} VISHAL HUB. All rights reserved.
+              © {new Date().getFullYear()}{" "}
+              <span className="font-zen text-[10px] font-normal tracking-[0.02em] text-(--text-primary)">
+                VISHAL HUB
+              </span>
+              . All rights reserved.
             </p>
           </div>
         </div>
@@ -359,7 +365,10 @@ export function SheryiansFooter() {
           <div className="relative z-10">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-(--text-muted)">
               <span className="shery-meta-left">
-                Developer Signature · {GITHUB_HANDLE}
+                Developer Signature ·{" "}
+                <span className="font-zen text-[10px] font-normal tracking-[0.04em] text-(--accent)">
+                  {GITHUB_HANDLE}
+                </span>
               </span>
               <span className="shery-meta-right">Scroll Reveal Showcase</span>
             </div>
@@ -370,7 +379,7 @@ export function SheryiansFooter() {
             <div className="relative mx-auto w-full">
               <h2
                 aria-label="VISHAL HUB"
-                className="flex flex-col items-center justify-center gap-y-3 font-logo text-[clamp(2.8rem,12vw,10.5rem)] leading-[0.9] font-extrabold tracking-[-0.02em] text-(--text-primary)/22 uppercase select-none"
+                className="flex flex-col items-center justify-center gap-y-3 font-zen text-[clamp(2.1rem,9.2vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-(--text-primary)/22 uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
@@ -398,7 +407,7 @@ export function SheryiansFooter() {
                       : spotlightGradientLight,
                   opacity: spotlightOpacity,
                 }}
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-3 bg-clip-text font-logo text-[clamp(2.8rem,12vw,10.5rem)] leading-[0.9] font-extrabold tracking-[-0.02em] text-transparent uppercase select-none"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-3 bg-clip-text font-zen text-[clamp(2.1rem,9.2vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-transparent uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
@@ -437,7 +446,9 @@ export function SheryiansFooter() {
                 <span className="transition-transform duration-300 group-hover:rotate-12">
                   <GithubMark />
                 </span>
-                <span>github.com/{GITHUB_HANDLE}</span>
+                <span className="font-zen text-[10.5px] font-normal tracking-[0.02em]">
+                  github.com/{GITHUB_HANDLE}
+                </span>
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </motion.a>
             </div>

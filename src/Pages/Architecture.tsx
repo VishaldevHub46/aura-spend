@@ -54,7 +54,7 @@ const Architecture = () => {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-10 pb-24 sm:px-8 sm:pt-14">
       <div className="max-w-3xl space-y-4 border-b border-(--border-hairline) pb-8">
-        <div className="inline-flex items-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.18em] text-(--accent)">
+        <div className="inline-flex items-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3 py-1 font-zen text-[10px] font-normal uppercase tracking-[0.08em] text-(--accent)">
           <Lock className="h-3.5 w-3.5" />
           <span>System Design Specification</span>
         </div>
@@ -95,7 +95,7 @@ const Architecture = () => {
               </div>
 
               <div className="mt-8 flex items-center justify-between border-t border-(--border-hairline) pt-4">
-                <span className="font-brand text-xl font-extrabold tracking-[0.06em] text-(--accent) uppercase">
+                <span className="font-zen text-[11.5px] leading-none font-normal tracking-[0.04em] text-(--accent) uppercase sm:text-[12px]">
                   {card.stamp}
                 </span>
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-(--border-hairline) bg-(--bg-canvas) text-(--accent)">

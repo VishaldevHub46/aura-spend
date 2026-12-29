@@ -161,7 +161,7 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                <p className="font-zen text-[10px] leading-none font-normal tracking-[0.06em] text-(--accent) uppercase">
                   Outflow
                 </p>
                 <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
@@ -189,7 +189,7 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                <p className="font-zen text-[10px] leading-none font-normal tracking-[0.06em] text-(--accent) uppercase">
                   Reserve
                 </p>
                 <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
@@ -231,7 +231,7 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                <p className="font-zen text-[10px] leading-none font-normal tracking-[0.06em] text-(--accent) uppercase">
                   Velocity
                 </p>
                 <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
@@ -258,7 +258,7 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                <p className="font-zen text-[10px] leading-none font-normal tracking-[0.06em] text-(--accent) uppercase">
                   Ledger
                 </p>
                 <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
@@ -314,8 +314,11 @@ export function OverviewSection({
               }`}
             >
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
-                <div>
-                  <CardTitle className="text-base font-medium">
+                <div className="space-y-1">
+                  <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+                    Telemetry
+                  </p>
+                  <CardTitle className="font-machina text-[15px] font-semibold">
                     Cashflow Overview
                   </CardTitle>
                   <CardDescription>
@@ -358,8 +361,11 @@ export function OverviewSection({
               }`}
             >
               <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
-                <div>
-                  <CardTitle className="text-base font-medium">
+                <div className="space-y-1">
+                  <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+                    Allocation
+                  </p>
+                  <CardTitle className="font-machina text-[15px] font-semibold">
                     Category Allocation
                   </CardTitle>
                   <CardDescription>
@@ -428,8 +434,11 @@ export function OverviewSection({
       <div className="grid gap-6 xl:grid-cols-12">
         <Card className="rounded-2xl shadow-xs xl:col-span-7">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
-            <div>
-              <CardTitle className="text-base font-medium">
+            <div className="space-y-1">
+              <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+                Audit Trail
+              </p>
+              <CardTitle className="font-machina text-[15px] font-semibold">
                 Recent Transactions
               </CardTitle>
               <CardDescription>
@@ -510,8 +519,11 @@ export function OverviewSection({
 
         <Card className="flex flex-col rounded-2xl shadow-xs xl:col-span-5">
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
-            <div>
-              <CardTitle className="text-base font-medium">
+            <div className="space-y-1">
+              <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+                Top Payees
+              </p>
+              <CardTitle className="font-machina text-[15px] font-semibold">
                 Top Merchants
               </CardTitle>
               <CardDescription>
@@ -559,7 +571,7 @@ export function OverviewSection({
 
             <div className="rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-mono uppercase tracking-wider text-(--text-muted)">
+                <span className="font-zen text-[10px] font-normal tracking-[0.06em] text-(--text-muted) uppercase">
                   Active Governance
                 </span>
                 <Badge variant="outline">{preferences.currency}</Badge>
@@ -636,7 +648,10 @@ export function TelemetrySection({
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs">
-          <p className="text-xs font-medium text-(--text-secondary)">
+          <p className="font-zen text-[10px] leading-none font-normal tracking-[0.06em] text-(--accent) uppercase">
+            Ticket
+          </p>
+          <p className="mt-1 font-machina text-xs font-medium text-(--text-secondary)">
             Average Ticket Size
           </p>
           <p className="mt-2 font-editorial text-3xl font-semibold tabular-nums text-(--text-primary)">
@@ -648,7 +663,10 @@ export function TelemetrySection({
         </div>
 
         <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs">
-          <p className="text-xs font-medium text-(--text-secondary)">
+          <p className="font-zen text-[10px] leading-none font-normal tracking-[0.06em] text-(--accent) uppercase">
+            Top Bucket
+          </p>
+          <p className="mt-1 font-machina text-xs font-medium text-(--text-secondary)">
             Highest Spend Bucket
           </p>
           <p className="mt-2 truncate font-editorial text-2xl font-semibold text-(--text-primary)">
@@ -661,7 +679,10 @@ export function TelemetrySection({
         </div>
 
         <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs">
-          <p className="text-xs font-medium text-(--text-secondary)">
+          <p className="font-zen text-[10px] leading-none font-normal tracking-[0.06em] text-(--accent) uppercase">
+            Cycle Margin
+          </p>
+          <p className="mt-1 font-machina text-xs font-medium text-(--text-secondary)">
             Projected Cycle Margin
           </p>
           <p className="mt-2 font-editorial text-3xl font-semibold tabular-nums text-(--text-primary)">
@@ -676,8 +697,11 @@ export function TelemetrySection({
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="rounded-2xl shadow-xs lg:col-span-7">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
-            <div>
-              <CardTitle className="text-base font-medium">
+            <div className="space-y-1">
+              <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+                Trajectory
+              </p>
+              <CardTitle className="font-machina text-[15px] font-semibold">
                 Burn Velocity Trajectory
               </CardTitle>
               <CardDescription>
@@ -704,8 +728,11 @@ export function TelemetrySection({
         </Card>
 
         <Card className="rounded-2xl shadow-xs lg:col-span-5">
-          <CardHeader className="border-b border-(--border-hairline) pb-4">
-            <CardTitle className="text-base font-medium">
+          <CardHeader className="space-y-1 border-b border-(--border-hairline) pb-4">
+            <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+              Mix Ratio
+            </p>
+            <CardTitle className="font-machina text-[15px] font-semibold">
               Allocation Share
             </CardTitle>
             <CardDescription>
@@ -745,8 +772,11 @@ export function TelemetrySection({
       </div>
 
       <Card className="rounded-2xl shadow-xs">
-        <CardHeader className="border-b border-(--border-hairline) pb-4">
-          <CardTitle className="text-base font-medium">
+        <CardHeader className="space-y-1 border-b border-(--border-hairline) pb-4">
+          <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+            Cap Variance
+          </p>
+          <CardTitle className="font-machina text-[15px] font-semibold">
             Spend vs Configured Cap
           </CardTitle>
           <CardDescription>
@@ -784,10 +814,10 @@ export function CeilingsSection({
       <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border-hairline) pb-5">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--accent)">
+            <p className="font-zen text-[10.5px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
               Budget Governance
             </p>
-            <h2 className="mt-1 font-machina text-2xl font-normal text-(--text-primary)">
+            <h2 className="mt-2 font-machina text-xl font-semibold text-(--text-primary) sm:text-2xl">
               Category Ceiling Controls
             </h2>
             <p className="mt-1 text-xs text-(--text-secondary)">
@@ -893,8 +923,11 @@ export function LedgerSection({
   return (
     <Card className="rounded-2xl shadow-xs">
       <CardHeader className="flex flex-col gap-4 border-b border-(--border-hairline) pb-5 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <CardTitle className="text-base font-medium">
+        <div className="space-y-1">
+          <p className="font-zen text-[10px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
+            Full Ledger
+          </p>
+          <CardTitle className="font-machina text-[15px] font-semibold">
             Transactions & Audit Ledger
           </CardTitle>
           <CardDescription>
@@ -1052,10 +1085,10 @@ export function PreferencesSection({
       <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border-hairline) p-6">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--accent)">
+            <p className="font-zen text-[10.5px] leading-none font-normal tracking-[0.08em] text-(--accent) uppercase">
               User Preferences
             </p>
-            <h2 className="mt-1 font-machina text-2xl font-normal text-(--text-primary)">
+            <h2 className="mt-2 font-machina text-xl font-semibold text-(--text-primary) sm:text-2xl">
               Workspace Customization & Section Visibility
             </h2>
             <p className="mt-1 text-xs text-(--text-secondary)">

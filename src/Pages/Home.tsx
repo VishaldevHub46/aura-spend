@@ -52,7 +52,7 @@ const Home = () => {
               className="inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated)/92 px-3.5 py-1.5 shadow-xs"
             >
               <span className="h-2 w-2 rounded-full bg-(--accent)" />
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-(--text-secondary)">
+              <span className="font-zen text-[10px] font-normal uppercase tracking-[0.08em] text-(--text-secondary)">
                 Private Capital Ledger
               </span>
             </motion.div>

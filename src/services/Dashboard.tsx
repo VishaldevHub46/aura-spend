@@ -589,7 +589,7 @@ const Dashboard = () => {
                   <Shield className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate font-logo text-sm font-bold tracking-[-0.015em] text-(--text-primary)">
+                  <p className="truncate font-zen text-[13px] leading-tight font-normal tracking-[0.01em] text-(--text-primary)">
                     AuraSpend
                   </p>
                   <p className="truncate font-mono text-[10px] uppercase tracking-wider text-(--accent)">
@@ -693,6 +693,9 @@ const Dashboard = () => {
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) px-5 py-4 shadow-xs">
             <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
               <div className="min-w-0 space-y-1">
+                <p className="font-zen text-[10px] leading-none font-normal tracking-[0.09em] text-(--accent) uppercase">
+                  Workspace Section
+                </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="font-editorial text-2xl font-semibold tracking-[-0.02em] text-(--text-primary) sm:text-[26px]">
                     {activeMeta?.label}

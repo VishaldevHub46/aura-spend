@@ -117,7 +117,7 @@ const Planner = () => {
     <section className="mx-auto max-w-7xl px-5 pt-10 pb-24 sm:px-8 sm:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-(--border-hairline) pb-8">
         <div className="max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.18em] text-(--accent)">
+          <div className="inline-flex items-center gap-2 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3 py-1 font-zen text-[10px] font-normal uppercase tracking-[0.08em] text-(--accent)">
             <Calculator className="h-3.5 w-3.5" />
             <span>Interactive Runway Simulator</span>
           </div>

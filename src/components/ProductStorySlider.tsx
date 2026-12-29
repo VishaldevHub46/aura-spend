@@ -147,7 +147,7 @@ export function ProductStorySlider() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4 pb-10">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
+            <p className="font-zen text-[11px] font-normal uppercase tracking-[0.09em] text-(--accent)">
               Workflow Architecture
             </p>
             <h2 className="mt-2 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-5xl">

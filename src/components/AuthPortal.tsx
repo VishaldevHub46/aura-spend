@@ -272,7 +272,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
       )}
 
       <div className="space-y-1.5">
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-(--accent)">
+        <p className="font-zen text-[10px] font-normal uppercase tracking-[0.09em] text-(--accent)">
           {mode === "login" ? "Client Access" : "New Account"}
         </p>
         <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
