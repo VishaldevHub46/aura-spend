@@ -185,6 +185,10 @@ export function SheryiansShowcase() {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [strictGuardOn, setStrictGuardOn] = useState(true);
   const [capabilityTab, setCapabilityTab] = useState("capture");
+  const [hoveredFaq, setHoveredFaq] = useState<string>("");
+  const [pinnedFaq, setPinnedFaq] = useState<string>("");
+
+  const activeFaqValue = hoveredFaq || pinnedFaq;
 
   const maxSlideIndex = CAROUSEL_SLIDES.length - 1;
 
@@ -298,7 +302,7 @@ export function SheryiansShowcase() {
         <div className="grid gap-8 border-b border-(--border-hairline) pb-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
-              03 / Core Capabilities
+              Core Capabilities
             </p>
             <h2 className="mt-3 font-machina text-4xl leading-[1.04] font-normal tracking-tight text-(--text-primary) sm:text-5xl lg:text-[56px]">
               Built for disciplined daily capital decisions.
@@ -333,23 +337,20 @@ export function SheryiansShowcase() {
           </div>
         </div>
 
-        {/* 2x2 Swiss Grid Matrix with 1px Seams + Cursor Hover Illumination */}
-        <div className="shery-cards-grid mt-10 grid gap-px border border-(--border-hairline) bg-(--border-hairline) md:grid-cols-2">
+        {/* 2x2 Architectural Grid Matrix with 1px Seams + Clean Matte Containers */}
+        <div className="shery-cards-grid mt-10 grid gap-px overflow-hidden rounded-t-2xl border border-(--border-hairline) bg-(--border-hairline) shadow-xs md:grid-cols-2">
           {CAPABILITY_CELLS.map((cell) => {
             const Icon = cell.icon;
             return (
               <PointerSpotlightSurface
                 key={cell.title}
                 spotRadius={280}
-                className="shery-card group bg-(--bg-card) p-8 transition-colors duration-200 hover:bg-(--bg-subtle) sm:p-10"
+                className="shery-card group bg-(--bg-elevated) p-8 transition-colors duration-200 hover:bg-(--bg-card) sm:p-10"
               >
                 <div>
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-medium tracking-[0.18em] text-(--accent)">
-                        {cell.index}
-                      </span>
-                      <span className="h-3 w-px bg-(--border-hairline)" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-(--accent)" />
                       <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--text-secondary)">
                         {cell.badge}
                       </span>
@@ -399,8 +400,8 @@ export function SheryiansShowcase() {
           })}
         </div>
 
-        {/* Interactive Radix UI Capability Inspector Band (eliminates any dead visual gap) */}
-        <div className="border-x border-b border-(--border-hairline) bg-(--bg-elevated) p-6 sm:p-8">
+        {/* Interactive Radix UI Capability Inspector Band */}
+        <div className="rounded-b-2xl border-x border-b border-(--border-hairline) bg-(--bg-card) p-6 shadow-xs sm:p-8">
           <Tabs
             value={capabilityTab}
             onValueChange={setCapabilityTab}
@@ -495,12 +496,12 @@ export function SheryiansShowcase() {
         </div>
       </div>
 
-      {/* 2. Large Readable Spend Buckets Carousel (padded viewport prevents top-edge hover clipping) */}
+      {/* 2. Large Readable Spend Buckets Carousel */}
       <div className="shery-buckets-section mx-auto max-w-7xl px-5 sm:px-8">
         <div className="shery-buckets-header flex flex-wrap items-end justify-between gap-6 border-b border-(--border-hairline) pb-8">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
-              04 / Spend Buckets
+              Spend Governance
             </p>
             <h2 className="mt-3 font-machina text-4xl leading-[1.04] font-normal tracking-tight text-(--text-primary) sm:text-5xl">
               Every category clearly tracked in place.
@@ -509,7 +510,7 @@ export function SheryiansShowcase() {
 
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs tabular-nums text-(--text-muted)">
-              0{carouselIndex + 1} / 0{CAROUSEL_SLIDES.length}
+              {carouselIndex + 1} / {CAROUSEL_SLIDES.length}
             </span>
             <Button
               type="button"
@@ -544,15 +545,12 @@ export function SheryiansShowcase() {
                 key={item.title}
                 hoverLift={-5}
                 spotRadius={320}
-                className="shery-bucket-card min-h-[320px] w-[calc(100vw-2.5rem)] max-w-[540px] shrink-0 rounded-xl border border-(--border-hairline) bg-(--bg-card) p-6 transition-colors hover:border-(--border-strong) hover:bg-(--bg-subtle) sm:min-h-[340px] sm:w-[490px] sm:p-10 lg:w-[540px]"
+                className="shery-bucket-card min-h-[320px] w-[calc(100vw-2.5rem)] max-w-[540px] shrink-0 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) p-6 shadow-xs transition-colors hover:border-(--border-strong) hover:bg-(--bg-card) sm:min-h-[340px] sm:w-[490px] sm:p-10 lg:w-[540px]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="rounded border border-(--border-strong) bg-(--accent-soft) px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-(--accent)">
+                    <span className="rounded-md border border-(--border-hairline) bg-(--accent-soft) px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-(--accent)">
                       {item.tag}
-                    </span>
-                    <span className="font-mono text-xs tabular-nums text-(--text-muted)">
-                      {item.index}
                     </span>
                   </div>
 
@@ -581,29 +579,52 @@ export function SheryiansShowcase() {
         </div>
       </div>
 
-      {/* 3. FAQ Section Built on Radix UI Accordion (strictly collapsed on page load) */}
+      {/* 3. FAQ Section Built on Radix UI Accordion (hover header pops up answer; collapsed on load) */}
       <div className="shery-faq-section mx-auto max-w-5xl px-5 sm:px-8">
         <div className="shery-faq-header border-b border-(--border-hairline) pb-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
-            05 / Frequently Asked Questions
+            System FAQ
           </p>
           <h2 className="mt-3 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-5xl">
             System Questions & Architecture Notes
           </h2>
+          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-(--text-muted)">
+            Hover any question to reveal its answer immediately
+          </p>
         </div>
 
         <Accordion
           type="single"
           collapsible
-          className="shery-faq-list mt-6 divide-y divide-(--border-hairline) rounded-xl border border-(--border-hairline) bg-(--bg-card) px-6 sm:px-8"
+          value={activeFaqValue}
+          onValueChange={(next) => {
+            setPinnedFaq(next);
+            if (!next) setHoveredFaq("");
+          }}
+          className="shery-faq-list mt-6 divide-y divide-(--border-hairline) rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) px-6 shadow-xs sm:px-8"
         >
           {FAQ_ITEMS.map((faq) => (
             <AccordionItem
               key={faq.id}
               value={faq.id}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== "touch") {
+                  setHoveredFaq((curr) => (curr === faq.id ? "" : curr));
+                }
+              }}
               className="shery-faq-row"
             >
-              <AccordionTrigger>{faq.question}</AccordionTrigger>
+              <AccordionTrigger
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "touch") {
+                    setHoveredFaq(faq.id);
+                  }
+                }}
+                onFocus={() => setHoveredFaq(faq.id)}
+                className="-mx-2 rounded-lg px-2 transition-colors hover:bg-(--bg-subtle)/50"
+              >
+                {faq.question}
+              </AccordionTrigger>
               <AccordionContent>{faq.answer}</AccordionContent>
             </AccordionItem>
           ))}

@@ -50,25 +50,25 @@ const DARK_PALETTE: ScenePalette = {
 };
 
 const LIGHT_PALETTE: ScenePalette = {
-  fogColor: 0xe8ecf2,
-  fogDensity: 0.048,
-  coreSolid: 0xcbd5e1,
-  coreOpacity: 0.24,
-  coreEdge: 0x1d4ed8,
-  coreEdgeOpacity: 0.28,
-  outerWire: 0x3b82f6,
-  outerWireOpacity: 0.14,
-  ringPrimary: 0x1d4ed8,
-  ringPrimaryOpacity: 0.18,
+  fogColor: 0xf1f3f6,
+  fogDensity: 0.036,
+  coreSolid: 0xe2e8f0,
+  coreOpacity: 0.34,
+  coreEdge: 0x334155,
+  coreEdgeOpacity: 0.34,
+  outerWire: 0x1e40af,
+  outerWireOpacity: 0.16,
+  ringPrimary: 0x1e40af,
+  ringPrimaryOpacity: 0.22,
   ringSecondary: 0x475569,
-  ringSecondaryOpacity: 0.13,
-  terrainColor: 0x2563eb,
+  ringSecondaryOpacity: 0.16,
+  terrainColor: 0x334155,
   terrainOpacity: 0.11,
   pointsColor: 0x1e40af,
-  pointsOpacity: 0.34,
+  pointsOpacity: 0.28,
   ambientIntensity: 1.0,
-  keyLightColor: 0x3b82f6,
-  keyLightIntensity: 1.4,
+  keyLightColor: 0x1e40af,
+  keyLightIntensity: 1.25,
 };
 
 interface SceneMutableHandles {
@@ -182,11 +182,11 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
     const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
 
-    // 1. Primary Architectural Vault Assembly (positioned asymmetrically on wide viewports)
+    // 1. Primary Architectural Vault Assembly (positioned cleanly in the right-hand focal depth)
     const vaultGroup = new THREE.Group();
     const isDesktop = width >= 960;
-    vaultGroup.position.set(isDesktop ? 3.35 : 0.35, isDesktop ? 0.35 : 1.15, -1.6);
-    vaultGroup.scale.setScalar(isDesktop ? 1 : 0.72);
+    vaultGroup.position.set(isDesktop ? 3.15 : 0.35, isDesktop ? 0.55 : 1.15, -2.3);
+    vaultGroup.scale.setScalar(isDesktop ? 0.94 : 0.68);
     scene.add(vaultGroup);
 
     const coreGeo = new THREE.IcosahedronGeometry(1.9, 0);
@@ -342,9 +342,9 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
       renderer.setSize(w, h, false);
 
       const wide = w >= 960;
-      vaultGroup.position.x = wide ? 3.35 : 0.35;
-      vaultGroup.position.y = wide ? 0.35 : 1.15;
-      vaultGroup.scale.setScalar(wide ? 1 : 0.72);
+      vaultGroup.position.x = wide ? 3.15 : 0.35;
+      vaultGroup.position.y = wide ? 0.55 : 1.15;
+      vaultGroup.scale.setScalar(wide ? 0.94 : 0.68);
     };
 
     const renderFrame = (elapsed: number) => {
@@ -499,14 +499,14 @@ export function ThreeBackgroundLayer({ colorMode }: ThreeBackgroundLayerProps) {
         className="block h-full w-full opacity-95"
       />
 
-      {/* Soft depth vignette ensuring crisp foreground card & typography legibility */}
+      {/* Subtle peripheral feathering keeping foreground copy readable without grey haze */}
       <div
         className="absolute inset-0"
         style={{
           background:
             colorMode === "light"
-              ? "radial-gradient(ellipse 78% 68% at 50% 35%, transparent 32%, rgba(232, 236, 242, 0.72) 100%)"
-              : "radial-gradient(ellipse 78% 68% at 50% 35%, transparent 30%, rgba(9, 9, 11, 0.74) 100%)",
+              ? "radial-gradient(ellipse 84% 76% at 50% 38%, transparent 48%, rgba(241, 243, 246, 0.45) 100%)"
+              : "radial-gradient(ellipse 82% 72% at 50% 38%, transparent 42%, rgba(9, 9, 11, 0.58) 100%)",
         }}
       />
     </div>

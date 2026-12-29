@@ -114,7 +114,7 @@ export function ProductStorySlider() {
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-(--border-hairline) pb-8">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-(--accent)">
-              02 / Workflow Brief
+              Workflow Brief
             </p>
             <h2 className="mt-2 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-5xl">
               What this expense tracker does
@@ -146,7 +146,7 @@ export function ProductStorySlider() {
         {/* GSAP Track wrapped with mouse spotlight */}
         <PointerSpotlightSurface
           spotRadius={340}
-          className="mt-8 rounded-xl border border-(--border-hairline) bg-(--bg-card)"
+          className="mt-8 rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) shadow-xs"
         >
           <div ref={trackRef} className="flex">
             {PRODUCT_SLIDES.map((slide) => {
@@ -159,10 +159,7 @@ export function ProductStorySlider() {
                   <div className="grid items-center gap-8 lg:grid-cols-12">
                     <div className="space-y-4 lg:col-span-8">
                       <div className="flex items-center gap-3">
-                        <span className="font-machina text-2xl text-(--accent)">
-                          {slide.index}
-                        </span>
-                        <span className="rounded-full border border-(--border-hairline) bg-(--bg-subtle) px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-secondary)">
+                        <span className="rounded-full border border-(--border-hairline) bg-(--bg-subtle) px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--accent)">
                           {slide.tag}
                         </span>
                       </div>
@@ -179,7 +176,7 @@ export function ProductStorySlider() {
                     <motion.div
                       whileHover={{ y: -4 }}
                       transition={{ type: "spring", stiffness: 360, damping: 24 }}
-                      className="flex flex-col items-start justify-between gap-4 rounded-xl border border-(--border-hairline) bg-(--bg-elevated) p-6 transition-colors hover:border-(--border-strong) lg:col-span-4"
+                      className="flex flex-col items-start justify-between gap-4 rounded-xl border border-(--border-hairline) bg-(--bg-card) p-6 transition-colors hover:border-(--border-strong) lg:col-span-4"
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-(--border-strong) bg-(--accent-soft) text-(--accent)">
                         <Icon className="h-5 w-5" />
@@ -216,7 +213,7 @@ export function ProductStorySlider() {
                     : "border border-(--border-hairline) bg-(--bg-elevated) text-(--text-secondary) hover:text-(--text-primary)"
                 }`}
               >
-                {slide.index} · {slide.tag}
+                {slide.tag}
               </motion.button>
             ))}
           </div>

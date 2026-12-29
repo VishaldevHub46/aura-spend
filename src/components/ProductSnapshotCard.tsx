@@ -135,8 +135,8 @@ export function ProductSnapshotCard() {
   const spotY = useSpring(py, { stiffness: 200, damping: 26 });
   const spotOpacity = useSpring(hoverAlpha, { stiffness: 150, damping: 24 });
 
-  const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(110, 160, 255, 0.09) 0%, transparent 75%)`;
-  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(29, 78, 216, 0.065) 0%, transparent 75%)`;
+  const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(110, 160, 255, 0.04) 0%, transparent 75%)`;
+  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(30, 64, 175, 0.03) 0%, transparent 75%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -156,17 +156,17 @@ export function ProductSnapshotCard() {
         {
           label: "Cumulative Outflow",
           data: current.points,
-          borderColor: isLight ? "#1d4ed8" : "#6ea0ff",
+          borderColor: isLight ? "#1e40af" : "#6ea0ff",
           backgroundColor: isLight
-            ? "rgba(29, 78, 216, 0.085)"
-            : "rgba(110, 160, 255, 0.11)",
+            ? "rgba(30, 64, 175, 0.075)"
+            : "rgba(110, 160, 255, 0.1)",
           borderWidth: 1.8,
           tension: 0.3,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
           pointBackgroundColor: isLight ? "#0f172a" : "#6ea0ff",
-          pointBorderColor: isLight ? "#f2f5f9" : "#09090b",
+          pointBorderColor: isLight ? "#fafbfc" : "#09090b",
           pointBorderWidth: 1.5,
         },
       ],
@@ -228,7 +228,7 @@ export function ProductSnapshotCard() {
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-hidden rounded-xl border border-(--border-hairline) bg-(--bg-card) transition-colors hover:border-(--border-strong)"
+      className="relative overflow-hidden rounded-2xl border border-(--border-hairline) bg-(--bg-elevated) shadow-xs transition-colors hover:border-(--border-strong)"
     >
       <motion.div
         aria-hidden="true"

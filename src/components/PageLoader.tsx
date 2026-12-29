@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import gsap from "gsap";
 import { AnimatePresence, motion } from "motion/react";
@@ -8,7 +8,7 @@ const BOOT_PHASES = [
   "Initializing Private Vault",
   "Calibrating Category Caps",
   "Syncing Live Ledger",
-  "Ready",
+  "AuraSpend Ready",
 ];
 
 interface LoaderOverlayProps {
@@ -17,15 +17,19 @@ interface LoaderOverlayProps {
 }
 
 /**
- * Deliberately paced GSAP + Framer Motion preloader sequence for AuraSpend.
+ * GSAP countdown preloader that transitions at 100% into a 360-degree kinetic
+ * circular brand wheeler advertising AuraSpend before revealing the app.
  */
 export function AuraPreloader({
   onComplete,
   standalone = false,
 }: LoaderOverlayProps) {
+  const orbitPathId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const wheelRingRef = useRef<HTMLDivElement>(null);
+  const brandStampRef = useRef<HTMLDivElement>(null);
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [isDone, setIsDone] = useState(false);
 
@@ -38,35 +42,78 @@ export function AuraPreloader({
 
     const ctx = gsap.context(() => {
       gsap.from(".loader-crest", {
-        scale: 0.9,
+        scale: 0.92,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.65,
         ease: "power3.out",
       });
 
-      gsap.to(progress, {
-        value: 100,
-        delay: 0.25,
-        duration: 2.25,
-        ease: "power2.inOut",
-        onUpdate: () => {
-          const val = Math.round(progress.value);
-          if (countRef.current) {
-            countRef.current.textContent = val.toString().padStart(2, "0");
-          }
-          if (barRef.current) {
-            barRef.current.style.transform = `scaleX(${progress.value / 100})`;
-          }
-          if (val >= 85) setPhaseIndex(3);
-          else if (val >= 55) setPhaseIndex(2);
-          else if (val >= 25) setPhaseIndex(1);
+      const master = gsap.timeline();
+
+      // Phase 1: Countdown 00 -> 100 while wheel pre-tracks gently
+      master.to(
+        progress,
+        {
+          value: 100,
+          delay: 0.15,
+          duration: 1.75,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            const val = Math.round(progress.value);
+            if (countRef.current) {
+              countRef.current.textContent = val.toString().padStart(2, "0");
+            }
+            if (barRef.current) {
+              barRef.current.style.transform = `scaleX(${progress.value / 100})`;
+            }
+            if (val >= 85) setPhaseIndex(3);
+            else if (val >= 55) setPhaseIndex(2);
+            else if (val >= 25) setPhaseIndex(1);
+          },
         },
-        onComplete: () => {
-          setIsDone(true);
-          if (!standalone) {
-            holdTimeout = window.setTimeout(onComplete, 550);
-          }
-        },
+        0
+      );
+
+      if (wheelRingRef.current) {
+        master.to(
+          wheelRingRef.current,
+          {
+            rotation: 45,
+            duration: 1.75,
+            delay: 0.15,
+            ease: "power1.inOut",
+          },
+          0
+        );
+
+        // Phase 2: Countdown ends -> dedicated GSAP 360-degree brand wheeler spin
+        master.to(wheelRingRef.current, {
+          rotation: "+=360",
+          scale: 1.07,
+          duration: 1.05,
+          ease: "power4.inOut",
+        });
+      }
+
+      if (brandStampRef.current) {
+        master.fromTo(
+          brandStampRef.current,
+          { opacity: 0.72, scale: 0.94 },
+          {
+            opacity: 1,
+            scale: 1.04,
+            duration: 0.75,
+            ease: "back.out(1.6)",
+          },
+          "-=0.85"
+        );
+      }
+
+      master.call(() => {
+        setIsDone(true);
+        if (!standalone) {
+          holdTimeout = window.setTimeout(onComplete, 260);
+        }
       });
     }, root);
 
@@ -86,7 +133,7 @@ export function AuraPreloader({
     >
       <div
         aria-hidden="true"
-        className="swiss-grid-matrix pointer-events-none absolute inset-0 opacity-60"
+        className="swiss-grid-matrix pointer-events-none absolute inset-0 opacity-50"
       />
 
       {/* Top Row */}
@@ -109,14 +156,61 @@ export function AuraPreloader({
         </button>
       </div>
 
-      {/* Center Vault Dial */}
+      {/* Center GSAP 360-Degree Kinetic Brand Wheeler */}
       <div className="loader-crest relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-          className="mb-8 flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-[#6ea0ff]/45"
-        >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#6ea0ff]/70 bg-[#111114]">
+        <div className="relative mb-6 flex h-52 w-52 items-center justify-center sm:h-60 sm:w-60">
+          {/* Rotating 360 Circular Typography Wheeler */}
+          <div
+            ref={wheelRingRef}
+            className="absolute inset-0 will-change-transform"
+          >
+            <svg
+              viewBox="0 0 240 240"
+              className="h-full w-full overflow-visible"
+              aria-hidden="true"
+            >
+              <defs>
+                <path
+                  id={orbitPathId}
+                  d="M 120, 120 m -92, 0 a 92,92 0 1,1 184,0 a 92,92 0 1,1 -184,0"
+                />
+              </defs>
+              <circle
+                cx="120"
+                cy="120"
+                r="108"
+                fill="none"
+                stroke="rgba(110, 160, 255, 0.28)"
+                strokeWidth="1"
+                strokeDasharray="4 6"
+              />
+              <circle
+                cx="120"
+                cy="120"
+                r="76"
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.14)"
+                strokeWidth="1"
+              />
+              <text
+                fill="#93c5fd"
+                fontSize="10.2"
+                fontWeight="600"
+                letterSpacing="3.4px"
+                fontFamily="JetBrains Mono, ui-monospace, monospace"
+              >
+                <textPath href={`#${orbitPathId}`} startOffset="0%">
+                  AURASPEND · PRIVATE CAPITAL LEDGER · CALM CASHFLOW ·
+                </textPath>
+              </text>
+            </svg>
+          </div>
+
+          {/* Center Emblem + Brand Stamp */}
+          <div
+            ref={brandStampRef}
+            className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full border border-[#6ea0ff]/55 bg-[#111114] px-2 shadow-xs sm:h-32 sm:w-32"
+          >
             <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
               <path
                 d="M8.5 19.5L14 7.5L19.5 19.5"
@@ -132,12 +226,15 @@ export function AuraPreloader({
                 strokeLinecap="round"
               />
             </svg>
+            <span className="mt-1.5 font-machina text-[11px] font-semibold tracking-[0.18em] text-white uppercase">
+              AuraSpend
+            </span>
           </div>
-        </motion.div>
+        </div>
 
-        <div className="flex items-baseline gap-1 font-machina text-6xl font-normal tracking-tight tabular-nums sm:text-8xl">
+        <div className="flex items-baseline gap-1 font-machina text-5xl font-normal tracking-tight tabular-nums sm:text-7xl">
           <span ref={countRef}>00</span>
-          <span className="text-2xl text-[#6ea0ff] sm:text-3xl">%</span>
+          <span className="text-xl text-[#6ea0ff] sm:text-2xl">%</span>
         </div>
 
         <AnimatePresence mode="wait">
@@ -147,7 +244,7 @@ export function AuraPreloader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.28 }}
-            className="mt-4 font-mono text-xs uppercase tracking-[0.22em] text-white/70"
+            className="mt-3 font-mono text-xs uppercase tracking-[0.22em] text-white/75"
           >
             {BOOT_PHASES[phaseIndex]}
           </motion.p>
@@ -161,7 +258,7 @@ export function AuraPreloader({
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.96 }}
             onClick={onComplete}
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#fafafa] px-6 py-3 font-machina text-[15px] font-bold text-[#09090b] transition-colors hover:bg-[#e4e4e7]"
+            className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#fafafa] px-6 py-3 font-machina text-[15px] font-bold text-[#09090b] transition-colors hover:bg-[#e4e4e7]"
           >
             <span>Continue to AuraSpend</span>
             <ArrowRight className="h-4 w-4" />
@@ -188,7 +285,7 @@ export function AuraPreloader({
 }
 
 /**
- * Standalone /loader route allowing users to preview or replay the preloader animation.
+ * Standalone /loader route allowing users to preview or replay the preloader + 360 wheeler animation.
  */
 const LoaderPage = () => {
   const navigate = useNavigate();
