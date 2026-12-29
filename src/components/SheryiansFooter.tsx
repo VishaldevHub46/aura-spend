@@ -370,7 +370,7 @@ export function SheryiansFooter() {
                   {GITHUB_HANDLE}
                 </span>
               </span>
-              <span className="shery-meta-right">Scroll Reveal Showcase</span>
+              <span className="shery-meta-right">Private Ledger Engineering</span>
             </div>
             <div className="shery-stage-rule-top h-px w-full origin-left bg-(--border-hairline)" />
           </div>
