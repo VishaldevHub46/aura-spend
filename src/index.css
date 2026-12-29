@@ -1,35 +1,38 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-brand: "Syne", sans-serif;
+  --font-editorial: "Bricolage Grotesque", sans-serif;
   --font-machina: "Space Grotesk", "Neue Machina", sans-serif;
+  --font-manrope: "Manrope", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Private-Banking Editorial Tokens: Carbon Obsidian (Dark) & Archival Alabaster (Light) */
+/* ChaiCode Cohort Inspired Warm Espresso-Amber (Dark) & Sunlit Sandstone-Terracotta (Light) */
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
-  --scroll-thumb: rgba(245, 244, 240, 0.22);
-  --scroll-thumb-hover: rgba(116, 198, 157, 0.62);
-  --pointer-spot: rgba(116, 198, 157, 0.04);
-  --bg-canvas: #0c0d0f;
-  --bg-elevated: #141518;
-  --bg-card: #121316;
-  --bg-glass: rgba(12, 13, 15, 0.86);
-  --bg-subtle: #1c1e22;
-  --bg-subtle-hover: #26292e;
-  --border-hairline: rgba(245, 244, 240, 0.11);
-  --border-strong: rgba(116, 198, 157, 0.38);
-  --text-primary: #f5f4f0;
-  --text-secondary: #a8aab2;
-  --text-muted: #8b8d96;
-  --accent: #74c69d;
-  --accent-bright: #d8f3dc;
-  --accent-solid: #f5f4f0;
-  --accent-solid-hover: #e5e3dc;
-  --accent-ink: #0c0d0f;
-  --accent-soft: rgba(116, 198, 157, 0.11);
+  --scroll-thumb: rgba(250, 246, 241, 0.22);
+  --scroll-thumb-hover: rgba(251, 146, 60, 0.65);
+  --pointer-spot: rgba(251, 146, 60, 0.085);
+  --bg-canvas: #090807;
+  --bg-elevated: #14110f;
+  --bg-card: #120f0d;
+  --bg-glass: rgba(9, 8, 7, 0.88);
+  --bg-subtle: #1d1815;
+  --bg-subtle-hover: #28211c;
+  --border-hairline: rgba(250, 246, 241, 0.11);
+  --border-strong: rgba(251, 146, 60, 0.45);
+  --text-primary: #faf6f1;
+  --text-secondary: #b5aca3;
+  --text-muted: #938980;
+  --accent: #fb923c;
+  --accent-bright: #fed7aa;
+  --accent-solid: #f97316;
+  --accent-solid-hover: #fb923c;
+  --accent-ink: #090807;
+  --accent-soft: rgba(251, 146, 60, 0.13);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.12);
   --warning: #fbbf24;
@@ -37,26 +40,26 @@ html[data-theme="dark"] {
 
 html[data-theme="light"] {
   color-scheme: light;
-  --scroll-thumb: rgba(20, 21, 23, 0.24);
-  --scroll-thumb-hover: rgba(20, 83, 45, 0.58);
-  --pointer-spot: rgba(20, 83, 45, 0.03);
-  --bg-canvas: #eae8e1;
-  --bg-elevated: #faf9f5;
-  --bg-card: #f5f4ef;
-  --bg-glass: rgba(234, 232, 225, 0.88);
-  --bg-subtle: #dfdcd3;
-  --bg-subtle-hover: #d3cfc4;
-  --border-hairline: #c7c3b8;
-  --border-strong: rgba(20, 83, 45, 0.42);
-  --text-primary: #141517;
-  --text-secondary: #3f4247;
-  --text-muted: #52565c;
-  --accent: #14532d;
-  --accent-bright: #0f3f22;
-  --accent-solid: #141517;
-  --accent-solid-hover: #27292d;
-  --accent-ink: #faf9f5;
-  --accent-soft: rgba(20, 83, 45, 0.09);
+  --scroll-thumb: rgba(24, 19, 16, 0.24);
+  --scroll-thumb-hover: rgba(184, 59, 10, 0.6);
+  --pointer-spot: rgba(184, 59, 10, 0.055);
+  --bg-canvas: #f1ede6;
+  --bg-elevated: #fbf9f5;
+  --bg-card: #f6f3ed;
+  --bg-glass: rgba(241, 237, 230, 0.9);
+  --bg-subtle: #e5dfd5;
+  --bg-subtle-hover: #d8d0c3;
+  --border-hairline: #cfc6b9;
+  --border-strong: rgba(184, 59, 10, 0.42);
+  --text-primary: #181310;
+  --text-secondary: #433a33;
+  --text-muted: #574c44;
+  --accent: #9a3412;
+  --accent-bright: #7c2d12;
+  --accent-solid: #181310;
+  --accent-solid-hover: #2c231e;
+  --accent-ink: #fbf9f5;
+  --accent-soft: rgba(154, 52, 18, 0.09);
   --danger: #dc2626;
   --danger-soft: rgba(220, 38, 38, 0.1);
   --warning: #d97706;
@@ -70,7 +73,7 @@ html[data-theme="light"] {
     width: 100%;
     max-width: 100%;
     overflow-x: clip;
-    font-family: "Manrope", sans-serif;
+    font-family: "Plus Jakarta Sans", sans-serif;
     font-weight: 400;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
@@ -138,6 +141,14 @@ html[data-theme="light"] {
   animation: accordion-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.font-brand {
+  font-family: "Syne", sans-serif;
+}
+
+.font-editorial {
+  font-family: "Bricolage Grotesque", sans-serif;
+}
+
 .font-machina {
   font-family: "Space Grotesk", "Neue Machina", sans-serif;
 }
@@ -150,5 +161,5 @@ html[data-theme="light"] {
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
-  transition-duration: 0s !important;
+  transition: none !important;
 }

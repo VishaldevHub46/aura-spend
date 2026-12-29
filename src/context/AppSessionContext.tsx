@@ -211,21 +211,26 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   const suppressAuthSyncRef = useRef(false);
   const themeMountedRef = useRef(false);
 
+  const toggleTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
     clearLegacyLocalStorage();
   }, []);
 
   useEffect(() => {
     const root = document.documentElement;
-    let rafId = 0;
 
     if (themeMountedRef.current) {
       root.classList.add("theme-switching");
       root.setAttribute("data-theme", colorMode);
       void root.offsetHeight;
-      rafId = window.requestAnimationFrame(() => {
+      if (toggleTimerRef.current !== null) {
+        window.clearTimeout(toggleTimerRef.current);
+      }
+      toggleTimerRef.current = window.setTimeout(() => {
         root.classList.remove("theme-switching");
-      });
+        toggleTimerRef.current = null;
+      }, 120);
     } else {
       themeMountedRef.current = true;
       root.setAttribute("data-theme", colorMode);
@@ -238,8 +243,9 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     }
 
     return () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
+      if (toggleTimerRef.current !== null) {
+        window.clearTimeout(toggleTimerRef.current);
+        toggleTimerRef.current = null;
       }
       root.classList.remove("theme-switching");
     };

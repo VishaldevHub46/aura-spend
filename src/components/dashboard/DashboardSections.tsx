@@ -164,7 +164,7 @@ export function OverviewSection({
                 <p className="text-xs font-medium text-(--text-secondary)">
                   Total Outflow
                 </p>
-                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {formatCurrency(totalSpent)}
                 </p>
               </div>
@@ -189,7 +189,7 @@ export function OverviewSection({
                 <p className="text-xs font-medium text-(--text-secondary)">
                   Safe-to-Spend
                 </p>
-                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {formatCurrency(remainingBudget)}
                 </p>
               </div>
@@ -228,7 +228,7 @@ export function OverviewSection({
                 <p className="text-xs font-medium text-(--text-secondary)">
                   Daily Burn Rate
                 </p>
-                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {formatCurrency(dailyAverage)}
                 </p>
               </div>
@@ -252,7 +252,7 @@ export function OverviewSection({
                 <p className="text-xs font-medium text-(--text-secondary)">
                   Recorded Entries
                 </p>
-                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {expenses.length}
                 </p>
               </div>
@@ -368,7 +368,7 @@ export function OverviewSection({
                 <div className="relative mx-auto h-40 w-40">
                   <Doughnut data={doughnutData} options={doughnutOptions} />
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-manrope text-xl font-semibold tabular-nums text-(--text-primary)">
+                    <span className="font-editorial text-xl font-semibold tabular-nums text-(--text-primary)">
                       {usedPercent}%
                     </span>
                     <span className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
@@ -627,7 +627,7 @@ export function TelemetrySection({
           <p className="text-xs font-medium text-(--text-secondary)">
             Average Ticket Size
           </p>
-          <p className="mt-2 font-manrope text-3xl font-semibold tabular-nums text-(--text-primary)">
+          <p className="mt-2 font-editorial text-3xl font-semibold tabular-nums text-(--text-primary)">
             {formatCurrency(averageTicket)}
           </p>
           <p className="mt-2 font-mono text-[11px] text-(--text-muted)">
@@ -639,7 +639,7 @@ export function TelemetrySection({
           <p className="text-xs font-medium text-(--text-secondary)">
             Highest Spend Bucket
           </p>
-          <p className="mt-2 truncate font-manrope text-2xl font-semibold text-(--text-primary)">
+          <p className="mt-2 truncate font-editorial text-2xl font-semibold text-(--text-primary)">
             {topCategory?.category ?? "None"}
           </p>
           <p className="mt-2 font-mono text-[11px] text-(--accent)">
@@ -652,7 +652,7 @@ export function TelemetrySection({
           <p className="text-xs font-medium text-(--text-secondary)">
             Projected Cycle Margin
           </p>
-          <p className="mt-2 font-manrope text-3xl font-semibold tabular-nums text-(--text-primary)">
+          <p className="mt-2 font-editorial text-3xl font-semibold tabular-nums text-(--text-primary)">
             {formatCurrency(variance)}
           </p>
           <p className="mt-2 font-mono text-[11px] text-(--text-muted)">

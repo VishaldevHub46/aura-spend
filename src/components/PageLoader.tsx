@@ -129,15 +129,15 @@ export function AuraPreloader({
       initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
       exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
       transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#0c0d0f] px-6 py-8 text-[#f5f4f0] sm:px-12 sm:py-10"
+      className="fixed inset-0 z-70 flex flex-col justify-between overflow-hidden bg-[#090807] px-6 py-8 text-[#faf6f1] sm:px-12 sm:py-10"
     >
       {/* Top Row */}
       <div className="relative z-10 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="font-machina text-lg tracking-tight text-[#f5f4f0]">
+          <span className="font-brand text-lg font-bold tracking-tight text-[#faf6f1]">
             AuraSpend
           </span>
-          <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#74c69d]">
+          <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#fb923c]">
             Private Ledger
           </span>
         </div>
@@ -175,7 +175,7 @@ export function AuraPreloader({
                 cy="120"
                 r="108"
                 fill="none"
-                stroke="rgba(116, 198, 157, 0.3)"
+                stroke="rgba(251, 146, 60, 0.34)"
                 strokeWidth="1"
                 strokeDasharray="4 6"
               />
@@ -184,11 +184,11 @@ export function AuraPreloader({
                 cy="120"
                 r="76"
                 fill="none"
-                stroke="rgba(245, 244, 240, 0.14)"
+                stroke="rgba(250, 246, 241, 0.14)"
                 strokeWidth="1"
               />
               <text
-                fill="#a7f3d0"
+                fill="#fed7aa"
                 fontSize="10.2"
                 fontWeight="600"
                 letterSpacing="3.4px"
@@ -204,32 +204,32 @@ export function AuraPreloader({
           {/* Center Emblem + Brand Stamp */}
           <div
             ref={brandStampRef}
-            className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full border border-[#74c69d]/55 bg-[#141518] px-2 shadow-xs sm:h-32 sm:w-32"
+            className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full border border-[#fb923c]/60 bg-[#14110f] px-2 shadow-xs sm:h-32 sm:w-32"
           >
             <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
               <path
                 d="M8.5 19.5L14 7.5L19.5 19.5"
-                stroke="#74c69d"
+                stroke="#fb923c"
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
                 d="M10.75 15.5H17.25"
-                stroke="#f5f4f0"
+                stroke="#faf6f1"
                 strokeWidth="1.5"
                 strokeLinecap="round"
               />
             </svg>
-            <span className="mt-1.5 font-machina text-[11px] font-semibold tracking-[0.18em] text-[#f5f4f0] uppercase">
+            <span className="mt-1.5 font-brand text-[10.5px] font-bold tracking-[0.16em] text-[#faf6f1] uppercase">
               AuraSpend
             </span>
           </div>
         </div>
 
-        <div className="flex items-baseline gap-1 font-machina text-5xl font-normal tracking-tight tabular-nums sm:text-7xl">
+        <div className="flex items-baseline gap-1 font-editorial text-5xl font-semibold tracking-tight tabular-nums sm:text-7xl">
           <span ref={countRef}>00</span>
-          <span className="text-xl text-[#74c69d] sm:text-2xl">%</span>
+          <span className="text-xl text-[#fb923c] sm:text-2xl">%</span>
         </div>
 
         <AnimatePresence mode="wait">
@@ -266,7 +266,7 @@ export function AuraPreloader({
         <div className="h-px w-full overflow-hidden bg-white/10">
           <div
             ref={barRef}
-            className="h-full w-full origin-left bg-[#74c69d]"
+            className="h-full w-full origin-left bg-[#fb923c]"
             style={{ transform: "scaleX(0)" }}
           />
         </div>
@@ -287,7 +287,7 @@ const LoaderPage = () => {
   const [replayKey, setReplayKey] = useState(0);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0c0d0f]">
+    <div className="relative min-h-screen overflow-hidden bg-[#090807]">
       <AuraPreloader
         key={replayKey}
         standalone

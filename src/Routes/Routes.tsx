@@ -1,11 +1,8 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import MainLayout from "../layouts/MainLayout";
-import Home from "../Pages/Home";
-import SignUp from "../Hooks/SignUp";
-import Login from "../Hooks/Login";
-import Dashboard from "../services/Dashboard";
 import LoaderPage from "../components/PageLoader";
 import { ProtectedRoute } from "../components/ProtectedRoute";
+import { RouteFallback } from "../components/RouteFallback";
 
 export const routes = createBrowserRouter([
   {
@@ -15,26 +12,59 @@ export const routes = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
+    hydrateFallbackElement: <RouteFallback />,
     children: [
       {
         path: "/",
-        element: <Home />,
+        lazy: async () => ({
+          Component: (await import("../Pages/Home")).default,
+        }),
+      },
+      {
+        path: "/planner",
+        lazy: async () => ({
+          Component: (await import("../Pages/Planner")).default,
+        }),
+      },
+      {
+        path: "/architecture",
+        lazy: async () => ({
+          Component: (await import("../Pages/Architecture")).default,
+        }),
+      },
+      {
+        path: "/releases",
+        lazy: async () => ({
+          Component: (await import("../Pages/Releases")).default,
+        }),
       },
       {
         path: "/login",
-        element: <Login />,
+        lazy: async () => ({
+          Component: (await import("../Hooks/Login")).default,
+        }),
       },
       {
         path: "/signup",
-        element: <SignUp />,
+        lazy: async () => ({
+          Component: (await import("../Hooks/SignUp")).default,
+        }),
       },
       {
         path: "/dashboard",
         element: (
           <ProtectedRoute>
-            <Dashboard />
+            <Outlet />
           </ProtectedRoute>
         ),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import("../services/Dashboard")).default,
+            }),
+          },
+        ],
       },
       {
         path: "*",

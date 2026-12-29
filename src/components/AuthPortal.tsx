@@ -278,7 +278,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
         <h2 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary)">
           {mode === "login" ? "Login to ledger" : "Create private ledger"}
         </h2>
-        <p className="font-manrope text-sm font-light text-(--text-secondary)">
+        <p className="text-sm text-(--text-secondary)">
           {mode === "login"
             ? "Sign in with Google or your registered credentials."
             : "Create an account with Google or register via email."}

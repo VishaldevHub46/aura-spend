@@ -57,7 +57,7 @@ const Home = () => {
               </span>
             </motion.div>
 
-            <h1 className="font-machina text-[36px] leading-[1.06] font-normal tracking-[-0.025em] text-(--text-primary) sm:text-[54px] sm:leading-[1.04] lg:text-[64px] lg:leading-[1.03] lg:tracking-[-0.03em]">
+            <h1 className="font-editorial text-[36px] leading-[1.06] font-semibold tracking-[-0.03em] text-(--text-primary) sm:text-[54px] sm:leading-[1.03] lg:text-[64px] lg:leading-[1.02]">
               <SmoothKineticLine text="Private wealth clarity," delay={0.04} />
               <br />
               <SmoothKineticLine
@@ -75,7 +75,7 @@ const Home = () => {
                 delay: 0.36,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="max-w-xl font-manrope text-base leading-relaxed font-light text-(--text-secondary) sm:text-xl sm:leading-[1.6]"
+              className="max-w-xl text-base leading-relaxed text-(--text-secondary) sm:text-[19px] sm:leading-[1.6]"
             >
               Record outflows in seconds, govern category ceilings early, and
               monitor live cashflow velocity inside a protected workspace.

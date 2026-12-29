@@ -115,20 +115,6 @@ export function Header({
     };
   }, [mobileOpen, profileOpen]);
 
-  const handleAnchorClick = (sectionId: string) => {
-    setMobileOpenPath(null);
-    if (location.pathname !== "/") {
-      navigate("/");
-      window.setTimeout(() => {
-        document
-          .getElementById(sectionId)
-          ?.scrollIntoView({ behavior: "smooth" });
-      }, 120);
-      return;
-    }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-  };
-
   const handleLogEntry = () => {
     setMobileOpenPath(null);
     setProfileOpenPath(null);
@@ -157,81 +143,55 @@ export function Header({
           <span className="transition-transform duration-300 group-hover:scale-105">
             <AuraCrest />
           </span>
-          <span className="flex items-baseline gap-2">
-            <span className="font-machina text-[17px] font-normal tracking-tight">
+          <span className="flex items-center gap-2.5">
+            <span className="font-brand text-[18px] font-bold tracking-[-0.02em] text-(--text-primary)">
               AuraSpend
             </span>
-            <span className="hidden font-manrope text-xs font-light italic text-(--accent) sm:inline">
-              Private
+            <span className="hidden rounded border border-(--border-hairline) bg-(--bg-subtle) px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-(--accent) sm:inline-flex">
+              Vault
             </span>
           </span>
         </Link>
 
-        {/* Center Navigation: explicitly exposes both Sign In and Create Account */}
+        {/* Center Navigation: Multi-page product routes + overview */}
         {!isAuthenticated ? (
           <nav
             aria-label="Landing navigation"
             className="hidden items-center gap-1 rounded-full border border-(--border-hairline) bg-(--bg-subtle) p-1 md:flex"
           >
-            <button
-              type="button"
-              onClick={() => handleAnchorClick("hero-stage")}
-              className={`relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
-                location.pathname === "/"
-                  ? "text-(--text-primary)"
-                  : "text-(--text-secondary) hover:text-(--text-primary)"
-              }`}
-            >
-              {location.pathname === "/" && (
-                <motion.span
-                  layoutId="auraspend-nav-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                  className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
-                />
-              )}
-              <span className="relative z-10">Overview</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnchorClick("architecture")}
-              className="rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold text-(--text-secondary) transition-colors hover:text-(--text-primary)"
-            >
-              Capabilities
-            </button>
-            <Link
-              to="/login"
-              className={`relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
-                location.pathname === "/login"
-                  ? "text-(--text-primary)"
-                  : "text-(--text-secondary) hover:text-(--text-primary)"
-              }`}
-            >
-              {location.pathname === "/login" && (
-                <motion.span
-                  layoutId="auraspend-nav-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                  className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
-                />
-              )}
-              <span className="relative z-10">Login</span>
-            </Link>
-            <Link
-              to="/signup"
-              className={`relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
-                location.pathname === "/signup"
-                  ? "text-(--text-primary)"
-                  : "text-(--text-secondary) hover:text-(--text-primary)"
-              }`}
-            >
-              {location.pathname === "/signup" && (
-                <motion.span
-                  layoutId="auraspend-nav-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                  className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
-                />
-              )}
-              <span className="relative z-10">Create Account</span>
-            </Link>
+            {[
+              { label: "Overview", to: "/" },
+              { label: "Planner", to: "/planner" },
+              { label: "Architecture", to: "/architecture" },
+              { label: "Releases", to: "/releases" },
+            ].map((item) => {
+              const isActive = location.pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileOpenPath(null)}
+                  className={`relative rounded-full px-3.5 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
+                    isActive
+                      ? "text-(--text-primary)"
+                      : "text-(--text-secondary) hover:text-(--text-primary)"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="auraspend-nav-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 360,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
         ) : (
           <nav
@@ -415,20 +375,25 @@ export function Header({
             <div className="space-y-1 px-5 pt-3 pb-5">
               {!isAuthenticated ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => handleAnchorClick("hero-stage")}
-                    className="block w-full rounded-xl px-3.5 py-2.5 text-left font-machina text-sm font-bold text-(--text-primary)"
-                  >
-                    Overview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAnchorClick("architecture")}
-                    className="block w-full rounded-xl px-3.5 py-2.5 text-left font-machina text-sm font-bold text-(--text-secondary)"
-                  >
-                    Capabilities
-                  </button>
+                  {[
+                    { label: "Overview", to: "/" },
+                    { label: "Planner", to: "/planner" },
+                    { label: "Architecture", to: "/architecture" },
+                    { label: "Releases", to: "/releases" },
+                  ].map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileOpenPath(null)}
+                      className={`block w-full rounded-xl px-3.5 py-2.5 text-left font-machina text-sm font-bold ${
+                        location.pathname === item.to
+                          ? "bg-(--bg-subtle) text-(--text-primary)"
+                          : "text-(--text-secondary)"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
                   <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-(--border-hairline) pt-3">
                     <Link
                       to="/login"

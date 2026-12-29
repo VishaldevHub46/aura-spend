@@ -55,7 +55,7 @@ export function ContinuousMarquee() {
       >
         {repeatedItems.map((label, idx) => (
           <div key={`${label}-${idx}`} className="flex items-center gap-10">
-            <span className="font-manrope text-[15px] font-medium tracking-normal text-(--text-secondary) antialiased transition-colors hover:text-(--text-primary)">
+            <span className="font-machina text-[14.5px] font-medium tracking-normal text-(--text-secondary) antialiased transition-colors hover:text-(--text-primary)">
               {label}
             </span>
             <span

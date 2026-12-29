@@ -34,7 +34,7 @@ const SignUp = () => {
               <span>Private Onboarding</span>
             </div>
 
-            <h1 className="font-machina text-[40px] leading-[44px] font-normal tracking-[-1px] text-(--text-primary) sm:text-[56px] sm:leading-[60px] lg:text-[77px] lg:leading-[82px] lg:tracking-[-1.92px]">
+            <h1 className="font-editorial text-[40px] leading-[1.06] font-semibold tracking-[-1px] text-(--text-primary) sm:text-[56px] sm:leading-[1.04] lg:text-[68px] lg:leading-[1.02] lg:tracking-[-0.03em]">
               <SmoothKineticLine text="Establish calm" delay={0.05} />
               <br />
               <SmoothKineticLine
@@ -44,7 +44,7 @@ const SignUp = () => {
               />
             </h1>
 
-            <p className="max-w-xl font-manrope text-base leading-relaxed font-light text-(--text-secondary) sm:text-lg">
+            <p className="max-w-xl text-base leading-relaxed text-(--text-secondary) sm:text-lg">
               Create your private AuraSpend account first so only verified
               sessions can unlock dashboard telemetry and preferences.
             </p>
@@ -60,7 +60,7 @@ const SignUp = () => {
                   <h2 className="text-sm font-medium text-(--text-primary)">
                     {item.title}
                   </h2>
-                  <p className="mt-0.5 font-manrope text-sm font-light text-(--text-secondary)">
+                  <p className="mt-0.5 text-sm text-(--text-secondary)">
                     {item.detail}
                   </p>
                 </div>

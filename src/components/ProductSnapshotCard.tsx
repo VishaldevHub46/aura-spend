@@ -135,8 +135,8 @@ export function ProductSnapshotCard() {
   const spotY = useSpring(py, { stiffness: 200, damping: 26 });
   const spotOpacity = useSpring(hoverAlpha, { stiffness: 150, damping: 24 });
 
-  const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(116, 198, 157, 0.045) 0%, transparent 75%)`;
-  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(20, 83, 45, 0.03) 0%, transparent 75%)`;
+  const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(251, 146, 60, 0.06) 0%, transparent 75%)`;
+  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(184, 59, 10, 0.04) 0%, transparent 75%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -156,17 +156,17 @@ export function ProductSnapshotCard() {
         {
           label: "Cumulative Outflow",
           data: current.points,
-          borderColor: isLight ? "#14532d" : "#74c69d",
+          borderColor: isLight ? "#9a3412" : "#fb923c",
           backgroundColor: isLight
-            ? "rgba(20, 83, 45, 0.075)"
-            : "rgba(116, 198, 157, 0.1)",
+            ? "rgba(154, 52, 18, 0.085)"
+            : "rgba(251, 146, 60, 0.12)",
           borderWidth: 1.8,
           tension: 0.3,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: isLight ? "#141517" : "#74c69d",
-          pointBorderColor: isLight ? "#faf9f6" : "#0c0d0f",
+          pointBackgroundColor: isLight ? "#181310" : "#fb923c",
+          pointBorderColor: isLight ? "#fbf9f5" : "#090807",
           pointBorderWidth: 1.5,
         },
       ],
@@ -289,7 +289,7 @@ export function ProductSnapshotCard() {
             {current.subtitle}
           </p>
           <div className="mt-2 flex flex-wrap items-baseline gap-3">
-            <span className="font-manrope text-3xl font-normal tracking-tight tabular-nums text-(--text-primary) sm:text-5xl">
+            <span className="font-editorial text-3xl font-bold tracking-tight tabular-nums text-(--text-primary) sm:text-5xl">
               {current.figure}
               <span className="font-mono text-base font-normal text-(--text-muted) sm:text-lg">
                 {current.decimal}

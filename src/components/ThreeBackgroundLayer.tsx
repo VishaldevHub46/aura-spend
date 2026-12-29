@@ -27,44 +27,44 @@ interface ScenePalette {
 }
 
 const DARK_PALETTE: ScenePalette = {
-  fogColor: 0x0c0d0f,
+  fogColor: 0x090807,
   fogDensity: 0.036,
-  knotColor: 0x1e2421,
-  knotEmissive: 0x0d261a,
-  knotOpacity: 0.92,
-  ringPrimary: 0x74c69d,
-  ringPrimaryOpacity: 0.34,
-  ringSecondary: 0xa8aab2,
-  ringSecondaryOpacity: 0.18,
-  ribbonColor: 0x161c19,
-  ribbonOpacity: 0.42,
-  pointsColor: 0xd8f3dc,
+  knotColor: 0x241c17,
+  knotEmissive: 0x2c1104,
+  knotOpacity: 0.94,
+  ringPrimary: 0xf97316,
+  ringPrimaryOpacity: 0.38,
+  ringSecondary: 0xb5aca3,
+  ringSecondaryOpacity: 0.2,
+  ribbonColor: 0x1a1410,
+  ribbonOpacity: 0.44,
+  pointsColor: 0xfdba74,
   pointsOpacity: 0.34,
   ambientIntensity: 0.85,
-  keyLightColor: 0xf5f4f0,
-  keyLightIntensity: 2.2,
-  rimLightColor: 0x74c69d,
-  rimLightIntensity: 2.6,
+  keyLightColor: 0xfaf6f1,
+  keyLightIntensity: 2.25,
+  rimLightColor: 0xf97316,
+  rimLightIntensity: 2.8,
 };
 
 const LIGHT_PALETTE: ScenePalette = {
-  fogColor: 0xeae8e1,
+  fogColor: 0xf1ede6,
   fogDensity: 0.022,
-  knotColor: 0x8f948b,
-  knotEmissive: 0x102819,
+  knotColor: 0x9b9084,
+  knotEmissive: 0x2b1206,
   knotOpacity: 0.82,
-  ringPrimary: 0x14532d,
+  ringPrimary: 0xb83b0a,
   ringPrimaryOpacity: 0.52,
-  ringSecondary: 0x454944,
+  ringSecondary: 0x433a33,
   ringSecondaryOpacity: 0.38,
-  ribbonColor: 0xbcb8ad,
+  ribbonColor: 0xc8bfb2,
   ribbonOpacity: 0.38,
-  pointsColor: 0x14532d,
-  pointsOpacity: 0.36,
-  ambientIntensity: 1.15,
-  keyLightColor: 0xfffcf5,
+  pointsColor: 0xb83b0a,
+  pointsOpacity: 0.34,
+  ambientIntensity: 1.18,
+  keyLightColor: 0xfffcf8,
   keyLightIntensity: 1.9,
-  rimLightColor: 0x14532d,
+  rimLightColor: 0xc2410c,
   rimLightIntensity: 2.2,
 };
 
@@ -481,8 +481,8 @@ export function ThreeBackgroundLayer({
         style={{
           background:
             colorMode === "light"
-              ? "radial-gradient(ellipse 92% 86% at 50% 42%, transparent 64%, rgba(234, 232, 225, 0.32) 100%)"
-              : "radial-gradient(ellipse 84% 78% at 50% 40%, transparent 48%, rgba(12, 13, 15, 0.56) 100%)",
+              ? "radial-gradient(ellipse 72% 48% at 50% 8%, rgba(184, 59, 10, 0.055) 0%, transparent 65%), radial-gradient(ellipse 92% 86% at 50% 42%, transparent 64%, rgba(241, 237, 230, 0.32) 100%)"
+              : "radial-gradient(ellipse 68% 45% at 50% 8%, rgba(249, 115, 22, 0.09) 0%, transparent 65%), radial-gradient(ellipse 84% 78% at 50% 40%, transparent 48%, rgba(9, 8, 7, 0.56) 100%)",
         }}
       />
     </div>

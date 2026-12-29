@@ -246,10 +246,10 @@ export function ProductStorySlider() {
                 </div>
 
                 <div>
-                  <h3 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary) sm:text-4xl">
+                  <h3 className="font-editorial text-2xl font-semibold tracking-tight text-(--text-primary) sm:text-4xl">
                     {activeSlide.title}
                   </h3>
-                  <p className="mt-3 max-w-2xl font-manrope text-base leading-relaxed font-light text-(--text-secondary) sm:text-lg">
+                  <p className="mt-3 max-w-2xl text-base leading-relaxed text-(--text-secondary) sm:text-[17px]">
                     {activeSlide.summary}
                   </p>
                 </div>
@@ -260,7 +260,7 @@ export function ProductStorySlider() {
                     <span className="text-xs font-medium text-(--text-secondary)">
                       {activeSlide.preview.label}
                     </span>
-                    <span className="font-manrope text-2xl font-semibold tabular-nums text-(--text-primary)">
+                    <span className="font-editorial text-2xl font-bold tabular-nums text-(--text-primary)">
                       {activeSlide.preview.value}
                     </span>
                   </div>

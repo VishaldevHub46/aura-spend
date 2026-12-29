@@ -54,11 +54,11 @@ export function SheryiansFooter() {
     damping: 22,
   });
 
-  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #f5f4f0 0%, #a7f3d0 32%, rgba(116, 198, 157, 0.52) 56%, transparent 82%)`;
-  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #141517 0%, #14532d 38%, rgba(20, 83, 45, 0.32) 64%, transparent 84%)`;
+  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #faf6f1 0%, #fed7aa 32%, rgba(251, 146, 60, 0.56) 56%, transparent 82%)`;
+  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #181310 0%, #b83b0a 38%, rgba(184, 59, 10, 0.34) 64%, transparent 84%)`;
 
-  const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(116, 198, 157, 0.08) 0%, transparent 72%)`;
-  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(20, 83, 45, 0.04) 0%, transparent 72%)`;
+  const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(251, 146, 60, 0.09) 0%, transparent 72%)`;
+  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(184, 59, 10, 0.045) 0%, transparent 72%)`;
 
   useEffect(() => {
     const stageEl = nameStageRef.current;
@@ -209,7 +209,7 @@ export function SheryiansFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="font-machina text-2xl font-normal text-(--text-primary)">
+              <span className="font-brand text-2xl font-bold tracking-tight text-(--text-primary)">
                 AuraSpend
               </span>
               <span className="inline-flex items-center gap-1.5 rounded border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
@@ -252,13 +252,14 @@ export function SheryiansFooter() {
 
           <div className="space-y-4 lg:col-span-2">
             <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-(--text-primary)">
-              Company
+              Platform
             </h3>
             <ul className="space-y-3 text-sm font-medium text-(--text-secondary)">
               {[
                 { label: "Home", to: "/" },
-                { label: "Login", to: "/login" },
-                { label: "Create Account", to: "/signup" },
+                { label: "Budget Planner", to: "/planner" },
+                { label: "Architecture", to: "/architecture" },
+                { label: "Releases", to: "/releases" },
                 { label: "Vault Loader", to: "/loader" },
               ].map((item) => (
                 <li key={item.to}>
@@ -293,13 +294,13 @@ export function SheryiansFooter() {
                 </a>
               </li>
               <li>
-                <a
-                  href="#architecture"
+                <Link
+                  to="/signup"
                   className="group inline-flex items-center gap-1.5 transition-all duration-200 hover:translate-x-1 hover:text-(--text-primary)"
                 >
                   <span className="h-px w-0 bg-(--accent) transition-all duration-200 group-hover:w-2.5" />
-                  <span>Capabilities</span>
-                </a>
+                  <span>Create Account</span>
+                </Link>
               </li>
               <li>
                 <Link
