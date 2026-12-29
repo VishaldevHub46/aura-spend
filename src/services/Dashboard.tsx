@@ -145,10 +145,10 @@ const WORKSPACE_SECTIONS: ReadonlyArray<{
 ];
 
 const DOUGHNUT_COLORS_LIGHT = [
-  "#9a3412",
+  "#b83c0c",
   "#d97706",
-  "#433a33",
-  "#786c63",
+  "#45454d",
+  "#71717a",
 ] as const;
 
 const DOUGHNUT_COLORS_DARK = [
@@ -349,17 +349,17 @@ const Dashboard = () => {
           label:
             chartView === "entries" ? "Entry Amount" : "Cumulative Outflow",
           data: values,
-          borderColor: isLight ? "#9a3412" : "#fb923c",
+          borderColor: isLight ? "#b83c0c" : "#fb923c",
           backgroundColor: isLight
-            ? "rgba(154, 52, 18, 0.1)"
+            ? "rgba(184, 60, 12, 0.1)"
             : "rgba(251, 146, 60, 0.14)",
           borderWidth: 2.25,
           fill: true,
           tension: 0.34,
           pointRadius: 3.5,
           pointHoverRadius: 5.5,
-          pointBackgroundColor: isLight ? "#fbf9f5" : "#120f0d",
-          pointBorderColor: isLight ? "#9a3412" : "#fb923c",
+          pointBackgroundColor: isLight ? "#fcfcfb" : "#120f0d",
+          pointBorderColor: isLight ? "#b83c0c" : "#fb923c",
           pointBorderWidth: 2,
         },
       ],
@@ -373,7 +373,7 @@ const Dashboard = () => {
         {
           label: "Spent",
           data: categorySummaries.map((c) => c.spent),
-          backgroundColor: isLight ? "#9a3412" : "#fb923c",
+          backgroundColor: isLight ? "#b83c0c" : "#fb923c",
           borderRadius: 6,
           barPercentage: 0.56,
         },

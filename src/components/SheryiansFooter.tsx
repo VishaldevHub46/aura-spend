@@ -55,10 +55,10 @@ export function SheryiansFooter() {
   });
 
   const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #faf6f1 0%, #fed7aa 32%, rgba(251, 146, 60, 0.56) 56%, transparent 82%)`;
-  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #181310 0%, #b83b0a 38%, rgba(184, 59, 10, 0.34) 64%, transparent 84%)`;
+  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #121214 0%, #b83c0c 38%, rgba(184, 60, 12, 0.34) 64%, transparent 84%)`;
 
   const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(251, 146, 60, 0.09) 0%, transparent 72%)`;
-  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(184, 59, 10, 0.045) 0%, transparent 72%)`;
+  const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(184, 60, 12, 0.045) 0%, transparent 72%)`;
 
   useEffect(() => {
     const stageEl = nameStageRef.current;
@@ -209,7 +209,7 @@ export function SheryiansFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="font-brand text-2xl font-bold tracking-tight text-(--text-primary)">
+              <span className="font-brand text-xl font-extrabold tracking-[0.06em] text-(--text-primary) uppercase">
                 AuraSpend
               </span>
               <span className="inline-flex items-center gap-1.5 rounded border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
@@ -321,7 +321,7 @@ export function SheryiansFooter() {
             <motion.p
               whileHover={{ x: 3 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
-              className="inline-block font-machina text-xl font-bold text-(--accent)"
+              className="inline-block font-brand text-lg font-extrabold tracking-[0.04em] text-(--accent) uppercase"
             >
               VishaldevHUB
             </motion.p>
@@ -370,7 +370,7 @@ export function SheryiansFooter() {
             <div className="relative mx-auto w-full">
               <h2
                 aria-label="VISHAL HUB"
-                className="flex flex-col items-center justify-center gap-y-2 font-machina text-[clamp(3.3rem,15vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-(--text-primary)/22 uppercase select-none"
+                className="flex flex-col items-center justify-center gap-y-3 font-brand text-[clamp(2.8rem,12.5vw,11rem)] leading-[0.88] font-extrabold tracking-[0.02em] text-(--text-primary)/22 uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
@@ -398,7 +398,7 @@ export function SheryiansFooter() {
                       : spotlightGradientLight,
                   opacity: spotlightOpacity,
                 }}
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-2 bg-clip-text font-machina text-[clamp(3.3rem,15vw,13.5rem)] leading-[0.84] font-normal tracking-[-0.045em] text-transparent uppercase select-none"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-3 bg-clip-text font-brand text-[clamp(2.8rem,12.5vw,11rem)] leading-[0.88] font-extrabold tracking-[0.02em] text-transparent uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span

@@ -369,41 +369,42 @@ export function SheryiansShowcase() {
                 className="shery-card group rounded-2xl border border-(--border-hairline) bg-(--bg-elevated)/92 p-7 shadow-xs transition-colors duration-200 hover:border-(--border-strong) hover:bg-(--bg-elevated) sm:p-9"
               >
                 <div>
-                  {/* Cohort Status Header */}
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2.5">
+                  {/* Primary Heading Stamp at Top (RETAINER / Cohort style) + Live Status */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
+                    <span className="font-brand text-xl font-extrabold tracking-[0.06em] text-(--accent) uppercase sm:text-2xl">
+                      {cell.stamp}
+                    </span>
+
+                    <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-(--border-hairline) bg-(--bg-canvas) px-2.5 py-1 font-mono text-[10.5px] font-medium text-(--text-primary)">
                         <span className="h-1.5 w-1.5 rounded-full bg-(--accent)" />
                         <span>{cell.statusLabel}</span>
                       </span>
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-(--text-muted)">
-                        {cell.badge}
-                      </span>
-                    </div>
 
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label={`${cell.title} details`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-(--border-hairline) bg-(--bg-canvas) text-(--text-muted) transition hover:border-(--border-strong) hover:text-(--text-primary)"
-                        >
-                          <Info className="h-3.5 w-3.5" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent>{cell.tooltip}</TooltipContent>
-                    </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`${cell.title} details`}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-(--border-hairline) bg-(--bg-canvas) text-(--text-muted) transition hover:border-(--border-strong) hover:text-(--text-primary)"
+                          >
+                            <Info className="h-3.5 w-3.5" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>{cell.tooltip}</TooltipContent>
+                      </Tooltip>
+                    </div>
                   </div>
 
-                  {/* Card Title & Prose */}
-                  <h3 className="mt-6 font-machina text-2xl leading-[1.15] font-semibold tracking-tight text-(--text-primary) sm:text-[28px]">
+                  {/* Readable Title & Details Directly Below Heading */}
+                  <h3 className="mt-5 font-machina text-2xl leading-[1.15] font-semibold tracking-tight text-(--text-primary) sm:text-[26px]">
                     {cell.title}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-(--text-secondary)">
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-(--text-secondary)">
                     {cell.description}
                   </p>
 
-                  {/* Recessed Cohort Graphic Centerpiece (Dual Linked Circular Emblems + Metric) */}
+                  {/* Recessed Cohort Telemetry Block */}
                   <div className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-(--border-hairline) bg-(--bg-canvas)/88 p-4 transition-colors group-hover:border-(--border-strong)">
                     <div className="flex items-center -space-x-2.5">
                       <span className="flex h-11 w-11 items-center justify-center rounded-full border border-(--border-strong) bg-(--bg-elevated) text-(--accent) transition-transform duration-300 group-hover:scale-105">
@@ -425,10 +426,10 @@ export function SheryiansShowcase() {
                   </div>
                 </div>
 
-                {/* Bold Cohort-Inspired Wide Syne Stamp Footer */}
-                <div className="mt-7 flex items-center justify-between border-t border-(--border-hairline) pt-4">
-                  <span className="font-brand text-xl font-extrabold tracking-[0.06em] text-(--accent) uppercase sm:text-2xl">
-                    {cell.stamp}
+                {/* Clean Context Category & Action Row */}
+                <div className="mt-6 flex items-center justify-between pt-2">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--text-muted)">
+                    {cell.badge}
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-wider text-(--text-muted) transition-colors group-hover:text-(--text-primary)">
                     <span>Inspect</span>

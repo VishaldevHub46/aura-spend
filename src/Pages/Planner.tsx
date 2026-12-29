@@ -63,7 +63,7 @@ const Planner = () => {
 
   const doughnutData = useMemo<ChartData<"doughnut">>(() => {
     const colors = isLight
-      ? ["#9a3412", "#d97706", "#433a33", "#786c63"]
+      ? ["#b83c0c", "#d97706", "#45454d", "#71717a"]
       : ["#f97316", "#fbbf24", "#b5aca3", "#665c54"];
 
     return {
@@ -72,7 +72,7 @@ const Planner = () => {
         {
           data: BUCKET_META.map((b) => caps[b.key]),
           backgroundColor: colors,
-          borderColor: isLight ? "#fbf9f5" : "#14110f",
+          borderColor: isLight ? "#fcfcfb" : "#14110f",
           borderWidth: 3,
         },
       ],

@@ -136,7 +136,7 @@ export function ProductSnapshotCard() {
   const spotOpacity = useSpring(hoverAlpha, { stiffness: 150, damping: 24 });
 
   const sheenDark = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(251, 146, 60, 0.06) 0%, transparent 75%)`;
-  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(184, 59, 10, 0.04) 0%, transparent 75%)`;
+  const sheenLight = useMotionTemplate`radial-gradient(280px circle at ${spotX}px ${spotY}px, rgba(184, 60, 12, 0.04) 0%, transparent 75%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -156,17 +156,17 @@ export function ProductSnapshotCard() {
         {
           label: "Cumulative Outflow",
           data: current.points,
-          borderColor: isLight ? "#9a3412" : "#fb923c",
+          borderColor: isLight ? "#b83c0c" : "#fb923c",
           backgroundColor: isLight
-            ? "rgba(154, 52, 18, 0.085)"
+            ? "rgba(184, 60, 12, 0.085)"
             : "rgba(251, 146, 60, 0.12)",
           borderWidth: 1.8,
           tension: 0.3,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: isLight ? "#181310" : "#fb923c",
-          pointBorderColor: isLight ? "#fbf9f5" : "#090807",
+          pointBackgroundColor: isLight ? "#121214" : "#fb923c",
+          pointBorderColor: isLight ? "#fcfcfb" : "#090807",
           pointBorderWidth: 1.5,
         },
       ],
@@ -246,7 +246,7 @@ export function ProductSnapshotCard() {
             0482
           </div>
           <div>
-            <p className="font-machina text-xs font-semibold tracking-tight text-(--text-primary)">
+            <p className="font-brand text-[11px] font-extrabold tracking-[0.06em] text-(--text-primary) uppercase">
               AuraSpend Reserve
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-(--text-muted)">

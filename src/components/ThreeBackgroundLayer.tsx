@@ -48,24 +48,24 @@ const DARK_PALETTE: ScenePalette = {
 };
 
 const LIGHT_PALETTE: ScenePalette = {
-  fogColor: 0xf1ede6,
-  fogDensity: 0.022,
-  knotColor: 0x9b9084,
-  knotEmissive: 0x2b1206,
-  knotOpacity: 0.82,
-  ringPrimary: 0xb83b0a,
-  ringPrimaryOpacity: 0.52,
-  ringSecondary: 0x433a33,
-  ringSecondaryOpacity: 0.38,
-  ribbonColor: 0xc8bfb2,
-  ribbonOpacity: 0.38,
-  pointsColor: 0xb83b0a,
-  pointsOpacity: 0.34,
-  ambientIntensity: 1.18,
-  keyLightColor: 0xfffcf8,
-  keyLightIntensity: 1.9,
-  rimLightColor: 0xc2410c,
-  rimLightIntensity: 2.2,
+  fogColor: 0xf6f6f4,
+  fogDensity: 0.02,
+  knotColor: 0xc2c0b8,
+  knotEmissive: 0x261208,
+  knotOpacity: 0.78,
+  ringPrimary: 0xc2410c,
+  ringPrimaryOpacity: 0.48,
+  ringSecondary: 0x52525b,
+  ringSecondaryOpacity: 0.34,
+  ribbonColor: 0xd9d7d0,
+  ribbonOpacity: 0.36,
+  pointsColor: 0xb83c0c,
+  pointsOpacity: 0.32,
+  ambientIntensity: 1.24,
+  keyLightColor: 0xffffff,
+  keyLightIntensity: 1.85,
+  rimLightColor: 0xea580c,
+  rimLightIntensity: 2.0,
 };
 
 interface SceneMutableHandles {
@@ -481,7 +481,7 @@ export function ThreeBackgroundLayer({
         style={{
           background:
             colorMode === "light"
-              ? "radial-gradient(ellipse 72% 48% at 50% 8%, rgba(184, 59, 10, 0.055) 0%, transparent 65%), radial-gradient(ellipse 92% 86% at 50% 42%, transparent 64%, rgba(241, 237, 230, 0.32) 100%)"
+              ? "radial-gradient(ellipse 74% 50% at 50% 8%, rgba(194, 65, 12, 0.045) 0%, transparent 65%), radial-gradient(ellipse 92% 86% at 50% 42%, transparent 66%, rgba(246, 246, 244, 0.28) 100%)"
               : "radial-gradient(ellipse 68% 45% at 50% 8%, rgba(249, 115, 22, 0.09) 0%, transparent 65%), radial-gradient(ellipse 84% 78% at 50% 40%, transparent 48%, rgba(9, 8, 7, 0.56) 100%)",
         }}
       />
