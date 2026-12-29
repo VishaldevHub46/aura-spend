@@ -47,7 +47,7 @@ const CAPABILITY_CELLS: readonly CapabilityCell[] = [
     stamp: "CAPTURE",
     title: "Fast Expense Logging",
     description:
-      "Record card charges, recurring leases, and travel receipts in seconds using Zod-validated integer precision with zero spreadsheet friction.",
+      "Record card charges, recurring leases, and travel receipts in seconds using strict integer precision with zero spreadsheet friction.",
     metric: "< 3.0s",
     metricLabel: "Average entry time",
     tooltip: "Strict integer validation prevents floating-point rounding drift.",
@@ -60,7 +60,7 @@ const CAPABILITY_CELLS: readonly CapabilityCell[] = [
     stamp: "CEILINGS",
     title: "Category Budget Caps",
     description:
-      "Track Housing, Dining, Cloud, and Concierge ceilings side-by-side with live Chart.js velocity curves that adapt as every transaction settles.",
+      "Track Housing, Dining, Cloud, and Concierge ceilings side-by-side with live velocity curves that adapt as every transaction settles.",
     metric: "4 Buckets",
     metricLabel: "Configurable monthly caps",
     tooltip: "Adjust category ceilings and alert percentages directly in Preferences.",
@@ -73,7 +73,7 @@ const CAPABILITY_CELLS: readonly CapabilityCell[] = [
     stamp: "PRIVACY",
     title: "Protected Private Ledger",
     description:
-      "Internal dashboards stay completely hidden until Firebase authentication succeeds, while signed-in sessions and custom caps persist cleanly.",
+      "Internal dashboards stay completely hidden until account authentication succeeds, while signed-in sessions and custom caps persist cleanly.",
     metric: "100%",
     metricLabel: "UID-scoped isolation",
     tooltip: "Protected routes block unauthenticated dashboard access across reloads.",
@@ -176,7 +176,7 @@ const FAQ_ITEMS = [
     question:
       "Do my login session, preferences, and added expenses stay saved on refresh?",
     answer:
-      "Yes. Your Firebase authenticated session, light/dark theme, custom dashboard ceilings, currency preference, and every logged transaction persist automatically across reloads.",
+      "Yes. Your authenticated session, light/dark theme, custom dashboard ceilings, currency preference, and every logged transaction persist automatically across reloads.",
   },
   {
     id: "faq-vault",
@@ -486,7 +486,7 @@ export function SheryiansShowcase() {
               <div className="grid items-center gap-6 md:grid-cols-12">
                 <div className="space-y-1.5 md:col-span-7">
                   <p className="font-machina text-xl font-medium text-(--text-primary)">
-                    Sub-second Zod validated entry stream
+                    Sub-second validated entry stream
                   </p>
                   <p className="text-[15px] text-(--text-secondary)">
                     Every logged rupee runs through strict integer schema validation before touching dashboard analytics.
@@ -534,10 +534,10 @@ export function SheryiansShowcase() {
               <div className="grid items-center gap-6 md:grid-cols-12">
                 <div className="space-y-1.5 md:col-span-7">
                   <p className="font-machina text-xl font-medium text-(--text-primary)">
-                    UID-Scoped Firestore Vault & CSV Serialization
+                    Account-Isolated Vault & Statement Export
                   </p>
                   <p className="text-[15px] text-(--text-secondary)">
-                    Cloud Firestore documents preserve login state, layout preferences, and custom caps cleanly across devices.
+                    Encrypted ledger storage preserves login state, layout preferences, and custom caps cleanly across devices.
                   </p>
                 </div>
                 <div className="space-y-2 md:col-span-5">
@@ -545,7 +545,7 @@ export function SheryiansShowcase() {
                     <span className="text-(--text-secondary)">
                       Schema Integrity
                     </span>
-                    <span className="text-(--accent)">Zod v4 Active</span>
+                    <span className="text-(--accent)">Strict Guard Active</span>
                   </div>
                   <Progress value={96} />
                 </div>

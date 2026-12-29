@@ -1208,7 +1208,7 @@ export function PreferencesSection({
                 Display Currency
               </p>
               <p className="mt-0.5 text-xs text-(--text-secondary)">
-                Applies across all KPI tiles, Chart.js tooltips, and CSV metadata.
+                Applies across all KPI tiles, analytics tooltips, and statement exports.
               </p>
             </div>
             <div className="w-44">

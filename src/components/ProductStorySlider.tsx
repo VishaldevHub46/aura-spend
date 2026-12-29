@@ -35,7 +35,7 @@ const PRODUCT_SLIDES: readonly ProductSlide[] = [
     tag: "Expense Logging",
     title: "Capture every rupee in seconds",
     summary:
-      "Record card charges, lease retainers, and travel receipts cleanly with Zod-validated integer precision — zero spreadsheet friction.",
+      "Record card charges, lease retainers, and travel receipts cleanly with verified integer precision — zero spreadsheet friction.",
     highlight: "Instant category tagging & integer precision",
     icon: Receipt,
     preview: {
@@ -80,8 +80,8 @@ const PRODUCT_SLIDES: readonly ProductSlide[] = [
     tag: "Private Vault",
     title: "Persistent & strictly private access",
     summary:
-      "Your authenticated workspace, recorded expenses, and preferences remain synced in Firebase behind masked session handles.",
-    highlight: "UID-scoped Firestore storage & CSV export",
+      "Your authenticated workspace, recorded expenses, and preferences remain synced securely behind masked session handles.",
+    highlight: "Private vault storage & statement export",
     icon: Lock,
     preview: {
       label: "Active Vault Session Status",

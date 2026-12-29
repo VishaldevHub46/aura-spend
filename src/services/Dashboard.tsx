@@ -87,8 +87,8 @@ const LIVE_FEED_SAMPLES: ReadonlyArray<{
     amount: 1850,
   },
   {
-    title: "AI Compute & Vector DB",
-    merchant: "Cloudflare + OpenAI",
+    title: "Studio Cloud Suite",
+    merchant: "Workspace Cloud",
     category: "Cloud & Subscriptions",
     amount: 2400,
   },

@@ -19,11 +19,11 @@ const RELEASES: readonly ReleaseEntry[] = [
     date: "Dec 2026",
     channel: "ui",
     status: "Live",
-    title: "ChaiCode Cohort Cards, Multi-Font System & Expanded Routes",
+    title: "Unified Brand Identity, 3D Governance Cards & Multi-Page Navigation",
     highlights: [
-      "Added dedicated public /planner, /architecture, and /releases routes with lazy route code-splitting.",
-      "Upgraded Core Capabilities and Spend Governance cards with 3D perspective tilt, warm amber spotlight rims, and compact Zen Dots section stamps.",
-      "Assigned Zen Dots to the brand name, section headers, GitHub developer credits, and Dashboard workspace sections alongside Bricolage Grotesque, Space Grotesk, Plus Jakarta Sans, and Manrope.",
+      "Added dedicated public /planner, /architecture, and /releases experiences alongside instant brand-to-home navigation.",
+      "Upgraded Core Capabilities and Spend Governance cards with subtle depth tilt, warm spotlight rims, and compact category stamps.",
+      "Synchronized expressive display typography, calm alabaster Light Mode palettes, and full-width mobile ledger views across landing and workspace panels.",
     ],
   },
   {
@@ -31,11 +31,11 @@ const RELEASES: readonly ReleaseEntry[] = [
     date: "Dec 2026",
     channel: "ui",
     status: "Verified",
-    title: "White-Surface Admin Dashboard & Sculptural 3D WebGL Scene",
+    title: "Executive Admin Console, Ambient Backdrop & Circular Preloader",
     highlights: [
-      "Built the collapsible SaaS Admin Dashboard sidebar with global search, top merchants analytics, and interactive ceiling sliders.",
-      "Replaced flat pointer grids with an interactive Three.js TorusKnot sculpture, satin orbital rings, and flowing silk horizon surface.",
-      "Implemented GSAP 360-degree kinetic Aura Spend wheeler in the loader and hover-triggered FAQ expansion.",
+      "Launched the collapsible Admin Dashboard sidebar with global ledger search, merchant breakdowns, and interactive category ceiling controls.",
+      "Introduced a sculptural ambient 3D depth backdrop with orbiting metallic bands and warm stone light balance.",
+      "Shipped the animated 360-degree Aura Spend circular entry preloader and hover-responsive FAQ accordion.",
     ],
   },
   {
@@ -43,11 +43,11 @@ const RELEASES: readonly ReleaseEntry[] = [
     date: "Dec 2026",
     channel: "security",
     status: "Shipped",
-    title: "Firebase Google Sign-In, Firestore Isolation & Privacy Masking",
+    title: "Cloud Account Isolation, Google Sign-In & Session Privacy Masking",
     highlights: [
-      "Migrated authentication and persistence to Firebase Authentication and Cloud Firestore scoped strictly by user UID.",
-      "Added masked 4-character confidential session handles to keep personal email and profile names out of header and dashboard DOM.",
-      "Hardened CSV exports against formula injection (CWE-1236) and added domain typo guards on account signup.",
+      "Enabled persistent multi-device sync with owner-isolated cloud storage and fast Google or email authentication.",
+      "Added masked 4-character session handles so personal emails and profile names never appear inside workspace interfaces.",
+      "Added formula-safe ledger exports and real-time email typo verification during account onboarding.",
     ],
   },
 ];

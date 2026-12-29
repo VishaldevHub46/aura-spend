@@ -16,8 +16,8 @@ const ARCH_CARDS = [
   {
     status: "Strict",
     stamp: "ISOLATION",
-    title: "UID-Scoped Firestore Subcollections",
-    body: "Every ledger entry and preference document resolves exclusively under users/{uid}/expenses and users/{uid}/meta/preferences enforced by deployed Firebase security rules.",
+    title: "Account-Isolated Private Ledgers",
+    body: "Every transaction entry and budget preference is strictly scoped to your authenticated personal vault under server-enforced ownership policies.",
     icon: Database,
     metric: "100% Isolated",
   },
@@ -25,25 +25,25 @@ const ARCH_CARDS = [
     status: "Verified",
     stamp: "MASKING",
     title: "Confidential Session Aliases",
-    body: "Signed-in headers and workspace badges derive a deterministic 4-character opaque alias (for example V-4A) without exposing personal Gmail addresses or profile names in the UI.",
+    body: "Signed-in headers and workspace badges derive a compact 4-character masked handle (for example V-4A) without exposing personal emails or profile names.",
     icon: KeyRound,
     metric: "Zero PII Leak",
   },
   {
     status: "Hardened",
     stamp: "VALIDATION",
-    title: "Zod Integer Schema & CSV Guards",
-    body: "All transaction submissions enforce strict positive integer validation via Zod v4, while CSV exports sanitize formula prefixes (=, +, -, @) against CWE-1236 injection.",
+    title: "Strict Integer Checks & Safe Exports",
+    body: "All transaction submissions enforce positive whole-number bounds before committing, while statement exports sanitize spreadsheet formula triggers automatically.",
     icon: ShieldAlert,
-    metric: "CWE-1236 Safe",
+    metric: "Audit Safe",
   },
   {
     status: "Modular",
-    stamp: "LAZY SPLIT",
-    title: "Code-Split React Router Boundaries",
-    body: "Public editorial pages, calculators, auth portals, and protected Chart.js admin bundles load asynchronously across dedicated chunk boundaries for crisp first paint.",
+    stamp: "ISOLATED FLOW",
+    title: "Dedicated Workspace Boundaries",
+    body: "Public modeling calculators, account authentication, and protected financial analytics load across isolated views for crisp first impression and responsiveness.",
     icon: Layers,
-    metric: "Route-Split",
+    metric: "Modular Access",
   },
 ] as const;
 
@@ -59,10 +59,10 @@ const Architecture = () => {
           <span>System Design Specification</span>
         </div>
         <h1 className="font-editorial text-[32px] leading-[1.08] font-semibold tracking-tight text-(--text-primary) sm:text-5xl lg:text-[56px]">
-          Frontend boundaries built like private banking infrastructure.
+          Ledger security built like private banking infrastructure.
         </h1>
         <p className="text-base leading-relaxed text-(--text-secondary) sm:text-lg">
-          How Aura Spend separates public discovery, interactive modeling, authentication, and UID-isolated Firestore persistence.
+          How Aura Spend separates public planning tools, authentication gates, and account-isolated financial records.
         </p>
       </div>
 
@@ -118,36 +118,36 @@ const Architecture = () => {
               </span>
             </div>
             <TabsList>
-              <TabsTrigger value="auth">Auth Gate</TabsTrigger>
-              <TabsTrigger value="schema">Firestore Rules</TabsTrigger>
-              <TabsTrigger value="rendering">WebGL & Charts</TabsTrigger>
+              <TabsTrigger value="auth">Access Gate</TabsTrigger>
+              <TabsTrigger value="schema">Data Safeguards</TabsTrigger>
+              <TabsTrigger value="rendering">Live Workspace</TabsTrigger>
             </TabsList>
           </div>
 
           <TabsContent value="auth" className="mt-6 space-y-3">
             <h3 className="font-machina text-lg font-semibold text-(--text-primary)">
-              ProtectedRoute + Firebase Auth Guard
+              Verified Session Gate & Protected Routes
             </h3>
             <p className="text-sm leading-relaxed text-(--text-secondary)">
-              Visiting /dashboard without an active Firebase ID session waits for onAuthStateChanged verification and redirects unauthenticated visitors to /login. New sign-ups register with Firebase Email/Password or Google Sign-In and unlock persisted Cloud Firestore preferences immediately after sign-in.
+              Visiting /dashboard without an active verified session awaits session confirmation and redirects visitors to /login. Registered accounts unlock saved ceilings, custom alert rules, and synced preferences right after signing in.
             </p>
           </TabsContent>
 
           <TabsContent value="schema" className="mt-6 space-y-3">
             <h3 className="font-machina text-lg font-semibold text-(--text-primary)">
-              User-Scoped Document Hierarchy
+              Owner-Enforced Ledger Rules
             </h3>
             <p className="text-sm leading-relaxed text-(--text-secondary)">
-              Reads and writes require request.auth != null and request.auth.uid == uid. Expense documents validate required title, merchant, category enum membership, positive finite integer amounts, and createdAt timestamps before committing.
+              All reads and writes verify strict account ownership on the server. Expense entries enforce required titles, valid spending buckets, positive whole-number caps, and immutable timestamps before saving.
             </p>
           </TabsContent>
 
           <TabsContent value="rendering" className="mt-6 space-y-3">
             <h3 className="font-machina text-lg font-semibold text-(--text-primary)">
-              Non-Blocking Three.js Canvas & Chart.js Sync
+              Fluid Ambient Scene & Instant Analytics Sync
             </h3>
             <p className="text-sm leading-relaxed text-(--text-secondary)">
-              ThreeBackgroundLayer maintains a single WebGLRenderer across routes, dynamically swaps lighting palettes during Light/Dark transitions without context teardown, caps software rendering frame cadence (~30 FPS), and disposes every GPU buffer cleanly on unmount.
+              Aura Spend preserves smooth background motion across routes, seamlessly adjusts palette luminance between Light and Dark modes without flashing, and updates category utilization meters in real time as entries settle.
             </p>
           </TabsContent>
         </Tabs>

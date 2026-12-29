@@ -78,7 +78,7 @@ const INITIAL_EXPENSES_SEED: Array<Omit<ExpenseEntry, "id">> = [
   },
   {
     title: "Production Hosting",
-    merchant: "Firebase + Google Auth",
+    merchant: "Cloud Infrastructure",
     category: "Cloud & Subscriptions",
     amount: 2450,
     dateLabel: "3 days ago",
