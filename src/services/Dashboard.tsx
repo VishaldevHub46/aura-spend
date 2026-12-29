@@ -16,10 +16,15 @@ import {
   Activity,
   Download,
   LayoutDashboard,
+  Moon,
   Plus,
   Receipt,
+  Search,
   Settings2,
+  Shield,
   SlidersHorizontal,
+  Sun,
+  X,
 } from "lucide-react";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -33,6 +38,7 @@ import {
 } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { Progress } from "../components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -47,6 +53,7 @@ import {
   PreferencesSection,
   TelemetrySection,
   type CategorySummaryRow,
+  type MerchantSummaryRow,
 } from "../components/dashboard/DashboardSections";
 import {
   CURRENCY_META,
@@ -83,45 +90,92 @@ const LIVE_FEED_SAMPLES: ReadonlyArray<{
     title: "AI Compute & Vector DB",
     merchant: "Cloudflare + OpenAI",
     category: "Cloud & Subscriptions",
-    amount: 2450,
+    amount: 2400,
   },
   {
-    title: "Bespoke Tailoring Press",
-    merchant: "Savile Atelier",
+    title: "Bespoke Floral & Concierge",
+    merchant: "atelier flora",
     category: "Lifestyle & Concierge",
-    amount: 1490,
+    amount: 1350,
+  },
+  {
+    title: "Workspace Fiber Lease",
+    merchant: "Airtel Black",
+    category: "Housing & Retainers",
+    amount: 1990,
   },
 ];
-
-const DOUGHNUT_COLORS_DARK = ["#6ea0ff", "#e4e4e7", "#71717a", "#3f3f46"];
-const DOUGHNUT_COLORS_LIGHT = ["#0f172a", "#1d4ed8", "#475569", "#94a3b8"];
 
 const WORKSPACE_SECTIONS: ReadonlyArray<{
   id: DashboardSectionId;
   label: string;
+  subtitle: string;
   icon: typeof LayoutDashboard;
 }> = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "telemetry", label: "Telemetry", icon: Activity },
-  { id: "ceilings", label: "Ceilings", icon: SlidersHorizontal },
-  { id: "ledger", label: "Ledger & Audit", icon: Receipt },
-  { id: "preferences", label: "Preferences", icon: Settings2 },
+  {
+    id: "overview",
+    label: "Dashboard",
+    subtitle: "Executive KPIs, cashflow trajectory, and recent transactions",
+    icon: LayoutDashboard,
+  },
+  {
+    id: "telemetry",
+    label: "Analytics",
+    subtitle: "Burn curves, category allocation mix, and 30-day cycle margin",
+    icon: Activity,
+  },
+  {
+    id: "ceilings",
+    label: "Budgets",
+    subtitle: "Calibrate monthly bucket limits and alert thresholds",
+    icon: SlidersHorizontal,
+  },
+  {
+    id: "ledger",
+    label: "Transactions",
+    subtitle: "Full searchable transaction ledger and CSV audit export",
+    icon: Receipt,
+  },
+  {
+    id: "preferences",
+    label: "Settings",
+    subtitle: "Display currency, density, and workspace visibility toggles",
+    icon: Settings2,
+  },
 ];
 
-const CSV_FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const DOUGHNUT_COLORS_LIGHT = [
+  "#1d4ed8",
+  "#0284c7",
+  "#334155",
+  "#64748b",
+] as const;
 
+const DOUGHNUT_COLORS_DARK = [
+  "#6ea0ff",
+  "#38bdf8",
+  "#a1a1aa",
+  "#52525b",
+] as const;
+
+/** Neutralize spreadsheet formula triggers before CSV export (CWE-1236). */
 function sanitizeCsvField(value: string): string {
-  const escaped = value.replace(/"/g, '""');
-  return CSV_FORMULA_PREFIX.test(escaped) ? `"'${escaped}"` : `"${escaped}"`;
+  const singleLine = value.replace(/\r?\n/g, " ");
+  const safe = /^[=+\-@\t\r]/.test(singleLine)
+    ? `'${singleLine}`
+    : singleLine;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 /**
- * Linear / Vercel Minimalist multi-section executive dashboard with user preference studio.
+ * Clean white-surface SaaS Admin Dashboard adapted to AuraSpend's private ledger,
+ * dual Light/Dark theme palette, Chart.js telemetry, and Firebase persistence.
  */
 const Dashboard = () => {
   const {
     user,
     colorMode,
+    toggleColorMode,
     monthlyBudget,
     expenses,
     totalSpent,
@@ -141,9 +195,9 @@ const Dashboard = () => {
     () => preferences.defaultSection
   );
   const [liveFeedEnabled, setLiveFeedEnabled] = useState(false);
-  const [chartView, setChartView] = useState<"cumulative" | "entries">(
-    "cumulative"
-  );
+  const [chartView, setChartView] = useState<
+    "cumulative" | "entries" | "comparison"
+  >("cumulative");
   const [ledgerTab, setLedgerTab] = useState<"all" | "retainers" | "living">(
     "all"
   );
@@ -182,6 +236,7 @@ const Dashboard = () => {
   );
   const dailyAverage = Math.round(totalSpent / 18);
   const projectedCycleSpend = dailyAverage * 30;
+  const doughnutColors = isLight ? DOUGHNUT_COLORS_LIGHT : DOUGHNUT_COLORS_DARK;
 
   const filteredExpenses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -215,6 +270,11 @@ const Dashboard = () => {
     });
   }, [expenses, ledgerTab, categoryFilter, searchQuery]);
 
+  const recentExpenses = useMemo(
+    () => filteredExpenses.slice(0, 6),
+    [filteredExpenses]
+  );
+
   const categorySummaries = useMemo<CategorySummaryRow[]>(() => {
     return EXPENSE_CATEGORIES.map((cat) => {
       const cap = preferences.categoryCaps[cat];
@@ -236,6 +296,32 @@ const Dashboard = () => {
     });
   }, [expenses, preferences.categoryCaps, preferences.alertThresholdPct]);
 
+  const topMerchants = useMemo<MerchantSummaryRow[]>(() => {
+    const map = new Map<string, { count: number; spent: number }>();
+    for (const item of expenses) {
+      const existing = map.get(item.merchant);
+      if (existing) {
+        existing.count += 1;
+        existing.spent += item.amount;
+      } else {
+        map.set(item.merchant, { count: 1, spent: item.amount });
+      }
+    }
+
+    return [...map.entries()]
+      .map(([merchantName, stats]) => ({
+        merchant: merchantName,
+        count: stats.count,
+        spent: stats.spent,
+        sharePct: Math.min(
+          100,
+          Math.round((stats.spent / Math.max(1, totalSpent)) * 100)
+        ),
+      }))
+      .sort((a, b) => b.spent - a.spent)
+      .slice(0, 5);
+  }, [expenses, totalSpent]);
+
   const watchAlertCount = useMemo(
     () => categorySummaries.filter((c) => c.status !== "nominal").length,
     [categorySummaries]
@@ -248,87 +334,37 @@ const Dashboard = () => {
     );
 
     const values =
-      chartView === "cumulative"
-        ? chronological.reduce<number[]>((acc, item) => {
+      chartView === "entries"
+        ? chronological.map((item) => item.amount)
+        : chronological.reduce<number[]>((acc, item) => {
             const prev = acc[acc.length - 1] ?? 0;
             acc.push(prev + item.amount);
             return acc;
-          }, [])
-        : chronological.map((item) => item.amount);
+          }, []);
 
     return {
-      labels: labels.length > 0 ? labels : ["Empty"],
+      labels,
       datasets: [
         {
           label:
-            chartView === "cumulative" ? "Cumulative Spend" : "Entry Amount",
-          data: values.length > 0 ? values : [0],
+            chartView === "entries" ? "Entry Amount" : "Cumulative Outflow",
+          data: values,
           borderColor: isLight ? "#1d4ed8" : "#6ea0ff",
           backgroundColor: isLight
-            ? "rgba(29, 78, 216, 0.085)"
-            : "rgba(110, 160, 255, 0.12)",
-          borderWidth: 1.8,
-          tension: 0.3,
+            ? "rgba(29, 78, 216, 0.11)"
+            : "rgba(110, 160, 255, 0.14)",
+          borderWidth: 2.25,
           fill: true,
+          tension: 0.34,
           pointRadius: 3.5,
           pointHoverRadius: 5.5,
-          pointBackgroundColor: isLight ? "#0f172a" : "#6ea0ff",
-          pointBorderColor: isLight ? "#f2f5f9" : "#09090b",
-          pointBorderWidth: 1.5,
+          pointBackgroundColor: isLight ? "#f8fafc" : "#111114",
+          pointBorderColor: isLight ? "#1d4ed8" : "#6ea0ff",
+          pointBorderWidth: 2,
         },
       ],
     };
   }, [expenses, chartView, isLight]);
-
-  const lineChartOptions = useMemo<ChartOptions<"line">>(
-    () => ({
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: isLight ? "#0f172a" : "#111114",
-          titleColor: "#d4d4d8",
-          bodyColor: "#f8fafc",
-          borderColor: isLight ? "#27272a" : "#27272a",
-          borderWidth: 1,
-          padding: 10,
-          displayColors: false,
-          callbacks: {
-            label: (ctx) => {
-              const val = typeof ctx.parsed.y === "number" ? ctx.parsed.y : 0;
-              return formatCurrency(val);
-            },
-          },
-        },
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          border: { display: false },
-          ticks: {
-            color: isLight ? "#52525b" : "#8b8b96",
-            font: { family: "JetBrains Mono", size: 10 },
-          },
-        },
-        y: {
-          grid: {
-            color: isLight
-              ? "rgba(9, 9, 11, 0.08)"
-              : "rgba(255, 255, 255, 0.07)",
-          },
-          border: { display: false },
-          ticks: {
-            color: isLight ? "#52525b" : "#8b8b96",
-            maxTicksLimit: 5,
-            font: { family: "JetBrains Mono", size: 10 },
-            callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
-          },
-        },
-      },
-    }),
-    [formatCurrency, currencySymbol, isLight]
-  );
 
   const barChartData = useMemo<ChartData<"bar">>(
     () => ({
@@ -337,74 +373,22 @@ const Dashboard = () => {
         {
           label: "Spent",
           data: categorySummaries.map((c) => c.spent),
-          backgroundColor: isLight ? "#0f172a" : "#6ea0ff",
-          borderRadius: 4,
-          barPercentage: 0.48,
+          backgroundColor: isLight ? "#1d4ed8" : "#6ea0ff",
+          borderRadius: 6,
+          barPercentage: 0.56,
         },
         {
-          label: "Cap",
+          label: "Configured Cap",
           data: categorySummaries.map((c) => c.cap),
           backgroundColor: isLight
-            ? "rgba(9, 9, 11, 0.14)"
-            : "rgba(161, 161, 170, 0.22)",
-          borderRadius: 4,
-          barPercentage: 0.48,
+            ? "rgba(148, 163, 184, 0.38)"
+            : "rgba(161, 161, 170, 0.24)",
+          borderRadius: 6,
+          barPercentage: 0.56,
         },
       ],
     }),
     [categorySummaries, isLight]
-  );
-
-  const barChartOptions = useMemo<ChartOptions<"bar">>(
-    () => ({
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          labels: {
-            color: isLight ? "#3f3f46" : "#a1a1aa",
-            font: { family: "JetBrains Mono", size: 11 },
-          },
-        },
-        tooltip: {
-          backgroundColor: isLight ? "#0f172a" : "#111114",
-          titleColor: "#d4d4d8",
-          bodyColor: "#f8fafc",
-          borderColor: "#27272a",
-          borderWidth: 1,
-          callbacks: {
-            label: (ctx) => {
-              const val = typeof ctx.parsed.y === "number" ? ctx.parsed.y : 0;
-              return ` ${ctx.dataset.label}: ${formatCurrency(val)}`;
-            },
-          },
-        },
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          border: { display: false },
-          ticks: {
-            color: isLight ? "#52525b" : "#8b8b96",
-            font: { family: "JetBrains Mono", size: 10 },
-          },
-        },
-        y: {
-          grid: {
-            color: isLight
-              ? "rgba(9, 9, 11, 0.08)"
-              : "rgba(255, 255, 255, 0.07)",
-          },
-          border: { display: false },
-          ticks: {
-            color: isLight ? "#52525b" : "#8b8b96",
-            font: { family: "JetBrains Mono", size: 10 },
-            callback: (val) => `${currencySymbol}${Math.round(Number(val) / 1000)}k`,
-          },
-        },
-      },
-    }),
-    [formatCurrency, currencySymbol, isLight]
   );
 
   const doughnutData = useMemo<ChartData<"doughnut">>(
@@ -412,17 +396,104 @@ const Dashboard = () => {
       labels: categorySummaries.map((c) => c.category),
       datasets: [
         {
-          data: categorySummaries.map((c) => c.spent),
-          backgroundColor: isLight
-            ? DOUGHNUT_COLORS_LIGHT
-            : DOUGHNUT_COLORS_DARK,
-          borderColor: isLight ? "#f2f5f9" : "#111114",
-          borderWidth: 2,
+          data: categorySummaries.map((c) => Math.max(1, c.spent)),
+          backgroundColor: [...doughnutColors],
+          borderColor: isLight ? "#f8fafc" : "#111114",
+          borderWidth: 3,
           hoverOffset: 4,
         },
       ],
     }),
-    [categorySummaries, isLight]
+    [categorySummaries, doughnutColors, isLight]
+  );
+
+  const lineChartOptions = useMemo<ChartOptions<"line">>(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isLight ? "#0f172a" : "#18181c",
+          titleColor: "#f8fafc",
+          bodyColor: "#e2e8f0",
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: (ctx) => formatCurrency(Number(ctx.parsed.y ?? 0)),
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            color: isLight ? "#64748b" : "#a1a1aa",
+            font: { size: 11 },
+            maxRotation: 0,
+            autoSkip: true,
+          },
+        },
+        y: {
+          border: { display: false },
+          grid: {
+            color: isLight
+              ? "rgba(15, 23, 42, 0.08)"
+              : "rgba(255, 255, 255, 0.07)",
+          },
+          ticks: {
+            color: isLight ? "#64748b" : "#a1a1aa",
+            font: { size: 11 },
+            callback: (val) => formatCurrency(Number(val)),
+          },
+        },
+      },
+    }),
+    [isLight, formatCurrency]
+  );
+
+  const barChartOptions = useMemo<ChartOptions<"bar">>(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isLight ? "#0f172a" : "#18181c",
+          titleColor: "#f8fafc",
+          bodyColor: "#e2e8f0",
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: (ctx) =>
+              `${ctx.dataset.label ?? ""}: ${formatCurrency(Number(ctx.parsed.y ?? 0))}`,
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            color: isLight ? "#64748b" : "#a1a1aa",
+            font: { size: 11 },
+          },
+        },
+        y: {
+          border: { display: false },
+          grid: {
+            color: isLight
+              ? "rgba(15, 23, 42, 0.08)"
+              : "rgba(255, 255, 255, 0.07)",
+          },
+          ticks: {
+            color: isLight ? "#64748b" : "#a1a1aa",
+            font: { size: 11 },
+            callback: (val) => formatCurrency(Number(val)),
+          },
+        },
+      },
+    }),
+    [isLight, formatCurrency]
   );
 
   const doughnutOptions = useMemo<ChartOptions<"doughnut">>(
@@ -433,26 +504,24 @@ const Dashboard = () => {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: isLight ? "#0f172a" : "#111114",
-          titleColor: "#d4d4d8",
-          bodyColor: "#f8fafc",
-          borderColor: "#27272a",
-          borderWidth: 1,
+          backgroundColor: isLight ? "#0f172a" : "#18181c",
+          titleColor: "#f8fafc",
+          bodyColor: "#e2e8f0",
+          padding: 10,
+          cornerRadius: 8,
           callbacks: {
-            label: (ctx) => {
-              const val = typeof ctx.parsed === "number" ? ctx.parsed : 0;
-              return ` ${formatCurrency(val)}`;
-            },
+            label: (ctx) => formatCurrency(Number(ctx.parsed ?? 0)),
           },
         },
       },
     }),
-    [formatCurrency, isLight]
+    [isLight, formatCurrency]
   );
 
   const handleAddExpense = (event: FormEvent) => {
     event.preventDefault();
     const numericAmount = Number(amountInput);
+
     const parsed = expenseSchema.safeParse({
       title,
       merchant,
@@ -502,218 +571,319 @@ const Dashboard = () => {
     WORKSPACE_SECTIONS[0];
 
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-6 pb-20 sm:px-8">
-      {/* Linear / Vercel Command Topbar */}
-      <div className="flex flex-col justify-between gap-4 border-b border-(--border-hairline) pb-5 lg:flex-row lg:items-center">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-(--text-muted)">
-            <span>auraspend</span>
-            <span>/</span>
-            <span className="text-(--text-secondary)">{user.alias}</span>
-            <span>/</span>
-            <span className="text-(--accent)">{activeMeta?.label}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-machina text-2xl font-normal tracking-tight text-(--text-primary) sm:text-3xl">
-              {activeMeta?.label}
-            </h1>
-            <Badge variant="outline">
-              {CURRENCY_META[preferences.currency].label}
-            </Badge>
-            {watchAlertCount > 0 && (
-              <Badge variant="destructive">
-                {watchAlertCount} Cap Alert{watchAlertCount > 1 ? "s" : ""}
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {preferences.showLiveSimulator && (
-            <Button
-              type="button"
-              variant={liveFeedEnabled ? "default" : "outline"}
-              size="sm"
-              onClick={() => setLiveFeedEnabled((prev) => !prev)}
-            >
-              <Activity className="h-3.5 w-3.5" />
-              <span>{liveFeedEnabled ? "Live Feed On" : "Simulate Live"}</span>
-            </Button>
-          )}
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleExportCsv}
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Export CSV</span>
-          </Button>
-
-          <Dialog open={isQuickAddOpen} onOpenChange={setQuickAddOpen}>
-            <DialogTrigger asChild>
-              <Button id="quick-add" type="button" size="sm">
-                <Plus className="h-3.5 w-3.5" />
-                <span>Record Expense</span>
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Record an Expense</DialogTitle>
-                <DialogDescription>
-                  Updates your live cashflow analytics and category ceilings immediately.
-                </DialogDescription>
-              </DialogHeader>
-
-              <form
-                onSubmit={handleAddExpense}
-                noValidate
-                className="mt-4 space-y-4"
-              >
-                <div className="space-y-1.5">
-                  <Label htmlFor="dash-title">Title</Label>
-                  <Input
-                    id="dash-title"
-                    placeholder="e.g. Executive lounge or Fiber bill"
-                    value={title}
-                    onChange={(e) => {
-                      setTitle(e.target.value);
-                      if (formError) setFormError(null);
-                    }}
-                  />
+    <section className="mx-auto max-w-[1440px] px-4 pt-5 pb-20 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        {/* Left Persistent Admin Sidebar */}
+        <aside className="w-full shrink-0 lg:sticky lg:top-22 lg:w-64">
+          <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-4 shadow-xs">
+            {/* Confidential Vault Profile Strip */}
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) px-3.5 py-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--accent)/12 text-(--accent)">
+                  <Shield className="h-4 w-4" />
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="dash-merchant">Merchant (optional)</Label>
-                  <Input
-                    id="dash-merchant"
-                    placeholder="e.g. Taj, AWS, Uber"
-                    value={merchant}
-                    onChange={(e) => setMerchant(e.target.value)}
-                  />
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label>Category</Label>
-                    <Select
-                      value={category}
-                      onValueChange={(val) =>
-                        setCategory(val as ExpenseCategory)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {EXPENSE_CATEGORIES.map((opt) => (
-                          <SelectItem key={opt} value={opt}>
-                            {opt}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="dash-amount">
-                      Amount ({currencySymbol})
-                    </Label>
-                    <Input
-                      id="dash-amount"
-                      type="number"
-                      min={1}
-                      placeholder="1250"
-                      className="font-mono"
-                      value={amountInput}
-                      onChange={(e) => {
-                        setAmountInput(e.target.value);
-                        if (formError) setFormError(null);
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {formError && (
-                  <p
-                    role="alert"
-                    className="rounded-lg border border-(--danger)/30 bg-(--danger-soft) px-3 py-2 text-xs text-(--danger)"
-                  >
-                    {formError}
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-(--text-primary)">
+                    Vault {user.alias}
                   </p>
-                )}
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setQuickAddOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit">Add to Ledger</Button>
+                  <p className="truncate font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
+                    Encrypted Admin
+                  </p>
                 </div>
-              </form>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
+              </div>
+              <Badge variant="outline" className="shrink-0 font-mono text-[10px]">
+                {preferences.currency}
+              </Badge>
+            </div>
 
-      {/* Linear Two-Pane Workspace Grid */}
-      <div className="mt-6 grid gap-8 lg:grid-cols-12">
-        {/* Left Navigation Rail */}
-        <aside
-          aria-label="Dashboard sections"
-          className="lg:col-span-3 xl:col-span-2"
-        >
-          <nav className="flex flex-row gap-1.5 overflow-x-auto pb-2 lg:sticky lg:top-24 lg:flex-col lg:pb-0">
-            {WORKSPACE_SECTIONS.map((sec) => {
-              const Icon = sec.icon;
-              const isActive = activeSection === sec.id;
-              return (
+            {/* Navigation Menu */}
+            <nav
+              aria-label="Dashboard sections"
+              className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1"
+            >
+              {WORKSPACE_SECTIONS.map((sec) => {
+                const Icon = sec.icon;
+                const isActive = activeSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => setActiveSection(sec.id)}
+                    className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition-colors ${
+                      isActive
+                        ? "border border-(--accent)/25 bg-(--accent)/12 text-(--accent)"
+                        : "border border-transparent text-(--text-secondary) hover:bg-(--bg-canvas) hover:text-(--text-primary)"
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{sec.label}</span>
+                    </span>
+                    {sec.id === "ceilings" && watchAlertCount > 0 && (
+                      <span className="rounded-full bg-(--danger-soft) px-1.5 py-0.5 font-mono text-[10px] font-semibold text-(--danger)">
+                        {watchAlertCount}
+                      </span>
+                    )}
+                    {sec.id === "ledger" && (
+                      <span className="rounded-full border border-(--border-hairline) px-1.5 py-0.5 font-mono text-[10px] text-(--text-muted)">
+                        {expenses.length}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Sidebar Runway & Live Simulator Widget */}
+            <div className="mt-4 hidden space-y-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-3.5 lg:block">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-mono uppercase tracking-wider text-(--text-muted)">
+                  Cycle Runway
+                </span>
+                <span className="font-mono font-semibold text-(--accent)">
+                  {usedPercent}%
+                </span>
+              </div>
+              <Progress
+                value={usedPercent}
+                indicatorClassName={
+                  usedPercent >= 95 ? "bg-(--danger)" : undefined
+                }
+              />
+              <p className="font-mono text-[11px] tabular-nums text-(--text-secondary)">
+                {formatCurrency(remainingBudget)} remaining
+              </p>
+
+              {preferences.showLiveSimulator && (
                 <button
-                  key={sec.id}
                   type="button"
-                  onClick={() => setActiveSection(sec.id)}
-                  className={`flex shrink-0 items-center justify-between gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
-                    isActive
-                      ? "border-(--border-strong) bg-(--bg-subtle) text-(--text-primary)"
-                      : "border-transparent text-(--text-secondary) hover:bg-(--bg-elevated) hover:text-(--text-primary)"
+                  onClick={() => setLiveFeedEnabled((prev) => !prev)}
+                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-[11px] font-medium transition-colors ${
+                    liveFeedEnabled
+                      ? "border-(--accent)/30 bg-(--accent)/12 text-(--accent)"
+                      : "border-(--border-hairline) bg-(--bg-card) text-(--text-secondary) hover:text-(--text-primary)"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon
-                      className={`h-3.5 w-3.5 ${
-                        isActive ? "text-(--accent)" : "text-(--text-muted)"
-                      }`}
-                    />
-                    <span>{sec.label}</span>
+                  <span className="flex items-center gap-2">
+                    <Activity className="h-3.5 w-3.5" />
+                    {liveFeedEnabled ? "Live Feed Active" : "Simulate Live"}
                   </span>
-                  {sec.id === "ceilings" && watchAlertCount > 0 && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-(--danger)" />
-                  )}
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      liveFeedEnabled
+                        ? "animate-pulse bg-(--accent)"
+                        : "bg-(--text-muted)/40"
+                    }`}
+                  />
                 </button>
-              );
-            })}
-          </nav>
-
-          {/* Compact Linear Summary Card inside Sidebar */}
-          <div className="mt-5 hidden rounded-xl border border-(--border-hairline) bg-(--bg-card) p-4 lg:block">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
-              Reserve Pulse
-            </p>
-            <p className="mt-1.5 font-mono text-base font-medium tabular-nums text-(--text-primary)">
-              {formatCurrency(remainingBudget)}
-            </p>
-            <p className="mt-1 text-[11px] text-(--text-secondary)">
-              {usedPercent}% of monthly ceiling allocated
-            </p>
+              )}
+            </div>
           </div>
         </aside>
 
-        {/* Main Workspace Canvas */}
-        <div className="min-w-0 lg:col-span-9 xl:col-span-10">
+        {/* Right Main Admin Content Column */}
+        <div className="min-w-0 flex-1 space-y-6">
+          {/* Top White Admin Utility Header */}
+          <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) px-5 py-4 shadow-xs">
+            <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-machina text-xl font-normal tracking-tight text-(--text-primary) sm:text-2xl">
+                    {activeMeta?.label}
+                  </h1>
+                  <Badge variant="outline">
+                    {CURRENCY_META[preferences.currency].label}
+                  </Badge>
+                  {watchAlertCount > 0 && (
+                    <Badge variant="destructive">
+                      {watchAlertCount} Cap Alert
+                      {watchAlertCount > 1 ? "s" : ""}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-(--text-secondary)">
+                  {activeMeta?.subtitle}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Inline Quick Search */}
+                <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--text-muted)" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search ledger..."
+                    className="h-9 pr-7 pl-8 text-xs"
+                    aria-label="Search dashboard transactions"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="absolute top-1/2 right-2 -translate-y-1/2 text-(--text-muted) hover:text-(--text-primary)"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {preferences.showLiveSimulator && (
+                  <Button
+                    type="button"
+                    variant={liveFeedEnabled ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setLiveFeedEnabled((prev) => !prev)}
+                    className="lg:hidden"
+                  >
+                    <Activity className="h-3.5 w-3.5" />
+                    <span>{liveFeedEnabled ? "Live On" : "Simulate"}</span>
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleColorMode}
+                  aria-label={
+                    isLight ? "Switch to dark mode" : "Switch to light mode"
+                  }
+                >
+                  {isLight ? (
+                    <Moon className="h-3.5 w-3.5" />
+                  ) : (
+                    <Sun className="h-3.5 w-3.5" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {isLight ? "Dark" : "Light"}
+                  </span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportCsv}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Export CSV</span>
+                </Button>
+
+                <Dialog open={isQuickAddOpen} onOpenChange={setQuickAddOpen}>
+                  <DialogTrigger asChild>
+                    <Button id="quick-add" type="button" size="sm">
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Record Expense</span>
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Record an Expense</DialogTitle>
+                      <DialogDescription>
+                        Updates your live cashflow analytics and category ceilings immediately.
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    <form
+                      onSubmit={handleAddExpense}
+                      noValidate
+                      className="mt-4 space-y-4"
+                    >
+                      <div className="space-y-1.5">
+                        <Label htmlFor="dash-title">Title</Label>
+                        <Input
+                          id="dash-title"
+                          placeholder="e.g. Executive lounge or Fiber bill"
+                          value={title}
+                          onChange={(e) => {
+                            setTitle(e.target.value);
+                            if (formError) setFormError(null);
+                          }}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label htmlFor="dash-merchant">
+                          Merchant (optional)
+                        </Label>
+                        <Input
+                          id="dash-merchant"
+                          placeholder="e.g. Taj, AWS, Uber"
+                          value={merchant}
+                          onChange={(e) => setMerchant(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label>Category</Label>
+                          <Select
+                            value={category}
+                            onValueChange={(val) =>
+                              setCategory(val as ExpenseCategory)
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {EXPENSE_CATEGORIES.map((opt) => (
+                                <SelectItem key={opt} value={opt}>
+                                  {opt}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label htmlFor="dash-amount">
+                            Amount ({currencySymbol})
+                          </Label>
+                          <Input
+                            id="dash-amount"
+                            type="number"
+                            min={1}
+                            placeholder="1250"
+                            className="font-mono"
+                            value={amountInput}
+                            onChange={(e) => {
+                              setAmountInput(e.target.value);
+                              if (formError) setFormError(null);
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      {formError && (
+                        <p
+                          role="alert"
+                          className="rounded-lg border border-(--danger)/30 bg-(--danger-soft) px-3 py-2 text-xs text-(--danger)"
+                        >
+                          {formError}
+                        </p>
+                      )}
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setQuickAddOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button type="submit">Add to Ledger</Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
+          </div>
+
+          {/* Active Workspace Route Content */}
           {activeSection === "overview" && (
             <OverviewSection
               preferences={preferences}
@@ -723,14 +893,23 @@ const Dashboard = () => {
               usedPercent={usedPercent}
               dailyAverage={dailyAverage}
               projectedCycleSpend={projectedCycleSpend}
+              watchAlertCount={watchAlertCount}
               expenses={expenses}
+              recentExpenses={recentExpenses}
               categorySummaries={categorySummaries}
+              topMerchants={topMerchants}
+              doughnutColors={doughnutColors}
               chartView={chartView}
               onChartViewChange={setChartView}
               lineChartData={lineChartData}
               lineChartOptions={lineChartOptions}
+              barChartData={barChartData}
+              barChartOptions={barChartOptions}
+              doughnutData={doughnutData}
+              doughnutOptions={doughnutOptions}
               formatCurrency={formatCurrency}
               onNavigateSection={setActiveSection}
+              onRemoveExpense={removeExpense}
             />
           )}
 
@@ -745,7 +924,7 @@ const Dashboard = () => {
               doughnutData={doughnutData}
               doughnutOptions={doughnutOptions}
               categorySummaries={categorySummaries}
-              doughnutColors={isLight ? DOUGHNUT_COLORS_LIGHT : DOUGHNUT_COLORS_DARK}
+              doughnutColors={doughnutColors}
               dailyAverage={dailyAverage}
               projectedCycleSpend={projectedCycleSpend}
               monthlyBudget={monthlyBudget}

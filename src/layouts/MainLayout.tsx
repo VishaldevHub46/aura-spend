@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, MotionConfig } from "motion/react";
 import { Header } from "../components/Header";
-import { LandingPointerLayer } from "../components/LandingPointerLayer";
+import { ThreeBackgroundLayer } from "../components/ThreeBackgroundLayer";
 import { AuraPreloader } from "../components/PageLoader";
 import { ScrollProgressBar } from "../components/ScrollProgressBar";
 import { SheryiansFooter } from "../components/SheryiansFooter";
@@ -115,8 +115,8 @@ const MainLayout = () => {
             )}
           </AnimatePresence>
 
-          {/* Architectural Swiss / International Grid + Live Mouse-Hover Coordinate Layer */}
-          <LandingPointerLayer />
+          {/* WebGL + Three.js 3D Architectural Geometric Background */}
+          <ThreeBackgroundLayer colorMode={colorMode} />
 
           <Header
             isAuthenticated={isAuthenticated}

@@ -1,18 +1,20 @@
-import {
-  Bar,
-  Doughnut,
-  Line,
-} from "react-chartjs-2";
+import { Bar, Doughnut, Line } from "react-chartjs-2";
 import type { ChartData, ChartOptions } from "chart.js";
 import {
   AlertTriangle,
   ArrowDownRight,
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Download,
+  Receipt,
   RotateCcw,
   Search,
+  ShieldCheck,
+  SlidersHorizontal,
   Trash2,
+  TrendingUp,
+  Wallet,
 } from "lucide-react";
 import {
   CURRENCY_META,
@@ -21,6 +23,7 @@ import {
   type DashboardSectionId,
   type ExpenseCategory,
   type ExpenseEntry,
+  type LedgerDensity,
 } from "../../context/sessionStore";
 import { EXPENSE_CATEGORIES } from "../../lib/validation";
 import { Badge } from "../ui/badge";
@@ -61,6 +64,13 @@ export interface CategorySummaryRow {
   status: "nominal" | "watch" | "exceeded";
 }
 
+export interface MerchantSummaryRow {
+  merchant: string;
+  count: number;
+  spent: number;
+  sharePct: number;
+}
+
 function getCategoryBadge(status: CategorySummaryRow["status"]) {
   if (status === "exceeded") {
     return (
@@ -89,19 +99,29 @@ interface OverviewSectionProps {
   usedPercent: number;
   dailyAverage: number;
   projectedCycleSpend: number;
+  watchAlertCount: number;
   expenses: ExpenseEntry[];
+  recentExpenses: ExpenseEntry[];
   categorySummaries: CategorySummaryRow[];
-  chartView: "cumulative" | "entries";
-  onChartViewChange: (v: "cumulative" | "entries") => void;
+  topMerchants: MerchantSummaryRow[];
+  doughnutColors: readonly string[];
+  chartView: "cumulative" | "entries" | "comparison";
+  onChartViewChange: (v: "cumulative" | "entries" | "comparison") => void;
   lineChartData: ChartData<"line">;
   lineChartOptions: ChartOptions<"line">;
+  barChartData: ChartData<"bar">;
+  barChartOptions: ChartOptions<"bar">;
+  doughnutData: ChartData<"doughnut">;
+  doughnutOptions: ChartOptions<"doughnut">;
   formatCurrency: (val: number) => string;
   onNavigateSection: (section: DashboardSectionId) => void;
+  onRemoveExpense: (id: string) => void;
 }
 
 /**
- * Linear / Vercel minimalist Overview combining configurable KPI cards,
- * live velocity telemetry, category pace monitors, and latest transactions.
+ * White-surface SaaS Admin Overview view adapted to AuraSpend ledger metrics:
+ * 4 KPI cards, primary cashflow curve/comparison + category allocation mix,
+ * recent transactions data table, and top merchant breakdown.
  */
 export function OverviewSection({
   preferences,
@@ -111,116 +131,207 @@ export function OverviewSection({
   usedPercent,
   dailyAverage,
   projectedCycleSpend,
+  watchAlertCount,
   expenses,
+  recentExpenses,
   categorySummaries,
+  topMerchants,
+  doughnutColors,
   chartView,
   onChartViewChange,
   lineChartData,
   lineChartOptions,
+  barChartData,
+  barChartOptions,
+  doughnutData,
+  doughnutOptions,
   formatCurrency,
   onNavigateSection,
+  onRemoveExpense,
 }: OverviewSectionProps) {
+  const showChartsRow =
+    preferences.showVelocityChart || preferences.showCategoryPanel;
+  const reserveHealthy = remainingBudget >= 0;
+
   return (
     <div className="space-y-6">
+      {/* Row 1: 4 Admin KPI Cards */}
       {preferences.showForecastCards && (
-        <div className="grid gap-px overflow-hidden rounded-xl border border-(--border-hairline) bg-(--border-hairline) sm:grid-cols-2 xl:grid-cols-4">
-          <div className="bg-(--bg-card) p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
-                Safe-to-Spend
-              </span>
-              <Badge variant={remainingBudget >= 0 ? "default" : "destructive"}>
-                {100 - usedPercent}% left
-              </Badge>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-(--text-secondary)">
+                  Total Outflow
+                </p>
+                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                  {formatCurrency(totalSpent)}
+                </p>
+              </div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--border-hairline) bg-(--accent)/10 text-(--accent)">
+                <Wallet className="h-4.5 w-4.5" />
+              </div>
             </div>
-            <p className="mt-3 font-manrope text-3xl font-light tracking-tight tabular-nums text-(--text-primary)">
-              {formatCurrency(remainingBudget)}
-            </p>
-            <p className="mt-2 font-mono text-[11px] text-(--text-secondary)">
-              Out of {formatCurrency(monthlyBudget)} ceiling
-            </p>
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+              <span className="inline-flex items-center gap-1 font-mono font-medium text-(--accent)">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+                {usedPercent}% used
+              </span>
+              <span className="truncate text-(--text-muted)">
+                of {formatCurrency(monthlyBudget)} limit
+              </span>
+            </div>
           </div>
 
-          <div className="bg-(--bg-card) p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
-                Total Outflow
-              </span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-(--text-muted)" />
+          <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-(--text-secondary)">
+                  Safe-to-Spend
+                </p>
+                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                  {formatCurrency(remainingBudget)}
+                </p>
+              </div>
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--border-hairline) ${
+                  reserveHealthy
+                    ? "bg-(--accent)/10 text-(--accent)"
+                    : "bg-(--danger-soft) text-(--danger)"
+                }`}
+              >
+                <ShieldCheck className="h-4.5 w-4.5" />
+              </div>
             </div>
-            <p className="mt-3 font-manrope text-3xl font-light tracking-tight tabular-nums text-(--text-primary)">
-              {formatCurrency(totalSpent)}
-            </p>
-            <p className="mt-2 font-mono text-[11px] text-(--text-secondary)">
-              {expenses.length} ledger records this cycle
-            </p>
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+              <span
+                className={`inline-flex items-center gap-1 font-mono font-medium ${
+                  reserveHealthy ? "text-(--accent)" : "text-(--danger)"
+                }`}
+              >
+                {reserveHealthy ? (
+                  <ArrowDownRight className="h-3.5 w-3.5" />
+                ) : (
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                )}
+                {reserveHealthy ? "Protected" : "Over Cap"}
+              </span>
+              <span className="truncate text-(--text-muted)">
+                {Math.max(0, 100 - usedPercent)}% cycle runway
+              </span>
+            </div>
           </div>
 
-          <div className="bg-(--bg-card) p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
-                Daily Burn Rate
-              </span>
-              <ArrowDownRight className="h-3.5 w-3.5 text-(--accent)" />
+          <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-(--text-secondary)">
+                  Daily Burn Rate
+                </p>
+                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                  {formatCurrency(dailyAverage)}
+                </p>
+              </div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--border-hairline) bg-(--bg-canvas) text-(--text-primary)">
+                <TrendingUp className="h-4.5 w-4.5" />
+              </div>
             </div>
-            <p className="mt-3 font-manrope text-3xl font-light tracking-tight tabular-nums text-(--accent)">
-              {formatCurrency(dailyAverage)}
-            </p>
-            <p className="mt-2 font-mono text-[11px] text-(--text-secondary)">
-              30d run-rate · {formatCurrency(projectedCycleSpend)}
-            </p>
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+              <span className="font-mono font-medium text-(--text-secondary)">
+                30d pace
+              </span>
+              <span className="truncate font-mono tabular-nums text-(--text-muted)">
+                {formatCurrency(projectedCycleSpend)} proj.
+              </span>
+            </div>
           </div>
 
-          <div className="bg-(--bg-card) p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
-                Ceiling Usage
-              </span>
-              <span className="font-mono text-[11px] text-(--accent)">
-                {usedPercent}%
-              </span>
+          <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-(--text-secondary)">
+                  Recorded Entries
+                </p>
+                <p className="mt-2 font-manrope text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                  {expenses.length}
+                </p>
+              </div>
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--border-hairline) ${
+                  watchAlertCount > 0
+                    ? "bg-(--danger-soft) text-(--danger)"
+                    : "bg-(--bg-canvas) text-(--text-primary)"
+                }`}
+              >
+                <Receipt className="h-4.5 w-4.5" />
+              </div>
             </div>
-            <p className="mt-3 font-manrope text-3xl font-light tracking-tight tabular-nums text-(--text-primary)">
-              {usedPercent}%{" "}
-              <span className="text-sm font-normal text-(--text-muted)">
-                / {preferences.alertThresholdPct}% alert
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-hairline) pt-3 text-xs">
+              <span
+                className={`font-mono font-medium ${
+                  watchAlertCount > 0
+                    ? "text-(--danger)"
+                    : "text-(--text-secondary)"
+                }`}
+              >
+                {watchAlertCount > 0
+                  ? `${watchAlertCount} Cap Alert${watchAlertCount > 1 ? "s" : ""}`
+                  : "Ceilings Healthy"}
               </span>
-            </p>
-            <Progress value={usedPercent} className="mt-3" />
+              <button
+                type="button"
+                onClick={() => onNavigateSection("ceilings")}
+                className="font-mono text-(--accent) hover:underline"
+              >
+                Review
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {(preferences.showVelocityChart || preferences.showCategoryPanel) && (
-        <div className="grid gap-6 lg:grid-cols-12">
+      {/* Row 2: Main Cashflow Analytics + Category Allocation Mix */}
+      {showChartsRow && (
+        <div className="grid gap-6 xl:grid-cols-12">
           {preferences.showVelocityChart && (
             <Card
-              className={
-                preferences.showCategoryPanel ? "lg:col-span-7" : "lg:col-span-12"
-              }
+              className={`rounded-2xl shadow-xs ${
+                preferences.showCategoryPanel
+                  ? "xl:col-span-8"
+                  : "xl:col-span-12"
+              }`}
             >
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
                 <div>
-                  <CardTitle className="text-base">Cashflow Velocity</CardTitle>
+                  <CardTitle className="text-base font-medium">
+                    Cashflow Overview
+                  </CardTitle>
                   <CardDescription>
-                    Updated immediately as entries are added or trimmed
+                    Live ledger curve and spend-vs-cap telemetry
                   </CardDescription>
                 </div>
                 <Tabs
                   value={chartView}
                   onValueChange={(v) =>
-                    onChartViewChange(v as "cumulative" | "entries")
+                    onChartViewChange(
+                      v as "cumulative" | "entries" | "comparison"
+                    )
                   }
                 >
                   <TabsList className="h-8">
                     <TabsTrigger value="cumulative">Cumulative</TabsTrigger>
                     <TabsTrigger value="entries">Per Entry</TabsTrigger>
+                    <TabsTrigger value="comparison">Caps vs Spend</TabsTrigger>
                   </TabsList>
                 </Tabs>
               </CardHeader>
               <CardContent className="pt-5">
-                <div className="h-60 w-full">
-                  <Line data={lineChartData} options={lineChartOptions} />
+                <div className="h-72 w-full">
+                  {chartView === "comparison" ? (
+                    <Bar data={barChartData} options={barChartOptions} />
+                  ) : (
+                    <Line data={lineChartData} options={lineChartOptions} />
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -228,15 +339,19 @@ export function OverviewSection({
 
           {preferences.showCategoryPanel && (
             <Card
-              className={
-                preferences.showVelocityChart ? "lg:col-span-5" : "lg:col-span-12"
-              }
+              className={`flex flex-col rounded-2xl shadow-xs ${
+                preferences.showVelocityChart
+                  ? "xl:col-span-4"
+                  : "xl:col-span-12"
+              }`}
             >
-              <CardHeader className="flex flex-row items-center justify-between border-b border-(--border-hairline) pb-4">
+              <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
                 <div>
-                  <CardTitle className="text-base">Category Pace</CardTitle>
+                  <CardTitle className="text-base font-medium">
+                    Category Allocation
+                  </CardTitle>
                   <CardDescription>
-                    Threshold alert at {preferences.alertThresholdPct}% utilization
+                    Threshold alert at {preferences.alertThresholdPct}%
                   </CardDescription>
                 </div>
                 <Button
@@ -245,100 +360,220 @@ export function OverviewSection({
                   size="sm"
                   onClick={() => onNavigateSection("ceilings")}
                 >
-                  Tune caps
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>Caps</span>
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-4 pt-5">
-                {categorySummaries.map((item) => (
-                  <div key={item.category} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-(--text-primary)">
-                        {item.category}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono tabular-nums text-(--text-secondary)">
-                          {formatCurrency(item.spent)} /{" "}
-                          {formatCurrency(item.cap)}
-                        </span>
-                        <span className="font-mono text-[10.5px] text-(--accent)">
-                          {item.utilizationPct}%
+              <CardContent className="flex flex-1 flex-col justify-between gap-5 pt-5">
+                <div className="relative mx-auto h-40 w-40">
+                  <Doughnut data={doughnutData} options={doughnutOptions} />
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-manrope text-xl font-semibold tabular-nums text-(--text-primary)">
+                      {usedPercent}%
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
+                      Allocated
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {categorySummaries.map((row, idx) => (
+                    <div key={row.category} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor:
+                                doughnutColors[idx % doughnutColors.length],
+                            }}
+                          />
+                          <span className="truncate font-medium text-(--text-primary)">
+                            {row.category}
+                          </span>
+                        </div>
+                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-(--text-secondary)">
+                          {formatCurrency(row.spent)}
                         </span>
                       </div>
+                      <Progress
+                        value={row.utilizationPct}
+                        indicatorClassName={
+                          row.status === "exceeded" ? "bg-(--danger)" : undefined
+                        }
+                      />
                     </div>
-                    <Progress
-                      value={item.utilizationPct}
-                      indicatorClassName={
-                        item.status === "exceeded" ? "bg-(--danger)" : undefined
-                      }
-                    />
-                  </div>
-                ))}
+                  ))}
+                </div>
               </CardContent>
             </Card>
           )}
         </div>
       )}
 
-      {/* Recent Ledger Preview */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between border-b border-(--border-hairline) pb-4">
-          <div>
-            <CardTitle className="text-base">Recent Activity</CardTitle>
-            <CardDescription>
-              Showing latest {Math.min(5, expenses.length)} recorded outflows
-            </CardDescription>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigateSection("ledger")}
-          >
-            Open full ledger
-          </Button>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Entry</TableHead>
-                <TableHead>Merchant</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Recorded</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {expenses.slice(0, 5).map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium text-(--text-primary)">
-                    {item.title}
-                  </TableCell>
-                  <TableCell className="text-(--text-secondary)">
-                    {item.merchant}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{item.category}</Badge>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-(--text-muted)">
-                    {item.dateLabel}
-                  </TableCell>
-                  <TableCell className="text-right font-mono font-medium tabular-nums text-(--text-primary)">
-                    {formatCurrency(item.amount)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      {/* Row 3: Recent Transactions Data Table + Top Merchants Breakdown */}
+      <div className="grid gap-6 xl:grid-cols-12">
+        <Card className="rounded-2xl shadow-xs xl:col-span-7">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
+            <div>
+              <CardTitle className="text-base font-medium">
+                Recent Transactions
+              </CardTitle>
+              <CardDescription>
+                Latest entries synced with your active filter
+              </CardDescription>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigateSection("ledger")}
+            >
+              <span>Full Ledger</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </CardHeader>
+
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Entry & Merchant</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="w-10 text-right">
+                      <span className="sr-only">Delete</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {recentExpenses.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={4}
+                        className="py-10 text-center text-xs text-(--text-muted)"
+                      >
+                        No transactions match your current filter.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    recentExpenses.map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell>
+                          <div className="font-medium text-(--text-primary)">
+                            {entry.title}
+                          </div>
+                          <div className="font-mono text-[11px] text-(--text-muted)">
+                            {entry.merchant} · {entry.dateLabel}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-[11px]">
+                            {entry.category}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-medium tabular-nums text-(--text-primary)">
+                          {formatCurrency(entry.amount)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <button
+                            type="button"
+                            onClick={() => onRemoveExpense(entry.id)}
+                            aria-label={`Remove ${entry.title}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--text-muted) transition-colors hover:bg-(--danger-soft) hover:text-(--danger)"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col rounded-2xl shadow-xs xl:col-span-5">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
+            <div>
+              <CardTitle className="text-base font-medium">
+                Top Merchants
+              </CardTitle>
+              <CardDescription>
+                Highest cumulative outflow by payee
+              </CardDescription>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onNavigateSection("preferences")}
+            >
+              <span>Preferences</span>
+            </Button>
+          </CardHeader>
+
+          <CardContent className="flex flex-1 flex-col justify-between gap-5 pt-5">
+            {topMerchants.length === 0 ? (
+              <p className="py-6 text-center text-xs text-(--text-muted)">
+                Record expenses to populate top merchant velocity.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {topMerchants.map((item) => (
+                  <div key={item.merchant} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-(--text-primary)">
+                          {item.merchant}
+                        </p>
+                        <p className="font-mono text-[10.5px] text-(--text-muted)">
+                          {item.count} {item.count === 1 ? "charge" : "charges"} ·{" "}
+                          {item.sharePct}% share
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-(--text-primary)">
+                        {formatCurrency(item.spent)}
+                      </span>
+                    </div>
+                    <Progress value={item.sharePct} />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-4">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-mono uppercase tracking-wider text-(--text-muted)">
+                  Active Governance
+                </span>
+                <Badge variant="outline">{preferences.currency}</Badge>
+              </div>
+              <p className="mt-2 text-xs text-(--text-secondary)">
+                Monthly ceiling set to{" "}
+                <span className="font-mono font-medium text-(--text-primary)">
+                  {formatCurrency(monthlyBudget)}
+                </span>{" "}
+                with warnings at{" "}
+                <span className="font-mono font-medium text-(--accent)">
+                  {preferences.alertThresholdPct}%
+                </span>
+                .
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
 
 interface TelemetrySectionProps {
-  chartView: "cumulative" | "entries";
-  onChartViewChange: (v: "cumulative" | "entries") => void;
+  chartView: "cumulative" | "entries" | "comparison";
+  onChartViewChange: (v: "cumulative" | "entries" | "comparison") => void;
   lineChartData: ChartData<"line">;
   lineChartOptions: ChartOptions<"line">;
   barChartData: ChartData<"bar">;
@@ -355,7 +590,7 @@ interface TelemetrySectionProps {
 }
 
 /**
- * Dedicated multi-chart telemetry view for velocity curves, bar comparisons, and cycle projections.
+ * Dedicated multi-chart analytics view for burn velocity curves, bar comparisons, and cycle projections.
  */
 export function TelemetrySection({
   chartView,
@@ -387,56 +622,58 @@ export function TelemetrySection({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-px overflow-hidden rounded-xl border border-(--border-hairline) bg-(--border-hairline) sm:grid-cols-3">
-        <div className="bg-(--bg-card) p-5">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs">
+          <p className="text-xs font-medium text-(--text-secondary)">
             Average Ticket Size
           </p>
-          <p className="mt-2 font-manrope text-3xl font-light tabular-nums text-(--text-primary)">
+          <p className="mt-2 font-manrope text-3xl font-semibold tabular-nums text-(--text-primary)">
             {formatCurrency(averageTicket)}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-(--text-secondary)">
-            Mean across {expenses.length} entries
+          <p className="mt-2 font-mono text-[11px] text-(--text-muted)">
+            Mean across {expenses.length} recorded entries
           </p>
         </div>
 
-        <div className="bg-(--bg-card) p-5">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
+        <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs">
+          <p className="text-xs font-medium text-(--text-secondary)">
             Highest Spend Bucket
           </p>
-          <p className="mt-2 truncate font-manrope text-2xl font-light text-(--text-primary)">
+          <p className="mt-2 truncate font-manrope text-2xl font-semibold text-(--text-primary)">
             {topCategory?.category ?? "None"}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-(--accent)">
+          <p className="mt-2 font-mono text-[11px] text-(--accent)">
             {topCategory ? formatCurrency(topCategory.spent) : formatCurrency(0)}{" "}
             ({topCategory?.utilizationPct ?? 0}% of cap)
           </p>
         </div>
 
-        <div className="bg-(--bg-card) p-5">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-(--text-muted)">
+        <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs">
+          <p className="text-xs font-medium text-(--text-secondary)">
             Projected Cycle Margin
           </p>
-          <p className="mt-2 font-manrope text-3xl font-light tabular-nums text-(--text-primary)">
+          <p className="mt-2 font-manrope text-3xl font-semibold tabular-nums text-(--text-primary)">
             {formatCurrency(variance)}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-(--text-secondary)">
+          <p className="mt-2 font-mono text-[11px] text-(--text-muted)">
             At {formatCurrency(dailyAverage)}/day run-rate
           </p>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
+        <Card className="rounded-2xl shadow-xs lg:col-span-7">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
             <div>
-              <CardTitle className="text-base">Burn Velocity Trajectory</CardTitle>
+              <CardTitle className="text-base font-medium">
+                Burn Velocity Trajectory
+              </CardTitle>
               <CardDescription>
                 Toggle cumulative trajectory vs individual charge magnitudes
               </CardDescription>
             </div>
             <Tabs
-              value={chartView}
+              value={chartView === "comparison" ? "cumulative" : chartView}
               onValueChange={(v) =>
                 onChartViewChange(v as "cumulative" | "entries")
               }
@@ -454,9 +691,11 @@ export function TelemetrySection({
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="rounded-2xl shadow-xs lg:col-span-5">
           <CardHeader className="border-b border-(--border-hairline) pb-4">
-            <CardTitle className="text-base">Allocation Share</CardTitle>
+            <CardTitle className="text-base font-medium">
+              Allocation Share
+            </CardTitle>
             <CardDescription>
               Proportional category mix across recorded outflow
             </CardDescription>
@@ -465,7 +704,7 @@ export function TelemetrySection({
             <div className="mx-auto h-40 w-40">
               <Doughnut data={doughnutData} options={doughnutOptions} />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {categorySummaries.map((row, idx) => (
                 <div
                   key={row.category}
@@ -493,9 +732,11 @@ export function TelemetrySection({
         </Card>
       </div>
 
-      <Card>
+      <Card className="rounded-2xl shadow-xs">
         <CardHeader className="border-b border-(--border-hairline) pb-4">
-          <CardTitle className="text-base">Spend vs Configured Cap</CardTitle>
+          <CardTitle className="text-base font-medium">
+            Spend vs Configured Cap
+          </CardTitle>
           <CardDescription>
             Direct visual comparison against your customized bucket ceilings
           </CardDescription>
@@ -528,7 +769,7 @@ export function CeilingsSection({
 }: CeilingsSectionProps) {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-(--border-hairline) bg-(--bg-card) p-6">
+      <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border-hairline) pb-5">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--accent)">
@@ -544,7 +785,7 @@ export function CeilingsSection({
           <Badge variant="outline">Auto-Saved to Vault</Badge>
         </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
           {categorySummaries.map((item) => {
             const remaining = item.cap - item.spent;
             return (
@@ -579,22 +820,21 @@ export function CeilingsSection({
                     <span className="uppercase tracking-wider text-(--text-muted)">
                       Monthly Cap
                     </span>
-                    <span className="text-(--accent)">
+                    <span className="font-medium text-(--accent)">
                       {formatCurrency(item.cap)}
                     </span>
                   </div>
                   <Slider
-                    min={4000}
-                    max={80000}
+                    min={2000}
+                    max={Math.max(150000, item.cap)}
                     step={1000}
                     value={[item.cap]}
                     onValueChange={(vals) => {
-                      const nextCap = vals[0];
-                      if (typeof nextCap === "number") {
-                        onUpdateCategoryCap(item.category, nextCap);
+                      if (typeof vals[0] === "number") {
+                        onUpdateCategoryCap(item.category, vals[0]);
                       }
                     }}
-                    aria-label={`${item.category} ceiling slider`}
+                    aria-label={`${item.category} monthly cap`}
                   />
                 </div>
               </div>
@@ -614,14 +854,14 @@ interface LedgerSectionProps {
   onSearchChange: (q: string) => void;
   categoryFilter: string;
   onCategoryFilterChange: (cat: string) => void;
-  density: DashboardPreferences["density"];
+  density: LedgerDensity;
   onExportCsv: () => void;
   onRemoveExpense: (id: string) => void;
   formatCurrency: (val: number) => string;
 }
 
 /**
- * Full Linear-minimalist searchable/filterable ledger honoring user row density preference.
+ * Searchable full-width admin transactions ledger table with CSV export and category filtering.
  */
 export function LedgerSection({
   filteredExpenses,
@@ -636,20 +876,18 @@ export function LedgerSection({
   onRemoveExpense,
   formatCurrency,
 }: LedgerSectionProps) {
-  const rowPadding = density === "compact" ? "py-2" : "py-3.5";
-  const filteredTotal = filteredExpenses.reduce(
-    (sum, item) => sum + item.amount,
-    0
-  );
+  const cellPad = density === "compact" ? "py-2" : "py-3.5";
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col justify-between gap-4 border-b border-(--border-hairline) pb-5 sm:flex-row sm:items-center">
+    <Card className="rounded-2xl shadow-xs">
+      <CardHeader className="flex flex-col gap-4 border-b border-(--border-hairline) pb-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <CardTitle className="text-base">Smart Transaction Ledger</CardTitle>
+          <CardTitle className="text-base font-medium">
+            Transactions & Audit Ledger
+          </CardTitle>
           <CardDescription>
-            {filteredExpenses.length} matching entries · Density:{" "}
-            <span className="font-mono uppercase">{density}</span>
+            Showing {filteredExpenses.length}{" "}
+            {filteredExpenses.length === 1 ? "entry" : "entries"} matching filters
           </CardDescription>
         </div>
 
@@ -667,17 +905,18 @@ export function LedgerSection({
             </TabsList>
           </Tabs>
 
-          <div className="relative w-44 sm:w-52">
+          <div className="relative min-w-44 flex-1 sm:flex-none">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--text-muted)" />
             <Input
-              placeholder="Search title or merchant…"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Filter merchant or title..."
               className="h-9 pl-8 text-xs"
+              aria-label="Filter transactions"
             />
           </div>
 
-          <div className="w-44">
+          <div className="w-48">
             <Select
               value={categoryFilter}
               onValueChange={onCategoryFilterChange}
@@ -696,86 +935,85 @@ export function LedgerSection({
             </Select>
           </div>
 
-          <Button type="button" variant="outline" size="sm" onClick={onExportCsv}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onExportCsv}
+          >
             <Download className="h-3.5 w-3.5" />
             <span>CSV</span>
           </Button>
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4">
-        {filteredExpenses.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-(--border-hairline) py-12 text-center">
-            <p className="text-sm text-(--text-secondary)">
-              No transactions match your active filter.
-            </p>
-          </div>
-        ) : (
-          <>
-            <Table>
-              <TableHeader>
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Description</TableHead>
+                <TableHead>Merchant</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="w-12 text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredExpenses.length === 0 ? (
                 <TableRow>
-                  <TableHead>Entry</TableHead>
-                  <TableHead>Merchant</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Recorded</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="w-12 text-right">Action</TableHead>
+                  <TableCell
+                    colSpan={6}
+                    className="py-12 text-center text-xs text-(--text-muted)"
+                  >
+                    No transactions match your search or category filter.
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredExpenses.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell
-                      className={`${rowPadding} font-medium text-(--text-primary)`}
-                    >
-                      {item.title}
+              ) : (
+                filteredExpenses.map((entry) => (
+                  <TableRow key={entry.id}>
+                    <TableCell className={cellPad}>
+                      <span className="font-medium text-(--text-primary)">
+                        {entry.title}
+                      </span>
+                    </TableCell>
+                    <TableCell className={`${cellPad} text-(--text-secondary)`}>
+                      {entry.merchant}
+                    </TableCell>
+                    <TableCell className={cellPad}>
+                      <Badge variant="outline" className="text-[11px]">
+                        {entry.category}
+                      </Badge>
                     </TableCell>
                     <TableCell
-                      className={`${rowPadding} text-(--text-secondary)`}
+                      className={`${cellPad} font-mono text-xs text-(--text-muted)`}
                     >
-                      {item.merchant}
-                    </TableCell>
-                    <TableCell className={rowPadding}>
-                      <Badge variant="secondary">{item.category}</Badge>
+                      {entry.dateLabel}
                     </TableCell>
                     <TableCell
-                      className={`${rowPadding} font-mono text-xs text-(--text-muted)`}
+                      className={`${cellPad} text-right font-mono font-medium tabular-nums text-(--text-primary)`}
                     >
-                      {item.dateLabel}
+                      {formatCurrency(entry.amount)}
                     </TableCell>
-                    <TableCell
-                      className={`${rowPadding} text-right font-mono font-medium tabular-nums text-(--text-primary)`}
-                    >
-                      {formatCurrency(item.amount)}
-                    </TableCell>
-                    <TableCell className={`${rowPadding} text-right`}>
-                      <Button
+                    <TableCell className={`${cellPad} text-right`}>
+                      <button
                         type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Delete ${item.title}`}
-                        onClick={() => onRemoveExpense(item.id)}
-                        className="text-(--text-muted) hover:bg-(--danger-soft) hover:text-(--danger)"
+                        onClick={() => onRemoveExpense(entry.id)}
+                        aria-label={`Remove ${entry.title}`}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--text-muted) transition-colors hover:bg-(--danger-soft) hover:text-(--danger)"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                      </button>
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-
-            <div className="mt-4 flex items-center justify-between border-t border-(--border-hairline) pt-4 font-mono text-xs">
-              <span className="uppercase tracking-wider text-(--text-muted)">
-                Filtered Subtotal
-              </span>
-              <span className="text-sm font-medium tabular-nums text-(--accent)">
-                {formatCurrency(filteredTotal)}
-              </span>
-            </div>
-          </>
-        )}
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   );
@@ -789,7 +1027,7 @@ interface PreferencesSectionProps {
 }
 
 /**
- * Linear / Vercel Minimalist User Preferences studio persisted automatically.
+ * User Preferences studio persisted automatically to the user's vault profile.
  */
 export function PreferencesSection({
   preferences,
@@ -799,7 +1037,7 @@ export function PreferencesSection({
 }: PreferencesSectionProps) {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-(--border-hairline) bg-(--bg-card)">
+      <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border-hairline) p-6">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--accent)">
@@ -824,7 +1062,6 @@ export function PreferencesSection({
         </div>
 
         <div className="divide-y divide-(--border-hairline)">
-          {/* Currency */}
           <div className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-medium text-(--text-primary)">
@@ -855,7 +1092,6 @@ export function PreferencesSection({
             </div>
           </div>
 
-          {/* Monthly Budget Ceiling */}
           <div className="space-y-3 p-6">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -884,7 +1120,6 @@ export function PreferencesSection({
             />
           </div>
 
-          {/* Alert Threshold */}
           <div className="space-y-3 p-6">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -913,7 +1148,6 @@ export function PreferencesSection({
             />
           </div>
 
-          {/* Default Dashboard View */}
           <div className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-medium text-(--text-primary)">
@@ -946,9 +1180,8 @@ export function PreferencesSection({
             </div>
           </div>
 
-          {/* Toggle Matrix */}
           <div className="grid gap-4 p-6 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-4">
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-4">
               <div>
                 <p className="text-xs font-medium text-(--text-primary)">
                   Compact Ledger Rows
@@ -967,7 +1200,7 @@ export function PreferencesSection({
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-4">
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-4">
               <div>
                 <p className="text-xs font-medium text-(--text-primary)">
                   Forecast KPI Strip
@@ -984,7 +1217,7 @@ export function PreferencesSection({
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-4">
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-4">
               <div>
                 <p className="text-xs font-medium text-(--text-primary)">
                   Cashflow Velocity Chart
@@ -1001,13 +1234,13 @@ export function PreferencesSection({
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-4">
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-4">
               <div>
                 <p className="text-xs font-medium text-(--text-primary)">
                   Category Pace Panel
                 </p>
                 <p className="text-[11px] text-(--text-muted)">
-                  Show utilization bars in Overview
+                  Show allocation chart in Overview
                 </p>
               </div>
               <Switch
@@ -1018,13 +1251,13 @@ export function PreferencesSection({
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-4 sm:col-span-2">
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--border-hairline) bg-(--bg-canvas) p-4 sm:col-span-2">
               <div>
                 <p className="text-xs font-medium text-(--text-primary)">
                   Live Stream Simulator Control
                 </p>
                 <p className="text-[11px] text-(--text-muted)">
-                  Display the Simulate Live feed trigger in the workspace toolbar
+                  Display the Simulate Live feed trigger in the workspace sidebar & toolbar
                 </p>
               </div>
               <Switch
