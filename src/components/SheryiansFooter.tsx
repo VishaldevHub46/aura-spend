@@ -42,20 +42,25 @@ export function SheryiansFooter() {
   const { colorMode } = useAppSession();
   const nameStageRef = useRef<HTMLDivElement>(null);
   const nameRevealRef = useRef<HTMLDivElement>(null);
+  const textBoxRef = useRef<HTMLDivElement>(null);
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
+  const textRawX = useMotionValue(0);
+  const textRawY = useMotionValue(0);
   const rawOpacity = useMotionValue(0);
 
   const springX = useSpring(rawX, { stiffness: 160, damping: 24 });
   const springY = useSpring(rawY, { stiffness: 160, damping: 24 });
+  const textSpringX = useSpring(textRawX, { stiffness: 160, damping: 24 });
+  const textSpringY = useSpring(textRawY, { stiffness: 160, damping: 24 });
   const spotlightOpacity = useSpring(rawOpacity, {
     stiffness: 110,
     damping: 22,
   });
 
-  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #faf6f1 0%, #fed7aa 32%, rgba(251, 146, 60, 0.56) 56%, transparent 82%)`;
-  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, #121214 0%, #b83c0c 38%, rgba(184, 60, 12, 0.34) 64%, transparent 84%)`;
+  const spotlightGradientDark = useMotionTemplate`radial-gradient(360px circle at ${textSpringX}px ${textSpringY}px, #faf6f1 0%, #fed7aa 32%, rgba(251, 146, 60, 0.56) 56%, transparent 82%)`;
+  const spotlightGradientLight = useMotionTemplate`radial-gradient(360px circle at ${textSpringX}px ${textSpringY}px, #121214 0%, #b43e12 38%, rgba(180, 62, 18, 0.36) 64%, transparent 84%)`;
 
   const stageHaloDark = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(251, 146, 60, 0.09) 0%, transparent 72%)`;
   const stageHaloLight = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, rgba(184, 60, 12, 0.045) 0%, transparent 72%)`;
@@ -192,9 +197,15 @@ export function SheryiansFooter() {
   }, []);
 
   const handleNameMove = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    rawX.set(event.clientX - rect.left);
-    rawY.set(event.clientY - rect.top);
+    const stageRect = event.currentTarget.getBoundingClientRect();
+    rawX.set(event.clientX - stageRect.left);
+    rawY.set(event.clientY - stageRect.top);
+    const textEl = textBoxRef.current;
+    if (textEl) {
+      const textRect = textEl.getBoundingClientRect();
+      textRawX.set(event.clientX - textRect.left);
+      textRawY.set(event.clientY - textRect.top);
+    }
     rawOpacity.set(1);
   };
 
@@ -379,7 +390,7 @@ export function SheryiansFooter() {
           </div>
 
           <div className="relative z-10 my-auto py-10 text-center [perspective:1200px] sm:py-16">
-            <div className="relative mx-auto w-full">
+            <div ref={textBoxRef} className="relative mx-auto w-full">
               <h2
                 aria-label="VISHAL HUB"
                 className="flex flex-row flex-nowrap items-center justify-center gap-x-[0.26em] whitespace-nowrap font-zen text-[clamp(1.75rem,8.8vw,8.75rem)] leading-none font-normal tracking-[-0.02em] text-(--text-primary)/22 uppercase select-none"
