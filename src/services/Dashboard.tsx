@@ -589,8 +589,8 @@ const Dashboard = () => {
                   <Shield className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate font-zen text-[13px] leading-tight font-normal tracking-[0.01em] text-(--text-primary)">
-                    AuraSpend
+                  <p className="truncate whitespace-nowrap font-zen text-[13px] leading-tight font-normal tracking-[0.01em] text-(--text-primary)">
+                    Aura Spend
                   </p>
                   <p className="truncate font-mono text-[10px] uppercase tracking-wider text-(--accent)">
                     Vault {user.alias}

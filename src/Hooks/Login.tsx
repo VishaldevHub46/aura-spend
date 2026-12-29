@@ -25,10 +25,10 @@ const Login = () => {
           <div className="min-w-0 space-y-7 lg:col-span-7">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-(--border-hairline) bg-(--bg-elevated) px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-(--text-secondary)">
               <span className="h-1.5 w-1.5 rounded-full bg-(--accent)" />
-              <span>AuraSpend · Private Ledger</span>
+              <span>Aura Spend · Private Ledger</span>
             </div>
 
-            <h1 className="font-editorial text-[40px] leading-11 font-semibold tracking-[-1px] text-(--text-primary) sm:text-[56px] sm:leading-15 lg:text-[68px] lg:leading-[1.03] lg:tracking-[-0.03em]">
+            <h1 className="font-editorial text-[32px] leading-[1.08] font-semibold tracking-[-0.025em] text-(--text-primary) sm:text-[54px] sm:leading-[1.04] lg:text-[66px] lg:leading-[1.02] lg:tracking-[-0.03em]">
               <SmoothKineticLine text="Command every" delay={0.05} />
               <br />
               <SmoothKineticLine

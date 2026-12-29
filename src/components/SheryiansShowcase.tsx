@@ -167,9 +167,9 @@ const CAROUSEL_SLIDES: readonly SpendBucketSlide[] = [
 const FAQ_ITEMS = [
   {
     id: "faq-safe-spend",
-    question: "How does AuraSpend calculate my Safe-to-Spend reserve?",
+    question: "How does Aura Spend calculate my Safe-to-Spend reserve?",
     answer:
-      "AuraSpend subtracts your recorded monthly expenses from your configured monthly ceiling and tracks category utilization across Housing, Dining, Cloud, and Lifestyle caps in real time.",
+      "Aura Spend subtracts your recorded monthly expenses from your configured monthly ceiling and tracks category utilization across Housing, Dining, Cloud, and Lifestyle caps in real time.",
   },
   {
     id: "faq-persistence",

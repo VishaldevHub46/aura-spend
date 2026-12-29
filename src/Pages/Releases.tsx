@@ -35,7 +35,7 @@ const RELEASES: readonly ReleaseEntry[] = [
     highlights: [
       "Built the collapsible SaaS Admin Dashboard sidebar with global search, top merchants analytics, and interactive ceiling sliders.",
       "Replaced flat pointer grids with an interactive Three.js TorusKnot sculpture, satin orbital rings, and flowing silk horizon surface.",
-      "Implemented GSAP 360-degree kinetic AuraSpend wheeler in the loader and hover-triggered FAQ expansion.",
+      "Implemented GSAP 360-degree kinetic Aura Spend wheeler in the loader and hover-triggered FAQ expansion.",
     ],
   },
   {

@@ -58,11 +58,11 @@ const Architecture = () => {
           <Lock className="h-3.5 w-3.5" />
           <span>System Design Specification</span>
         </div>
-        <h1 className="font-editorial text-4xl leading-[1.05] font-semibold tracking-tight text-(--text-primary) sm:text-5xl lg:text-[56px]">
+        <h1 className="font-editorial text-[32px] leading-[1.08] font-semibold tracking-tight text-(--text-primary) sm:text-5xl lg:text-[56px]">
           Frontend boundaries built like private banking infrastructure.
         </h1>
         <p className="text-base leading-relaxed text-(--text-secondary) sm:text-lg">
-          How AuraSpend separates public discovery, interactive modeling, authentication, and UID-isolated Firestore persistence.
+          How Aura Spend separates public discovery, interactive modeling, authentication, and UID-isolated Firestore persistence.
         </p>
       </div>
 

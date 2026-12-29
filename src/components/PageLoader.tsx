@@ -8,7 +8,7 @@ const BOOT_PHASES = [
   "Initializing Private Vault",
   "Calibrating Category Caps",
   "Syncing Live Ledger",
-  "AuraSpend Ready",
+  "Aura Spend Ready",
 ];
 
 interface LoaderOverlayProps {
@@ -134,8 +134,8 @@ export function AuraPreloader({
       {/* Top Row */}
       <div className="relative z-10 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="font-zen text-[15px] font-normal tracking-[0.01em] text-[#faf6f1]">
-            AuraSpend
+          <span className="whitespace-nowrap font-zen text-[14px] font-normal tracking-[0.01em] text-[#faf6f1] sm:text-[15px]">
+            Aura Spend
           </span>
           <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#fb923c]">
             Private Ledger
@@ -189,13 +189,13 @@ export function AuraPreloader({
               />
               <text
                 fill="#fed7aa"
-                fontSize="10.2"
+                fontSize="9.8"
                 fontWeight="600"
-                letterSpacing="3.4px"
+                letterSpacing="3.1px"
                 fontFamily="JetBrains Mono, ui-monospace, monospace"
               >
                 <textPath href={`#${orbitPathId}`} startOffset="0%">
-                  AURASPEND · PRIVATE CAPITAL LEDGER · CALM CASHFLOW ·
+                  AURA SPEND · PRIVATE CAPITAL LEDGER · CALM CASHFLOW ·
                 </textPath>
               </text>
             </svg>
@@ -221,8 +221,8 @@ export function AuraPreloader({
                 strokeLinecap="round"
               />
             </svg>
-            <span className="mt-1.5 font-zen text-[9.5px] font-normal tracking-[0.01em] text-[#faf6f1]">
-              AuraSpend
+            <span className="mt-1.5 whitespace-nowrap font-zen text-[8.5px] font-normal tracking-[0.01em] text-[#faf6f1] sm:text-[9.5px]">
+              Aura Spend
             </span>
           </div>
         </div>
@@ -255,7 +255,7 @@ export function AuraPreloader({
             onClick={onComplete}
             className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#fafafa] px-6 py-3 font-machina text-[15px] font-bold text-[#09090b] transition-colors hover:bg-[#e4e4e7]"
           >
-            <span>Continue to AuraSpend</span>
+            <span>Continue to Aura Spend</span>
             <ArrowRight className="h-4 w-4" />
           </motion.button>
         )}

@@ -139,7 +139,7 @@ export function ProductStorySlider() {
 
   return (
     <section
-      aria-label="What AuraSpend does"
+      aria-label="What Aura Spend does"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       className="relative py-20 sm:py-28"
@@ -151,7 +151,7 @@ export function ProductStorySlider() {
               Workflow Architecture
             </p>
             <h2 className="mt-2 font-machina text-3xl font-normal tracking-tight text-(--text-primary) sm:text-5xl">
-              How AuraSpend structures your cashflow
+              How Aura Spend structures your cashflow
             </h2>
           </div>
 

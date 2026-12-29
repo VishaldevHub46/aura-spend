@@ -247,7 +247,7 @@ export function ProductSnapshotCard() {
           </div>
           <div>
             <p className="font-zen text-[11.5px] leading-tight font-normal tracking-[0.01em] text-(--text-primary)">
-              AuraSpend Reserve
+              Aura Spend Reserve
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-(--text-muted)">
               Private Reserve · INR
@@ -258,7 +258,7 @@ export function ProductSnapshotCard() {
         <div
           role="tablist"
           aria-label="Account lens"
-          className="inline-flex rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-0.5"
+          className="inline-flex flex-wrap rounded-lg border border-(--border-hairline) bg-(--bg-canvas) p-0.5"
         >
           {(Object.keys(LENS_DATA) as LensKey[]).map((key) => {
             const isSelected = activeLens === key;

@@ -209,8 +209,8 @@ export function SheryiansFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="font-zen text-[18px] leading-none font-normal tracking-[0.01em] text-(--text-primary) sm:text-[20px]">
-                AuraSpend
+              <span className="whitespace-nowrap font-zen text-[17px] leading-none font-normal tracking-[0.01em] text-(--text-primary) sm:text-[20px]">
+                Aura Spend
               </span>
               <span className="inline-flex items-center gap-1.5 rounded border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
                 <motion.span

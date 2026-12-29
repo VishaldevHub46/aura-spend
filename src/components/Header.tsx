@@ -144,8 +144,8 @@ export function Header({
             <AuraCrest />
           </span>
           <span className="flex items-center gap-2.5">
-            <span className="font-zen text-[15px] leading-none font-normal tracking-[0.01em] text-(--text-primary) sm:text-[16px]">
-              AuraSpend
+            <span className="whitespace-nowrap font-zen text-[13.5px] leading-none font-normal tracking-[0.01em] text-(--text-primary) sm:text-[16px]">
+              Aura Spend
             </span>
             <span className="hidden rounded border border-(--border-hairline) bg-(--bg-subtle) px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-(--accent) sm:inline-flex">
               Vault
