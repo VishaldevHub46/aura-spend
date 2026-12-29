@@ -20,6 +20,19 @@ dist-ssr
 .data/
 .firebase/
 
+# Local tooling, generated audit baselines & agent prompts
+.fragments/
+fragments.config.ts
+fragments.manifest.json
+.agents/
+.claude/
+AGENTS.md
+GEMINI.md
+astryx.config.mjs
+ai_agent_rules_error_checking_git_protocol.md
+premium_ui_ux_design_system.md
+project_overview_stack.md
+
 # Editor / OS
 .vscode/*
 !.vscode/extensions.json
