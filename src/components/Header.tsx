@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
   ChevronDown,
+  Home as HomeIcon,
+  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
@@ -11,6 +13,21 @@ import {
   Sun,
   X,
 } from "lucide-react";
+
+const PUBLIC_NAV_LINKS = [
+  { label: "Overview", to: "/" },
+  { label: "Planner", to: "/planner" },
+  { label: "Architecture", to: "/architecture" },
+  { label: "Releases", to: "/releases" },
+] as const;
+
+const WORKSPACE_NAV_LINKS = [
+  { label: "Overview", to: "/" },
+  { label: "Dashboard", to: "/dashboard" },
+  { label: "Planner", to: "/planner" },
+  { label: "Architecture", to: "/architecture" },
+  { label: "Releases", to: "/releases" },
+] as const;
 
 export interface FloodHeaderProps {
   isAuthenticated?: boolean;
@@ -84,6 +101,11 @@ export function Header({
   const setProfileOpen = (open: boolean) =>
     setProfileOpenPath(open ? location.pathname : null);
 
+  const navLinks = isAuthenticated ? WORKSPACE_NAV_LINKS : PUBLIC_NAV_LINKS;
+  const desktopBreakShow = isAuthenticated ? "hidden lg:flex" : "hidden md:flex";
+  const mobileBreakShow = isAuthenticated ? "flex lg:hidden" : "flex md:hidden";
+  const drawerBreakHide = isAuthenticated ? "lg:hidden" : "md:hidden";
+
   const shortBadge =
     userAlias.replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase() || "V0";
 
@@ -134,11 +156,16 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-50 border-b border-(--border-hairline) bg-(--bg-glass) backdrop-blur-2xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-        {/* Brand Crest */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+        {/* Brand Crest — always navigates to Home landing page */}
         <Link
-          to={isAuthenticated ? "/dashboard" : "/"}
-          className="group flex items-center gap-3 text-(--text-primary) focus:outline-none"
+          to="/"
+          onClick={() => {
+            setMobileOpenPath(null);
+            setProfileOpenPath(null);
+          }}
+          aria-label="Aura Spend Home"
+          className="group flex min-w-0 items-center gap-2.5 text-(--text-primary) focus:outline-none sm:gap-3"
         >
           <span className="transition-transform duration-300 group-hover:scale-105">
             <AuraCrest />
@@ -147,73 +174,51 @@ export function Header({
             <span className="whitespace-nowrap font-zen text-[13.5px] leading-none font-normal tracking-[0.01em] text-(--text-primary) sm:text-[16px]">
               Aura Spend
             </span>
-            <span className="hidden rounded border border-(--border-hairline) bg-(--bg-subtle) px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-(--accent) sm:inline-flex">
+            <span className="hidden rounded border border-(--border-hairline) bg-(--bg-subtle) px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-(--accent) xl:inline-flex">
               Vault
             </span>
           </span>
         </Link>
 
-        {/* Center Navigation: Multi-page product routes + overview */}
-        {!isAuthenticated ? (
-          <nav
-            aria-label="Landing navigation"
-            className="hidden items-center gap-1 rounded-full border border-(--border-hairline) bg-(--bg-subtle) p-1 md:flex"
-          >
-            {[
-              { label: "Overview", to: "/" },
-              { label: "Planner", to: "/planner" },
-              { label: "Architecture", to: "/architecture" },
-              { label: "Releases", to: "/releases" },
-            ].map((item) => {
-              const isActive = location.pathname === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileOpenPath(null)}
-                  className={`relative rounded-full px-3.5 py-1.5 font-machina text-[13px] font-semibold transition-colors ${
-                    isActive
-                      ? "text-(--text-primary)"
-                      : "text-(--text-secondary) hover:text-(--text-primary)"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="auraspend-nav-pill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 360,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        ) : (
-          <nav
-            aria-label="Workspace navigation"
-            className="hidden items-center gap-1 rounded-full border border-(--border-hairline) bg-(--bg-subtle) p-1 md:flex"
-          >
-            <Link
-              to="/dashboard"
-              className="relative rounded-full px-4 py-1.5 font-machina text-[13px] font-semibold text-(--text-primary)"
-            >
-              <motion.span
-                layoutId="auraspend-nav-pill"
-                transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
-              />
-              <span className="relative z-10">Executive Ledger</span>
-            </Link>
-          </nav>
-        )}
+        {/* Center Navigation: Multi-page landing, architecture, planner & dashboard options */}
+        <nav
+          aria-label={
+            isAuthenticated ? "Workspace and landing navigation" : "Landing navigation"
+          }
+          className={`${desktopBreakShow} items-center gap-1 rounded-full border border-(--border-hairline) bg-(--bg-subtle) p-1`}
+        >
+          {navLinks.map((item) => {
+            const isActive = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileOpenPath(null)}
+                className={`relative whitespace-nowrap rounded-full px-3 py-1.5 font-machina text-[12.5px] font-semibold transition-colors xl:px-3.5 xl:text-[13px] ${
+                  isActive
+                    ? "text-(--text-primary)"
+                    : "text-(--text-secondary) hover:text-(--text-primary)"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="auraspend-nav-pill"
+                    transition={{
+                      type: "spring",
+                      stiffness: 360,
+                      damping: 32,
+                    }}
+                    className="absolute inset-0 rounded-full border border-(--border-hairline) bg-(--bg-elevated)"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* Right Controls */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className={`${desktopBreakShow} items-center gap-2.5`}>
           {onToggleColorMode && (
             <motion.button
               type="button"
@@ -301,7 +306,7 @@ export function Header({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.16, ease: EASE_LUXURY }}
-                      className="absolute right-0 mt-2 w-44 origin-top-right rounded-xl border border-(--border-hairline) bg-(--bg-elevated) p-1.5 shadow-xl"
+                      className="absolute right-0 mt-2 w-48 origin-top-right rounded-xl border border-(--border-hairline) bg-(--bg-elevated) p-1.5 shadow-xl"
                     >
                       <div className="border-b border-(--border-hairline) px-3 py-2">
                         <p className="font-mono text-xs font-semibold tracking-wider text-(--text-primary)">
@@ -310,6 +315,26 @@ export function Header({
                         <p className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
                           Active Session
                         </p>
+                      </div>
+                      <div className="space-y-0.5 border-b border-(--border-hairline) py-1">
+                        <Link
+                          to="/"
+                          role="menuitem"
+                          onClick={() => setProfileOpenPath(null)}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 font-machina text-xs font-semibold text-(--text-primary) transition hover:bg-(--bg-subtle)"
+                        >
+                          <HomeIcon className="h-3.5 w-3.5 text-(--accent)" />
+                          <span>Landing Overview</span>
+                        </Link>
+                        <Link
+                          to="/dashboard"
+                          role="menuitem"
+                          onClick={() => setProfileOpenPath(null)}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 font-machina text-xs font-semibold text-(--text-primary) transition hover:bg-(--bg-subtle)"
+                        >
+                          <LayoutDashboard className="h-3.5 w-3.5 text-(--accent)" />
+                          <span>Dashboard</span>
+                        </Link>
                       </div>
                       <div className="pt-1">
                         <button
@@ -331,7 +356,7 @@ export function Header({
         </div>
 
         {/* Mobile Toggle */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className={`items-center gap-2 ${mobileBreakShow}`}>
           {onToggleColorMode && (
             <button
               type="button"
@@ -370,49 +395,51 @@ export function Header({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.24, ease: EASE_LUXURY }}
-            className="overflow-hidden border-t border-(--border-hairline) bg-(--bg-elevated) md:hidden"
+            className={`overflow-hidden border-t border-(--border-hairline) bg-(--bg-elevated) ${drawerBreakHide}`}
           >
-            <div className="space-y-1 px-5 pt-3 pb-5">
+            <div className="space-y-2 px-5 pt-3 pb-5">
+              <div
+                className={
+                  isAuthenticated
+                    ? "grid grid-cols-2 gap-1.5"
+                    : "space-y-1"
+                }
+              >
+                {navLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileOpenPath(null)}
+                    className={`block w-full rounded-xl px-3.5 py-2.5 text-left font-machina text-[13.5px] font-bold transition-colors ${
+                      location.pathname === item.to
+                        ? "border border-(--border-hairline) bg-(--bg-subtle) text-(--text-primary)"
+                        : "text-(--text-secondary) hover:bg-(--bg-subtle)/50 hover:text-(--text-primary)"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+
               {!isAuthenticated ? (
-                <>
-                  {[
-                    { label: "Overview", to: "/" },
-                    { label: "Planner", to: "/planner" },
-                    { label: "Architecture", to: "/architecture" },
-                    { label: "Releases", to: "/releases" },
-                  ].map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setMobileOpenPath(null)}
-                      className={`block w-full rounded-xl px-3.5 py-2.5 text-left font-machina text-sm font-bold ${
-                        location.pathname === item.to
-                          ? "bg-(--bg-subtle) text-(--text-primary)"
-                          : "text-(--text-secondary)"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-(--border-hairline) pt-3">
-                    <Link
-                      to="/login"
-                      onClick={() => setMobileOpenPath(null)}
-                      className="flex items-center justify-center rounded-lg border border-(--border-strong) px-2.5 py-2 font-machina text-[13px] font-bold whitespace-nowrap text-(--text-primary)"
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      to="/signup"
-                      onClick={() => setMobileOpenPath(null)}
-                      className="flex items-center justify-center rounded-lg bg-(--accent-solid) px-2.5 py-2 font-machina text-[13px] font-bold whitespace-nowrap text-(--accent-ink)"
-                    >
-                      Create Account
-                    </Link>
-                  </div>
-                </>
+                <div className="mt-2 grid grid-cols-2 gap-2.5 border-t border-(--border-hairline) pt-3">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpenPath(null)}
+                    className="flex items-center justify-center rounded-lg border border-(--border-strong) px-2.5 py-2 font-machina text-[13px] font-bold whitespace-nowrap text-(--text-primary)"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setMobileOpenPath(null)}
+                    className="flex items-center justify-center rounded-lg bg-(--accent-solid) px-2.5 py-2 font-machina text-[13px] font-bold whitespace-nowrap text-(--accent-ink)"
+                  >
+                    Create Account
+                  </Link>
+                </div>
               ) : (
-                <div className="space-y-3 pt-1">
+                <div className="space-y-3 border-t border-(--border-hairline) pt-3">
                   <button
                     type="button"
                     onClick={handleLogEntry}

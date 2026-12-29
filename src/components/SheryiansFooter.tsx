@@ -209,9 +209,12 @@ export function SheryiansFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="whitespace-nowrap font-zen text-[17px] leading-none font-normal tracking-[0.01em] text-(--text-primary) sm:text-[20px]">
+              <Link
+                to="/"
+                className="whitespace-nowrap font-zen text-[17px] leading-none font-normal tracking-[0.01em] text-(--text-primary) transition-opacity hover:opacity-80 sm:text-[20px]"
+              >
                 Aura Spend
-              </span>
+              </Link>
               <span className="inline-flex items-center gap-1.5 rounded border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">
                 <motion.span
                   animate={{ scale: [1, 1.35, 1], opacity: [0.6, 1, 0.6] }}
