@@ -22,8 +22,8 @@ const RELEASES: readonly ReleaseEntry[] = [
     title: "ChaiCode Cohort Cards, Multi-Font System & Expanded Routes",
     highlights: [
       "Added dedicated public /planner, /architecture, and /releases routes with lazy route code-splitting.",
-      "Upgraded Core Capabilities and Spend Governance cards with 3D perspective tilt, warm amber spotlight rims, and Syne display stamps.",
-      "Assigned distinct section fonts (Syne brand header, Bricolage Grotesque hero, Space Grotesk capabilities, Plus Jakarta Sans UI, Manrope signature footer).",
+      "Upgraded Core Capabilities and Spend Governance cards with 3D perspective tilt, warm amber spotlight rims, and crisp accent stamps.",
+      "Assigned distinct section fonts (Outfit brand header, Bricolage Grotesque hero, Space Grotesk capabilities, Plus Jakarta Sans UI, Manrope signature footer copy).",
     ],
   },
   {

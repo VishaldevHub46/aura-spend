@@ -371,7 +371,7 @@ export function SheryiansShowcase() {
                 <div>
                   {/* Primary Heading Stamp at Top (RETAINER / Cohort style) + Live Status */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-hairline) pb-4">
-                    <span className="font-brand text-xl font-extrabold tracking-[0.06em] text-(--accent) uppercase sm:text-2xl">
+                    <span className="font-logo text-sm font-bold tracking-[0.02em] text-(--accent) uppercase sm:text-[15px]">
                       {cell.stamp}
                     </span>
 

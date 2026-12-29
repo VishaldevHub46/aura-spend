@@ -321,7 +321,7 @@ export function SheryiansFooter() {
             <motion.p
               whileHover={{ x: 3 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
-              className="inline-block font-brand text-lg font-extrabold tracking-[0.04em] text-(--accent) uppercase"
+              className="inline-block font-logo text-base font-bold tracking-[0.01em] text-(--accent) uppercase"
             >
               VishaldevHUB
             </motion.p>
@@ -370,7 +370,7 @@ export function SheryiansFooter() {
             <div className="relative mx-auto w-full">
               <h2
                 aria-label="VISHAL HUB"
-                className="flex flex-col items-center justify-center gap-y-3 font-brand text-[clamp(2.8rem,12.5vw,11rem)] leading-[0.88] font-extrabold tracking-[0.02em] text-(--text-primary)/22 uppercase select-none"
+                className="flex flex-col items-center justify-center gap-y-3 font-logo text-[clamp(2.8rem,12vw,10.5rem)] leading-[0.9] font-extrabold tracking-[-0.02em] text-(--text-primary)/22 uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
@@ -398,7 +398,7 @@ export function SheryiansFooter() {
                       : spotlightGradientLight,
                   opacity: spotlightOpacity,
                 }}
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-3 bg-clip-text font-brand text-[clamp(2.8rem,12.5vw,11rem)] leading-[0.88] font-extrabold tracking-[0.02em] text-transparent uppercase select-none"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-y-3 bg-clip-text font-logo text-[clamp(2.8rem,12vw,10.5rem)] leading-[0.9] font-extrabold tracking-[-0.02em] text-transparent uppercase select-none"
               >
                 {DEVELOPER_ROWS.map((word, rowIdx) => (
                   <span
