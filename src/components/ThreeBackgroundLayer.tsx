@@ -48,24 +48,24 @@ const DARK_PALETTE: ScenePalette = {
 };
 
 const LIGHT_PALETTE: ScenePalette = {
-  fogColor: 0xf6f6f4,
-  fogDensity: 0.02,
-  knotColor: 0xc2c0b8,
-  knotEmissive: 0x261208,
-  knotOpacity: 0.78,
-  ringPrimary: 0xc2410c,
-  ringPrimaryOpacity: 0.48,
-  ringSecondary: 0x52525b,
-  ringSecondaryOpacity: 0.34,
-  ribbonColor: 0xd9d7d0,
+  fogColor: 0xeae8e3,
+  fogDensity: 0.011,
+  knotColor: 0x857f76,
+  knotEmissive: 0x281308,
+  knotOpacity: 0.58,
+  ringPrimary: 0xb43e12,
+  ringPrimaryOpacity: 0.58,
+  ringSecondary: 0x625d56,
+  ringSecondaryOpacity: 0.42,
+  ribbonColor: 0xb8b3aa,
   ribbonOpacity: 0.36,
-  pointsColor: 0xb83c0c,
-  pointsOpacity: 0.32,
-  ambientIntensity: 1.24,
-  keyLightColor: 0xffffff,
-  keyLightIntensity: 1.85,
-  rimLightColor: 0xea580c,
-  rimLightIntensity: 2.0,
+  pointsColor: 0x9a3412,
+  pointsOpacity: 0.38,
+  ambientIntensity: 0.96,
+  keyLightColor: 0xf7f5f0,
+  keyLightIntensity: 1.75,
+  rimLightColor: 0xd97706,
+  rimLightIntensity: 2.1,
 };
 
 interface SceneMutableHandles {
@@ -344,8 +344,8 @@ export function ThreeBackgroundLayer({
       smoothY += (pointerY - smoothY) * 0.045;
 
       const baseDesktop = (container.clientWidth || window.innerWidth) >= 960;
-      const targetX = (baseDesktop ? 1.25 : 0.2) - scrollFactor * 2.8;
-      const targetY = (baseDesktop ? 0.25 : 0.85) - scrollFactor * 0.8;
+      const targetX = (baseDesktop ? 1.65 : 0.25) - scrollFactor * 2.6;
+      const targetY = (baseDesktop ? 0.22 : 0.82) - scrollFactor * 0.8;
       sculptureGroup.position.x = targetX;
       sculptureGroup.position.y = targetY;
 
@@ -481,7 +481,7 @@ export function ThreeBackgroundLayer({
         style={{
           background:
             colorMode === "light"
-              ? "radial-gradient(ellipse 74% 50% at 50% 8%, rgba(194, 65, 12, 0.045) 0%, transparent 65%), radial-gradient(ellipse 92% 86% at 50% 42%, transparent 66%, rgba(246, 246, 244, 0.28) 100%)"
+              ? "radial-gradient(ellipse 74% 52% at 50% 8%, rgba(180, 62, 18, 0.055) 0%, transparent 66%), radial-gradient(ellipse 92% 88% at 50% 45%, transparent 64%, rgba(208, 204, 195, 0.28) 100%)"
               : "radial-gradient(ellipse 68% 45% at 50% 8%, rgba(249, 115, 22, 0.09) 0%, transparent 65%), radial-gradient(ellipse 84% 78% at 50% 40%, transparent 48%, rgba(9, 8, 7, 0.56) 100%)",
         }}
       />

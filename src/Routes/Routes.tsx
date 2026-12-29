@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
+import Home from "../Pages/Home";
 import MainLayout from "../layouts/MainLayout";
 import LoaderPage from "../components/PageLoader";
 import { ProtectedRoute } from "../components/ProtectedRoute";
@@ -16,9 +17,7 @@ export const routes = createBrowserRouter([
     children: [
       {
         path: "/",
-        lazy: async () => ({
-          Component: (await import("../Pages/Home")).default,
-        }),
+        element: <Home />,
       },
       {
         path: "/planner",

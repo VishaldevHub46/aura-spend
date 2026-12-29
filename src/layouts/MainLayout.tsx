@@ -115,6 +115,12 @@ const MainLayout = () => {
             )}
           </AnimatePresence>
 
+          {/* Subtle Architectural Coordinate Grid (never glares in Light Mode) */}
+          <div
+            aria-hidden="true"
+            className="syntax-grid-bg pointer-events-none fixed inset-0 -z-20"
+          />
+
           {/* WebGL + Three.js 3D Architectural Geometric Background */}
           <ThreeBackgroundLayer colorMode={colorMode} />
 
