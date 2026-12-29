@@ -514,9 +514,26 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
 
   const addExpense = useCallback(
     (entry: Omit<ExpenseEntry, "id" | "dateLabel">) => {
-      const tempId = `exp-${Date.now()}`;
+      const uniqueSuffix =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID().slice(0, 8)
+          : Math.random().toString(36).slice(2, 10);
+      const tempId = `exp-${Date.now()}-${uniqueSuffix}`;
+      const cleanTitle = entry.title.trim().slice(0, 80);
+      const cleanMerchant = entry.merchant.trim().slice(0, 60) || "Private Card";
+      const safeTitle = cleanTitle.length >= 2 ? cleanTitle : "Expense Entry";
+      const safeMerchant =
+        cleanMerchant.length >= 2 ? cleanMerchant : "Private Card";
+      const safeAmount = Math.max(
+        1,
+        Math.min(10_000_000, Math.round(Number(entry.amount) || 1))
+      );
+
       const newEntry: ExpenseEntry = {
         ...entry,
+        title: safeTitle,
+        merchant: safeMerchant,
+        amount: safeAmount,
         id: tempId,
         dateLabel: "Just now",
       };
@@ -533,7 +550,7 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
           title: newEntry.title,
           merchant: newEntry.merchant,
           category: newEntry.category,
-          amount: Math.round(newEntry.amount),
+          amount: newEntry.amount,
           dateLabel: newEntry.dateLabel,
           createdAt: Date.now(),
         })

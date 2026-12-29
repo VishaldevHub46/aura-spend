@@ -144,7 +144,7 @@ export function Header({
             <AuraCrest />
           </span>
           <span className="flex items-center gap-2.5">
-            <span className="font-brand text-[16px] font-extrabold tracking-[0.07em] text-(--text-primary) uppercase">
+            <span className="font-logo text-[18px] font-bold tracking-[-0.02em] text-(--text-primary)">
               AuraSpend
             </span>
             <span className="hidden rounded border border-(--border-hairline) bg-(--bg-subtle) px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-(--accent) sm:inline-flex">

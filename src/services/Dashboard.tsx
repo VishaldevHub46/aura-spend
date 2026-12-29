@@ -216,8 +216,14 @@ const Dashboard = () => {
   useEffect(() => {
     if (!liveFeedEnabled) return;
 
+    const MAX_LIVE_SIM_TICKS = 6;
     let sampleIndex = 0;
     const interval = window.setInterval(() => {
+      if (sampleIndex >= MAX_LIVE_SIM_TICKS) {
+        window.clearInterval(interval);
+        setLiveFeedEnabled(false);
+        return;
+      }
       const next = LIVE_FEED_SAMPLES[sampleIndex % LIVE_FEED_SAMPLES.length];
       sampleIndex += 1;
       if (next) {
@@ -583,11 +589,11 @@ const Dashboard = () => {
                   <Shield className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-(--text-primary)">
-                    Vault {user.alias}
+                  <p className="truncate font-logo text-sm font-bold tracking-[-0.015em] text-(--text-primary)">
+                    AuraSpend
                   </p>
-                  <p className="truncate font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
-                    Encrypted Admin
+                  <p className="truncate font-mono text-[10px] uppercase tracking-wider text-(--accent)">
+                    Vault {user.alias}
                   </p>
                 </div>
               </div>
@@ -609,7 +615,7 @@ const Dashboard = () => {
                     key={sec.id}
                     type="button"
                     onClick={() => setActiveSection(sec.id)}
-                    className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition-colors ${
+                    className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left font-machina text-[12.5px] font-semibold transition-colors ${
                       isActive
                         ? "border border-(--accent)/25 bg-(--accent)/12 text-(--accent)"
                         : "border border-transparent text-(--text-secondary) hover:bg-(--bg-canvas) hover:text-(--text-primary)"
@@ -688,7 +694,7 @@ const Dashboard = () => {
             <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-machina text-xl font-normal tracking-tight text-(--text-primary) sm:text-2xl">
+                  <h1 className="font-editorial text-2xl font-semibold tracking-[-0.02em] text-(--text-primary) sm:text-[26px]">
                     {activeMeta?.label}
                   </h1>
                   <Badge variant="outline">

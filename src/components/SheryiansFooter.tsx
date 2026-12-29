@@ -209,7 +209,7 @@ export function SheryiansFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="font-brand text-xl font-extrabold tracking-[0.06em] text-(--text-primary) uppercase">
+              <span className="font-logo text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
                 AuraSpend
               </span>
               <span className="inline-flex items-center gap-1.5 rounded border border-(--border-hairline) bg-(--bg-subtle) px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-(--accent)">

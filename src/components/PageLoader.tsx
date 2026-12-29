@@ -134,7 +134,7 @@ export function AuraPreloader({
       {/* Top Row */}
       <div className="relative z-10 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="font-brand text-base font-extrabold tracking-[0.08em] text-[#faf6f1] uppercase">
+          <span className="font-logo text-lg font-bold tracking-[-0.02em] text-[#faf6f1]">
             AuraSpend
           </span>
           <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#fb923c]">
@@ -221,7 +221,7 @@ export function AuraPreloader({
                 strokeLinecap="round"
               />
             </svg>
-            <span className="mt-1.5 font-brand text-[10px] font-extrabold tracking-[0.14em] text-[#faf6f1] uppercase">
+            <span className="mt-1.5 font-logo text-xs font-bold tracking-[-0.01em] text-[#faf6f1]">
               AuraSpend
             </span>
           </div>

@@ -37,8 +37,17 @@ export const expenseSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(2, "Enter a descriptive entry title."),
-  merchant: z.string().trim().optional(),
+    .min(2, "Enter a descriptive entry title (min 2 chars).")
+    .max(80, "Keep entry title under 80 characters."),
+  merchant: z
+    .string()
+    .trim()
+    .max(60, "Keep merchant name under 60 characters.")
+    .refine(
+      (val) => val.length === 0 || val.length >= 2,
+      "Merchant must be at least 2 characters when provided."
+    )
+    .optional(),
   category: z.enum(EXPENSE_CATEGORIES),
   amount: z
     .number({ error: "Enter a valid numeric amount." })

@@ -161,10 +161,13 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-(--text-secondary)">
-                  Total Outflow
+                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                  Outflow
                 </p>
-                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
+                  Total Spent
+                </p>
+                <p className="mt-2 font-editorial text-2xl font-bold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {formatCurrency(totalSpent)}
                 </p>
               </div>
@@ -177,8 +180,8 @@ export function OverviewSection({
                 <ArrowUpRight className="h-3.5 w-3.5" />
                 {usedPercent}% used
               </span>
-              <span className="truncate text-(--text-muted)">
-                of {formatCurrency(monthlyBudget)} limit
+              <span className="truncate font-mono text-[11px] text-(--text-muted)">
+                of {formatCurrency(monthlyBudget)}
               </span>
             </div>
           </div>
@@ -186,10 +189,13 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-(--text-secondary)">
+                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                  Reserve
+                </p>
+                <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
                   Safe-to-Spend
                 </p>
-                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-2 font-editorial text-2xl font-bold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {formatCurrency(remainingBudget)}
                 </p>
               </div>
@@ -216,8 +222,8 @@ export function OverviewSection({
                 )}
                 {reserveHealthy ? "Protected" : "Over Cap"}
               </span>
-              <span className="truncate text-(--text-muted)">
-                {Math.max(0, 100 - usedPercent)}% cycle runway
+              <span className="truncate font-mono text-[11px] text-(--text-muted)">
+                {Math.max(0, 100 - usedPercent)}% runway
               </span>
             </div>
           </div>
@@ -225,10 +231,13 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-(--text-secondary)">
+                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                  Velocity
+                </p>
+                <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
                   Daily Burn Rate
                 </p>
-                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-2 font-editorial text-2xl font-bold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {formatCurrency(dailyAverage)}
                 </p>
               </div>
@@ -240,7 +249,7 @@ export function OverviewSection({
               <span className="font-mono font-medium text-(--text-secondary)">
                 30d pace
               </span>
-              <span className="truncate font-mono tabular-nums text-(--text-muted)">
+              <span className="truncate font-mono text-[11px] tabular-nums text-(--text-muted)">
                 {formatCurrency(projectedCycleSpend)} proj.
               </span>
             </div>
@@ -249,10 +258,13 @@ export function OverviewSection({
           <div className="rounded-2xl border border-(--border-hairline) bg-(--bg-card) p-5 shadow-xs transition-colors hover:border-(--border-strong)">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-(--text-secondary)">
+                <p className="font-brand text-[10.5px] font-extrabold tracking-[0.08em] text-(--accent) uppercase">
+                  Ledger
+                </p>
+                <p className="mt-0.5 font-machina text-xs font-medium text-(--text-secondary)">
                   Recorded Entries
                 </p>
-                <p className="mt-2 font-editorial text-2xl font-semibold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
+                <p className="mt-2 font-editorial text-2xl font-bold tabular-nums tracking-tight text-(--text-primary) sm:text-[28px]">
                   {expenses.length}
                 </p>
               </div>
