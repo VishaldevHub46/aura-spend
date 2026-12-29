@@ -1,11 +1,13 @@
-import { RouterProvider } from "react-router"
-import { routes } from "./Routes/Routes"
-
+import { RouterProvider } from "react-router";
+import { AppSessionProvider } from "./context/AppSessionContext";
+import { routes } from "./Routes/Routes";
 
 const App = () => {
+  return (
+    <AppSessionProvider>
+      <RouterProvider router={routes} />
+    </AppSessionProvider>
+  );
+};
 
-   
-  return <RouterProvider router={routes} />
-}
-
-export default App
+export default App;
