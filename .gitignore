@@ -1,3 +1,13 @@
+# Dependencies & build output
+node_modules
+dist
+dist-ssr
+
+# Environment variables
+.env
+.env.*
+*.local
+
 # Logs
 logs
 *.log
@@ -7,36 +17,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Dependencies & build output
-node_modules
-dist
-dist-ssr
-
-# Local env, dev database & Firebase CLI files
-.env
-.env.*
-*.local
-.data/
-.firebase/
-firebase.json
-firestore.rules
-firestore.indexes.json
-
-# Unused public folder & generated agent/tooling files
-public/
-.fragments/
-fragments.config.ts
-fragments.manifest.json
-.agents/
-.claude/
-AGENTS.md
-GEMINI.md
-astryx.config.mjs
-ai_agent_rules_error_checking_git_protocol.md
-premium_ui_ux_design_system.md
-project_overview_stack.md
-
-# Editor / OS
+# Editor & OS
 .vscode/*
 !.vscode/extensions.json
 .idea
